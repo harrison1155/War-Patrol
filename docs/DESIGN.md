@@ -133,6 +133,8 @@ Menu games feel like menus because the choices don't live in a space you have to
 
 A throwaway mockup of the periscope view and the plot is in `mockups/attack-look-test/` ([viewable link](https://claude.ai/artifact/3g443cHF3pqb2k7b7qYRS1), private to Harry). It's for judging the look only. It is not game code and will not be reused as-is.
 
+Harry's verdict (17 Dec 2026): a good start, and the real-time periscope works. **In version 1** (Harry's call): authentic ship silhouettes based on real ship types, and proper explosion and sinking animations. Build them after the core loop is fun.
+
 ### Attack sources
 
 - [Current Doctrine, Submarines, Chapter 4 (HyperWar transcription)](https://ibiblio.org/hyperwar/USN/ref/SS-Doct/SS-Doct-4.html): periscope used "as sparingly as practicable", short exposures, the approach officer, plot and TDC roles, saving the battery.
