@@ -2,7 +2,30 @@
 
 This is the shared memory between work threads. Update it at the end of each thread.
 
-**Status:** pre-production. The one-page vision is still being written by Harry. No game code yet. One throwaway look-test mockup exists (see Attack design).
+**Status:** pre-production. Harry's one-page vision is finished (below). No game code yet. One throwaway look-test mockup exists (see Attack design).
+
+## Vision (Harry's one page, finished 16 Dec 2026)
+
+These are Harry's own words, tidied only for grammar. Where an answer was revised, the newer one is used. The earlier draft notes follow below for the detail behind each answer.
+
+1. **Pitch.** "Step into the shoes of a submarine captain in the Pacific war. Lead during high-stakes attacks, survive the aftermath, and manage your crew and ship on the open ocean. There is no time for perfect information: winning the war takes decisive captains and well-drilled crews. Based on real patrols from WWII."
+2. **Who it's for.** Adults who know history and like serious strategy games. It sits near **UBOAT**, **Cold Waters** and **XCOM**. XCOM is comparable for its management layer, not its shooting. **XCOM 2's mobile base** (a cross-section of the ship you manage) is the direction for the boat layer.
+3. **The main decision.** When and how to attack, weighing readiness, putting the right people in the right places, day or night, and when to wait.
+4. **The feelings.** The creep up on a convoy, the long wait while the torpedo runs, being rattled by depth charges, and getting attached to your crew.
+5. **How preparation pays off.** Choices made away from the attack change how the attack goes:
+   - **Equipment:** pushing equipment to the limit without maintenance leads to failure when you need it most.
+   - **Crew:** a trained and empowered crewmember backs you up during an attack. An untrained or exhausted crew does not.
+   - **Day or night:** attacking at night or by day changes the chance of success, and also how hard it is to get away.
+   - **Torpedoes:** firing more torpedoes raises the chance of a hit, but waste leaves fewer for later attacks.
+   - **Battery or diesel:** speed on the surface against staying hidden on a battery that runs down.
+   - **Surface or periscope depth:** how to make the approach.
+   - **Port:** who you take aboard, and what maintenance gets done.
+   - **Patrol map:** positioning, the angle you approach from, and spotting aircraft.
+6. **One attack, moment to moment.** See "Attack design" below.
+7. **The three patrols.** See "The three war patrols" below.
+8. **Length and saves.** About 4.5 hours in all: 3 patrols of about 1.5 hours, with 4 to 5 attacks each. Saving and coming back is supported.
+9. **The look and sound.** It should feel authentic, like you're in the boat. Concrete pictures: **red light at night**, a **pencil-and-paper approach plot**, and **typewritten message traffic**. Alarms and sonar should sound realistic, with period-style music. (US Navy recordings are usually public domain, so real dive alarms and sonar may be usable. Check each one before use.)
+10. **Not in version 1.** See the "Not in scope" item in the vision notes below.
 
 ## Vision notes (draft, Harry's words)
 
