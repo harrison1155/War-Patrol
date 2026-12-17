@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>War Patrol: attack look test</title>
+<meta name="claude:search" content="A throwaway visual mockup for a WWII Pacific submarine game. You turn a periscope across the sea to find a freighter and its escort, mark bearings that appear on a pencil-and-paper tactical plot, switch day, dusk or night and sea state, and preview a torpedo run and hit. Dark control-room styling beside a tracing-paper plotting sheet; a look test, not gameplay.">
+<style>
+  :root {
+    --bg: #0b110f;
+    --panel: #141d19;
+    --panel-edge: #26332c;
+    --text: #d3dbc8;
+    --dim: #8c9886;
+    --amber: #e3a948;
+    --red: #cf5a40;
+    --green: #8fbf7a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: Georgia, "Times New Roman", serif; }
+  header { padding: 14px 20px 6px; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: 0.04em; font-weight: normal; }
+  header .tag { font-family: "Courier New", monospace; font-size: 12px; color: var(--amber);
+    border: 1px solid #5a4a2a; padding: 2px 8px; border-radius: 3px; }
+  header p { margin: 0; color: var(--dim); font-size: 14px; flex-basis: 100%; }
+  main { display: flex; gap: 16px; padding: 8px 20px 20px; flex-wrap: wrap; align-items: flex-start; }
+  .panel { background: var(--panel); border: 1px solid var(--panel-edge); border-radius: 6px; padding: 10px; }
+  .panel h2 { margin: 0 0 8px; font-size: 13px; font-weight: normal; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--dim); font-family: "Courier New", monospace; }
+  #scopePanel { flex: 1 1 560px; max-width: 720px; }
+  #plotPanel { flex: 1 1 420px; max-width: 560px; }
+  canvas { display: block; width: 100%; height: auto; touch-action: none; }
+  #scope { cursor: ew-resize; border-radius: 4px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  button { font-family: "Courier New", monospace; font-size: 13px; background: #1d2924; color: var(--text);
+    border: 1px solid #34453b; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+  button:hover { background: #26362f; }
+  button.on { border-color: var(--amber); color: var(--amber); }
+  button kbd { color: var(--dim); font-size: 11px; margin-left: 4px; font-family: inherit; }
+  #log { font-family: "Courier New", monospace; font-size: 13px; line-height: 1.45; height: 150px;
+    overflow-y: auto; margin-top: 10px; padding: 8px; background: #0e1512; border: 1px solid #222e28; border-radius: 4px; }
+  #log div { margin-bottom: 2px; }
+  #log .who { color: var(--amber); }
+  #log .warn { color: var(--red); }
+  #log .sys { color: var(--dim); }
+  .note { color: var(--dim); font-size: 13px; margin: 10px 0 0; line-height: 1.5; }
+</style>
+</head>
+<body>
+<header>
+  <h1>War Patrol &middot; attack look test</h1>
+  <span class="tag">THROWAWAY MOCKUP &middot; NOT GAMEPLAY</span>
+  <p>A look test for the periscope view and the tactical plot. Drag the periscope (or use the arrow keys) to train it. Everything else is on the buttons below. Game time runs at 4&times; speed.</p>
+</header>
+<main>
+  <section class="panel" id="scopePanel">
+    <h2>Periscope</h2>
+    <canvas id="scope" width="680" height="762"></canvas>
+    <div class="controls">
+      <button id="bUp">Raise / lower <kbd>Space</kbd></button>
+      <button id="bPow">Power <kbd>Z</kbd></button>
+      <button id="bMark">Mark bearing <kbd>M</kbd></button>
+      <button id="bFire">Preview a hit <kbd>F</kbd></button>
+    </div>
+    <div class="controls">
+      <button id="bTod">Time of day <kbd>T</kbd></button>
+      <button id="bSea">Sea state <kbd>S</kbd></button>
+      <button id="bCrew">Plot team <kbd>C</kbd></button>
+      <button id="bTruth">Show true positions <kbd>V</kbd></button>
+      <button id="bReset">Reset <kbd>R</kbd></button>
+    </div>
+  </section>
+  <section class="panel" id="plotPanel">
+    <h2>Tactical plot</h2>
+    <canvas id="plot" width="540" height="600"></canvas>
+    <div id="log"></div>
+    <p class="note">Pencil lines are your marked bearings. The shaded wedge is where the plot team thinks the target is heading. Each good mark narrows it. A tired team narrows it less and won't catch a bad mark. The red line is the escort's sound bearing.</p>
+  </section>
+</main>
+<script>
+(() => {
+'use strict';
+// ---------- helpers ----------
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+const KN = 2025.37 / 3600;            // knots -> yards per second
+const TIME_SCALE = 4;                  // game seconds per real second
+const norm360 = a => ((a % 360) + 360) % 360;
+const norm180 = a => { a = norm360(a); return a > 180 ? a - 360 : a; };
+const bearingOf = (dx, dy) => norm360(Math.atan2(dx, dy) * R2D);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const mix = (c1, c2, t) => c1.map((v, i) => Math.round(lerp(v, c2[i], t)));
+const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const fmtT = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const pad3 = n => String(Math.round(norm360(n)) % 360).padStart(3, '0');
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+// ---------- ship silhouettes (yards: x from stern 0 to bow L, y height above water) ----------
+const FREIGHTER = {
+  L: 140, beam: 18,
+  parts: [
+    { poly: [[3, -1], [136, -1], [142, 10], [118, 10], [118, 7], [20, 7], [20, 10], [1, 10], [0, 7]] },
+    { poly: [[58, 7], [84, 7], [84, 13], [58, 13]] },
+    { poly: [[72, 13], [84, 13], [84, 17.5], [74, 17.5]] },
+    { poly: [[61, 13], [68, 13], [67, 23], [61.5, 23]] },
+    { poly: [[24, 7], [34, 7], [34, 9.5], [24, 9.5]] },
+    { poly: [[104, 7], [112, 7], [112, 9], [104, 9]] },
+  ],
+  lines: [
+    [[99, 7], [99, 38], 0.7], [[36, 7], [36, 33], 0.7],
+    [[99, 9], [108, 24], 0.45], [[99, 9], [90, 24], 0.45],
+    [[36, 9], [45, 22], 0.45], [[36, 9], [27, 22], 0.45],
+    [[99, 38], [141, 10], 0.12], [[36, 33], [1, 10], 0.12],
+    [[99, 22], [96, 22], 0.6], [[99, 22], [102, 22], 0.6],
+  ],
+};
+const DESTROYER = {
+  L: 110, beam: 10,
+  parts: [
+    { poly: [[2, -1], [106, -1], [112, 8], [80, 7.5], [78, 5], [3, 4.5], [0, 3]] },
+    { poly: [[70, 5], [80, 5], [80, 11], [72, 13], [70, 13]] },
+    { poly: [[50, 5], [56, 5], [55.5, 14], [50.5, 14]] },
+    { poly: [[36, 4.8], [42, 4.8], [41.5, 13], [36.5, 13]] },
+    { poly: [[86, 7.5], [93, 7.5], [93, 10], [88, 10]] },
+    { poly: [[12, 4.5], [19, 4.5], [19, 7], [14, 7]] },
+    { poly: [[24, 4.6], [30, 4.6], [30, 6.5], [24, 6.5]] },
+  ],
+  lines: [
+    [[75, 11], [74, 27], 0.6], [[46, 5], [45.5, 18], 0.4],
+    [[74, 20], [71, 20], 0.5], [[74, 20], [77, 20], 0.5],
+  ],
+};
+
+// ---------- scenes ----------
+const TODS = [
+  { name: 'Day', skyTop: [96, 140, 190], skyHor: [205, 215, 214], seaHor: [118, 140, 146], seaNear: [32, 58, 70],
+    crest: [215, 228, 230], ship: [62, 66, 70], haze: [200, 210, 210], hazeMax: 0.72, cloud: [236, 238, 236], stars: false,
+    light: { az: 150, el: 40, color: [255, 248, 225], kind: 'sun' } },
+  { name: 'Dusk', skyTop: [44, 52, 92], skyHor: [232, 150, 92], seaHor: [128, 92, 84], seaNear: [24, 30, 44],
+    crest: [240, 180, 130], ship: [24, 22, 28], haze: [210, 130, 90], hazeMax: 0.45, cloud: [190, 110, 110], stars: false,
+    light: { az: 262, el: 2.5, color: [255, 190, 110], kind: 'sun' } },
+  { name: 'Night', skyTop: [6, 9, 20], skyHor: [34, 44, 62], seaHor: [22, 30, 40], seaNear: [4, 8, 12],
+    crest: [120, 140, 160], ship: [6, 8, 12], haze: [34, 44, 62], hazeMax: 0.5, cloud: [38, 46, 60], stars: true,
+    light: { az: 225, el: 18, color: [230, 236, 245], kind: 'moon' } },
+];
+const SEAS = [
+  { name: 'Calm', A: 0.25, bob: 0.08, wash: 0 },
+  { name: 'Moderate', A: 0.7, bob: 0.22, wash: 0.35 },
+  { name: 'Rough', A: 1.5, bob: 0.45, wash: 0.9 },
+];
+const CLOUDS = Array.from({ length: 22 }, (_, i) => ({ az: (i * 47 + 13) % 360, el: 1.5 + ((i * 37) % 9) * 0.7, w: 6 + (i * 13) % 12, h: 0.6 + (i % 4) * 0.35 }));
+const STARS = Array.from({ length: 260 }, (_, i) => ({ az: (i * 137.508) % 360, el: 0.6 + ((i * 59) % 97) / 97 * 22, b: 0.3 + ((i * 31) % 10) / 14 }));
+
+// ---------- state ----------
+const S = {};
+function reset() {
+  seed = 7;
+  Object.assign(S, {
+    t: -300, // game seconds; scenario starts at -300 and fast-forwards to 0
+    own: { x: 0, y: 0, course: 0, speed: 2 },
+    tgt: { x: 0, y: 0, course: 270, speed: 9, sink: 0, alive: true, hitT: null },
+    esc: { x: 0, y: 0, course: 265, px: 0, py: 0 },
+    scopeBrg: 28, power: 0, up: true, upT: 0, raise: 1,
+    tod: TODS === undefined ? 0 : (S.tod ?? 0), sea: S.sea ?? 1, crew: S.crew ?? 0, truth: S.truth ?? false,
+    marks: [], ownTrack: [], escBearings: [], fish: [], booms: [], smoke: [],
+    wash: 0, washV: 0, nextWash: 6, lastEscPing: -999, lastTrack: -999,
+  });
+  const t0 = 0, r0 = 3000, b0 = 35;
+  S.tgt.x0 = r0 * Math.sin(b0 * D2R) + 9 * KN * 300;
+  S.tgt.y0 = r0 * Math.cos(b0 * D2R);
+  S.own.y = -2 * KN * 300;
+  S.tgt.x = S.tgt.x0; S.tgt.y = S.tgt.y0;
+  // fast-forward with two earlier marks so the plot looks lived-in
+  const dt = 1;
+  while (S.t < 0) {
+    step(dt);
+    if (Math.abs(S.t - -240) < 0.5 || Math.abs(S.t - -120) < 0.5) addMark(trueBearing(S.tgt) + gauss() * 1.5, true);
+  }
+  S.t = 0; S.upT = 0;
+  document.getElementById('log').innerHTML = '';
+  log('sys', 'Look test. Earlier marks at 4 and 2 minutes ago are already on the plot.');
+  log('who', 'XO: Target bearing about 035, a medium freighter, one escort ahead of her.');
+  syncButtons();
+}
+const trueBearing = s => bearingOf(s.x - S.own.x, s.y - S.own.y);
+const trueRange = s => Math.hypot(s.x - S.own.x, s.y - S.own.y);
+
+function tgtCourseAt(t) { // zigzag: legs of 4 minutes, 270 +/- 25
+  const leg = Math.floor((t + 1000) / 240);
+  return 270 + (leg % 2 ? 25 : -20);
+}
+function step(dt) {
+  S.t += dt;
+  const o = S.own;
+  o.x += Math.sin(o.course * D2R) * o.speed * KN * dt;
+  o.y += Math.cos(o.course * D2R) * o.speed * KN * dt;
+  const g = S.tgt;
+  if (g.alive || g.sink < 1) {
+    if (g.alive) g.course = tgtCourseAt(S.t);
+    const sp = g.alive ? g.speed : Math.max(0, g.speed * (1 - (S.t - g.hitT) / 60));
+    g.x += Math.sin(g.course * D2R) * sp * KN * dt;
+    g.y += Math.cos(g.course * D2R) * sp * KN * dt;
+  }
+  // escort weaves ahead of the target, on the side toward us
+  const e = S.esc;
+  e.px = e.x; e.py = e.y;
+  const ph = S.t / 90;
+  const ahead = 1300 + 250 * Math.sin(ph * 0.7), side = -500 + 650 * Math.sin(ph);
+  const c = g.course * D2R;
+  e.x = g.x + Math.sin(c) * ahead + Math.sin(c - Math.PI / 2) * side;
+  e.y = g.y + Math.cos(c) * ahead + Math.cos(c - Math.PI / 2) * side;
+  if (dt > 0 && (e.x !== e.px || e.y !== e.py)) e.course = bearingOf(e.x - e.px, e.y - e.py);
+  if (S.t - S.lastTrack >= 30) { S.lastTrack = S.t; S.ownTrack.push({ x: o.x, y: o.y }); }
+  if (S.t - S.lastEscPing >= 30) { S.lastEscPing = S.t; S.escBearings.push({ t: S.t, b: trueBearing(e) + gauss() * 2.5, x: o.x, y: o.y }); if (S.escBearings.length > 3) S.escBearings.shift(); }
+  // torpedoes
+  for (const f of S.fish) {
+    if (f.done) continue;
+    f.x += Math.sin(f.course * D2R) * 46 * KN * dt;
+    f.y += Math.cos(f.course * D2R) * 46 * KN * dt;
+    f.trail.push({ x: f.x, y: f.y }); if (f.trail.length > 120) f.trail.shift();
+    f.run += dt;
+    if (f.hits && f.run >= f.tHit) { f.done = true; boom(); }
+    if (f.run > f.tHit + 60) f.done = true;
+  }
+  if (!g.alive) g.sink = clamp((S.t - g.hitT) / 240, 0, 1);
+}
+
+function addMark(b, quiet) {
+  const tb = trueBearing(S.tgt), tr = trueRange(S.tgt);
+  const crew = S.crew; // 0 rested, 1 tired
+  const rangeErr = (crew ? 0.18 : 0.06) * gauss();
+  const rEst = tr * (1 + rangeErr);
+  const off = Math.abs(norm180(b - tb));
+  const m = { t: S.t, b, r: rEst, ox: S.own.x, oy: S.own.y,
+    x: S.own.x + Math.sin(b * D2R) * rEst, y: S.own.y + Math.cos(b * D2R) * rEst, bad: off > 2.5 };
+  S.marks.push(m);
+  if (quiet) return;
+  log('who', `You: Bearing, mark. ${pad3(b)}.`);
+  if (off > 6) {
+    if (crew === 0) log('warn', `Plot: Captain, ${pad3(b)} doesn't fit the plot. We make her nearer ${pad3(tb + gauss() * 1.2)}. Recommend another look.`);
+    else log('who', 'Plot: Bearing ' + pad3(b) + ', aye.');
+  } else if (off > 2.5) {
+    if (crew === 0) log('who', `Plot: That one's a little off the line, Captain. Weighting it lightly.`);
+    else log('who', 'Plot: Bearing ' + pad3(b) + ', aye.');
+  } else {
+    log('who', `Plot: Bearing ${pad3(b)}, range about ${Math.round(rEst / 50) * 50} yards.`);
+  }
+}
+function solution() {
+  const good = S.marks.filter(m => !(m.bad && S.crew === 0));
+  if (good.length < 2) return null;
+  const a = good[good.length - 2], b = good[good.length - 1];
+  const dt = b.t - a.t || 1;
+  const vx = (b.x - a.x) / dt, vy = (b.y - a.y) / dt;
+  const n = good.length;
+  const spread = (S.crew ? 34 : 26) / Math.sqrt(n - 1) + (S.crew ? 8 : 3);
+  const now = S.t - b.t;
+  return { x: b.x + vx * now, y: b.y + vy * now, course: bearingOf(vx, vy), speed: Math.hypot(vx, vy) / KN, spread, n };
+}
+
+// ---------- log ----------
+function log(cls, text) {
+  const el = document.getElementById('log');
+  const d = document.createElement('div');
+  const t = S.t ?? 0;
+  d.innerHTML = `<span class="sys">${fmtT(Math.abs(t))}${t < 0 ? ' ago' : ''}</span> <span class="${cls}">${text}</span>`;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+
+// ---------- periscope rendering ----------
+const sc = document.getElementById('scope');
+const sx = sc.getContext('2d');
+const SW = sc.width, SH = sc.height;
+const CX = SW / 2, CY = 372, R = 318;
+
+function fov() { return S.power ? 8 : 32; }
+function ppd() { return (2 * R) / fov(); }
+function azToX(az) { return CX + norm180(az - S.scopeBrg) * ppd(); }
+
+function drawScope(tr) {
+  const tod = TODS[S.tod], sea = SEAS[S.sea];
+  const k = ppd();
+  sx.clearRect(0, 0, SW, SH);
+  sx.fillStyle = '#050706'; sx.fillRect(0, 0, SW, SH);
+
+  sx.save();
+  sx.beginPath(); sx.arc(CX, CY, R, 0, Math.PI * 2); sx.clip();
+
+  const bobDeg = sea.bob * (Math.sin(tr * 1.1) * 0.9 + Math.sin(tr * 2.3 + 1) * 0.45) * (S.up ? 1 : 0);
+  const hY = CY + bobDeg * k + 6;
+
+  // sky
+  const sg = sx.createLinearGradient(0, hY - R * 1.4, 0, hY);
+  sg.addColorStop(0, rgb(tod.skyTop)); sg.addColorStop(1, rgb(tod.skyHor));
+  sx.fillStyle = sg; sx.fillRect(0, 0, SW, hY + 1);
+
+  if (tod.stars) {
+    for (const s of STARS) {
+      const x = azToX(s.az); if (x < CX - R || x > CX + R) continue;
+      const y = hY - s.el * k; if (y < CY - R) continue;
+      const tw = 0.6 + 0.4 * Math.sin(tr * 3 + s.az);
+      sx.fillStyle = `rgba(230,235,255,${s.b * tw * clamp(s.el / 4, 0, 1)})`;
+      sx.fillRect(x, y, S.power ? 2 : 1.2, S.power ? 2 : 1.2);
+    }
+  }
+  // sun / moon
+  const L = tod.light; const lx = azToX(L.az), ly = hY - L.el * k;
+  if (Math.abs(norm180(L.az - S.scopeBrg)) < fov()) {
+    const rad = (L.kind === 'sun' ? 0.27 : 0.26) * k;
+    const glow = sx.createRadialGradient(lx, ly, 0, lx, ly, rad * 14);
+    glow.addColorStop(0, rgb(L.color, L.kind === 'sun' ? 0.55 : 0.25)); glow.addColorStop(1, rgb(L.color, 0));
+    sx.fillStyle = glow; sx.fillRect(lx - rad * 14, ly - rad * 14, rad * 28, rad * 28);
+    sx.fillStyle = rgb(L.color, 0.95); sx.beginPath(); sx.arc(lx, ly, Math.max(2, rad), 0, Math.PI * 2); sx.fill();
+  }
+  // clouds
+  for (const c of CLOUDS) {
+    const x = azToX(c.az); const w = c.w * k; if (x + w < CX - R || x - w > CX + R) continue;
+    const y = hY - c.el * k, h = c.h * k;
+    for (let i = 0; i < 4; i++) {
+      const ox = (i - 1.5) * w * 0.32, oy = (i % 2) * h * 0.25;
+      const g = sx.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, w * 0.45);
+      const a = tod.name === 'Night' ? 0.55 : 0.38;
+      g.addColorStop(0, rgb(tod.cloud, a)); g.addColorStop(1, rgb(tod.cloud, 0));
+      sx.fillStyle = g; sx.beginPath(); sx.ellipse(x + ox, y + oy, w * 0.45, h, 0, 0, Math.PI * 2); sx.fill();
+    }
+  }
+  // haze band at the horizon
+  const hz = sx.createLinearGradient(0, hY - 1.2 * k, 0, hY);
+  hz.addColorStop(0, rgb(tod.haze, 0)); hz.addColorStop(1, rgb(tod.haze, 0.55));
+  sx.fillStyle = hz; sx.fillRect(0, hY - 1.2 * k, SW, 1.2 * k);
+
+  // sea
+  const seaG = sx.createLinearGradient(0, hY, 0, CY + R);
+  seaG.addColorStop(0, rgb(tod.seaHor)); seaG.addColorStop(0.25, rgb(mix(tod.seaHor, tod.seaNear, 0.6))); seaG.addColorStop(1, rgb(tod.seaNear));
+  sx.fillStyle = seaG; sx.fillRect(0, hY, SW, CY + R - hY + 2);
+
+  // light path on the water
+  if (Math.abs(norm180(L.az - S.scopeBrg)) < fov() && L.el < 45) {
+    const pw = (L.kind === 'sun' ? 1.2 : 0.8) * k;
+    for (let y = hY + 1; y < CY + R; y += 2) {
+      const d = (y - hY) / (CY + R - hY);
+      const wob = Math.sin(y * 0.7 + tr * 6) * pw * (0.3 + d);
+      const a = (L.kind === 'sun' ? 0.35 : 0.3) * (1 - d * 0.6) * (0.5 + 0.5 * Math.sin(y * 1.3 + tr * 9));
+      sx.fillStyle = rgb(L.color, a);
+      sx.fillRect(lx - pw * (0.4 + d) + wob, y, pw * (0.8 + 2 * d) * (0.4 + 0.6 * Math.abs(Math.sin(y * 0.37 + tr * 4))), 1.4);
+    }
+  }
+
+  // waves, row by row, using real perspective (eye about 1.5 yards above the water)
+  const eye = 1.5;
+  for (let d = 4000; d > 25; d /= 1.13) {
+    const dy = Math.atan(eye / d) * R2D * k;
+    const y0 = hY + dy; if (y0 > CY + R + 20) continue;
+    const rowGap = (Math.atan(eye / (d / 1.13)) - Math.atan(eye / d)) * R2D * k;
+    const amp = Math.min(Math.atan(sea.A / d) * R2D * k, rowGap * 1.6 + 0.5);
+    if (amp < 0.25 && d > 600) continue;
+    const lambda = 30 + sea.A * 25;
+    const near = clamp(1 - Math.log(d / 25) / Math.log(4000 / 25), 0, 1);
+    sx.strokeStyle = rgb(tod.crest, 0.08 + 0.22 * near);
+    sx.lineWidth = clamp(amp * 0.3, 0.6, 2.2);
+    sx.beginPath();
+    let first = true;
+    for (let x = CX - R; x <= CX + R; x += 3) {
+      const az = S.scopeBrg + (x - CX) / k;
+      const lat = d * az * D2R;
+      const ph = (lat / lambda) * Math.PI * 2 + tr * 1.7 + d * 0.013;
+      const y = y0 - amp * Math.max(0, Math.sin(ph)) ** 1.6 + amp * 0.3 * Math.sin(ph * 2.3 + d);
+      if (first) { sx.moveTo(x, y); first = false; } else sx.lineTo(x, y);
+    }
+    sx.stroke();
+    // darker trough line
+    sx.strokeStyle = rgb(tod.seaNear, 0.12 + 0.2 * near);
+    sx.beginPath(); first = true;
+    for (let x = CX - R; x <= CX + R; x += 4) {
+      const az = S.scopeBrg + (x - CX) / k;
+      const ph = (d * az * D2R / lambda) * Math.PI * 2 + tr * 1.7 + d * 0.013 + 2.2;
+      const y = y0 + amp * 0.6 + amp * 0.4 * Math.sin(ph);
+      if (first) { sx.moveTo(x, y); first = false; } else sx.lineTo(x, y);
+    }
+    sx.stroke();
+  }
+
+  // torpedo wakes
+  for (const f of S.fish) {
+    if (f.trail.length < 2) continue;
+    sx.lineCap = 'round';
+    for (let i = 1; i < f.trail.length; i++) {
+      const p = f.trail[i], q = f.trail[i - 1];
+      const pb = trueBearingPt(p), qb = trueBearingPt(q);
+      if (Math.abs(norm180(pb - S.scopeBrg)) > fov() / 2 + 2) continue;
+      const pr = Math.max(120, distPt(p)), qr = Math.max(120, distPt(q));
+      const age = (f.trail.length - i) / f.trail.length;
+      sx.strokeStyle = `rgba(235,242,240,${0.55 * (1 - age) * (f.done && !f.hits ? 0.5 : 1)})`;
+      sx.lineWidth = clamp(Math.atan(3 / pr) * R2D * k, 0.8, 5);
+      sx.beginPath();
+      sx.moveTo(azToX(qb), hY + Math.atan(eye / qr) * R2D * k);
+      sx.lineTo(azToX(pb), hY + Math.atan(eye / pr) * R2D * k);
+      sx.stroke();
+    }
+  }
+
+  // ships, far one first
+  const ships = [{ s: S.esc, def: DESTROYER, kind: 'esc' }, { s: S.tgt, def: FREIGHTER, kind: 'tgt' }]
+    .sort((a, b) => trueRange(b.s) - trueRange(a.s));
+  for (const sh of ships) drawShip(sh, hY, tod, k);
+
+  // explosions and smoke
+  for (const b of S.booms) drawBoom(b, hY, k, tod);
+  for (const p of S.smoke) {
+    const x = azToX(p.az); const y = hY - p.el * k;
+    const sc0 = tod.name === 'Night' ? [24, 24, 28] : [52, 50, 50];
+    const rr = p.s * k, gg = sx.createRadialGradient(x, y, 0, x, y, rr);
+    gg.addColorStop(0, rgb(sc0, p.a)); gg.addColorStop(0.6, rgb(sc0, p.a * 0.6)); gg.addColorStop(1, rgb(sc0, 0));
+    sx.fillStyle = gg; sx.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+  }
+
+  // water washing over the head window
+  if (S.wash > 0.01) {
+    const wy = CY + R - S.wash * 2 * R;
+    const wg = sx.createLinearGradient(0, wy - 20, 0, CY + R);
+    wg.addColorStop(0, rgb(mix(tod.crest, tod.seaHor, 0.4), 0.85)); wg.addColorStop(0.08, rgb(tod.seaHor, 0.8)); wg.addColorStop(1, rgb(tod.seaNear, 0.95));
+    sx.fillStyle = wg; sx.beginPath(); sx.moveTo(CX - R, CY + R);
+    for (let x = CX - R; x <= CX + R; x += 6) sx.lineTo(x, wy + Math.sin(x * 0.03 + tr * 5) * 10 + Math.sin(x * 0.11) * 4);
+    sx.lineTo(CX + R, CY + R); sx.closePath(); sx.fill();
+    sx.fillStyle = `rgba(255,255,255,${0.25 * S.wash})`;
+    for (let i = 0; i < 40; i++) { const x = CX - R + ((i * 97) % (2 * R)), y = wy + ((i * 53 + tr * 80) % 120) - 30; sx.fillRect(x, y, 2, 3); }
+  }
+
+  // scope down / raising: underwater murk
+  if (S.raise < 1) {
+    const level = S.raise; // 0 = under, 1 = clear
+    const top = CY - R + level * 2 * R * 1.05;
+    const ug = sx.createLinearGradient(0, CY - R, 0, CY + R);
+    ug.addColorStop(0, '#1d3a3a'); ug.addColorStop(1, '#08130f');
+    sx.fillStyle = ug; sx.fillRect(0, top, SW, CY + R - top + 4);
+    for (let i = 0; i < 30; i++) {
+      const x = CX - R + ((i * 131) % (2 * R)), y = top + ((i * 71 - tr * 60) % (2 * R) + 2 * R) % (2 * R);
+      sx.fillStyle = 'rgba(180,220,220,0.18)'; sx.beginPath(); sx.arc(x, y, 1 + (i % 3), 0, Math.PI * 2); sx.fill();
+    }
+    if (!S.up && S.raise <= 0.01) {
+      sx.fillStyle = 'rgba(200,215,200,0.75)'; sx.font = '18px "Courier New", monospace'; sx.textAlign = 'center';
+      sx.fillText('SCOPE DOWN', CX, CY - 8);
+      sx.font = '13px "Courier New", monospace'; sx.fillStyle = 'rgba(200,215,200,0.5)';
+      sx.fillText('Space to raise', CX, CY + 16);
+    }
+  }
+
+  // reticle
+  sx.strokeStyle = 'rgba(10,12,12,0.85)'; sx.lineWidth = 1.2;
+  sx.beginPath(); sx.moveTo(CX - R, CY); sx.lineTo(CX - 14, CY); sx.moveTo(CX + 14, CY); sx.lineTo(CX + R, CY);
+  sx.moveTo(CX, CY - R); sx.lineTo(CX, CY - 14); sx.moveTo(CX, CY + 14); sx.lineTo(CX, CY + R); sx.stroke();
+  const tick = S.power ? 1 : 2;
+  for (let a = -fov() / 2; a <= fov() / 2; a += tick) {
+    if (Math.abs(a) < 0.01) continue;
+    const x = CX + a * k, big = Math.abs(a) % (tick * 5) < 0.01;
+    sx.beginPath(); sx.moveTo(x, CY - (big ? 9 : 5)); sx.lineTo(x, CY + (big ? 9 : 5)); sx.stroke();
+  }
+  for (let a = -10; a <= 10; a += S.power ? 0.5 : 2) {
+    if (!a) continue; const y = CY + a * k; if (Math.abs(y - CY) > R) continue;
+    sx.beginPath(); sx.moveTo(CX - 4, y); sx.lineTo(CX + 4, y); sx.stroke();
+  }
+
+  // lens vignette and tint
+  const vg = sx.createRadialGradient(CX, CY, R * 0.55, CX, CY, R);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(0.85, 'rgba(0,0,0,0.25)'); vg.addColorStop(1, 'rgba(0,0,0,0.85)');
+  sx.fillStyle = vg; sx.fillRect(0, 0, SW, SH);
+  sx.restore();
+
+  // eyepiece rim
+  sx.strokeStyle = '#2b2f2c'; sx.lineWidth = 10; sx.beginPath(); sx.arc(CX, CY, R + 5, 0, Math.PI * 2); sx.stroke();
+  sx.strokeStyle = '#4a4f49'; sx.lineWidth = 1.5; sx.beginPath(); sx.arc(CX, CY, R + 10, 0, Math.PI * 2); sx.stroke();
+
+  // bearing tape under the eyepiece
+  const tapeY = CY + R + 22;
+  sx.fillStyle = '#101612'; sx.fillRect(CX - R, tapeY - 10, 2 * R, 34);
+  sx.save(); sx.beginPath(); sx.rect(CX - R, tapeY - 10, 2 * R, 34); sx.clip();
+  const tk = (2 * R) / 90; // tape always shows 90 degrees
+  sx.strokeStyle = '#8c9886'; sx.fillStyle = '#c6cfbb'; sx.font = '11px "Courier New", monospace'; sx.textAlign = 'center'; sx.lineWidth = 1;
+  const start = Math.floor((S.scopeBrg - 46) / 2) * 2;
+  for (let a = start; a < S.scopeBrg + 46; a += 2) {
+    const x = CX + (a - S.scopeBrg) * tk;
+    const m10 = norm360(a) % 10 === 0;
+    sx.beginPath(); sx.moveTo(x, tapeY - 10); sx.lineTo(x, tapeY - 10 + (m10 ? 9 : 4)); sx.stroke();
+    if (m10) sx.fillText(pad3(a), x, tapeY + 12);
+  }
+  sx.restore();
+  sx.fillStyle = '#e3a948'; sx.beginPath(); sx.moveTo(CX, tapeY - 4); sx.lineTo(CX - 6, tapeY - 13); sx.lineTo(CX + 6, tapeY - 13); sx.fill();
+
+  // readouts
+  sx.textAlign = 'left'; sx.font = '14px "Courier New", monospace';
+  sx.fillStyle = '#d3dbc8';
+  sx.fillText(`BRG ${pad3(S.scopeBrg)}`, 14, 24);
+  sx.fillStyle = '#8c9886';
+  sx.fillText(S.power ? 'HIGH POWER 6x' : 'LOW POWER 1.5x', 14, 44);
+  sx.fillText(`${TODS[S.tod].name.toUpperCase()} / SEA ${SEAS[S.sea].name.toUpperCase()}`, 14, 64);
+  sx.textAlign = 'right';
+  const running = S.fish.some(f => f.hits && !f.done);
+  if (S.up) {
+    const u = S.upT;
+    sx.fillStyle = u > 20 ? '#cf5a40' : u > 10 ? '#e3a948' : '#8fbf7a';
+    sx.fillText(`SCOPE UP ${fmtT(u)}`, SW - 14, 24);
+    sx.fillStyle = '#8c9886'; sx.font = '11px "Courier New", monospace';
+    if (!running) sx.fillText('doctrine: short looks, under 30 s', SW - 14, 42);
+  } else {
+    sx.fillStyle = '#8c9886'; sx.fillText('SCOPE DOWN', SW - 14, 24);
+  }
+  sx.font = '14px "Courier New", monospace';
+  const live = S.fish.find(f => f.hits && !f.done);
+  if (live) {
+    const left = live.tHit - live.run;
+    sx.fillStyle = '#e3a948'; sx.textAlign = 'center';
+    sx.font = '22px "Courier New", monospace';
+    sx.fillText(`TIME TO TARGET ${fmtT(left)}`, CX, 28);
+    sx.font = '12px "Courier New", monospace'; sx.fillStyle = '#d3dbc8';
+    sx.fillText('Sonar: all fish running hot, straight and normal', CX, 46);
+  }
+  sx.textAlign = 'left';
+}
+const trueBearingPt = p => bearingOf(p.x - S.own.x, p.y - S.own.y);
+const distPt = p => Math.hypot(p.x - S.own.x, p.y - S.own.y);
+
+function drawShip(sh, hY, tod, k) {
+  const { s, def } = sh;
+  const b = trueBearing(s), r = trueRange(s);
+  const off = norm180(b - S.scopeBrg);
+  if (Math.abs(off) > fov() / 2 + 6) return;
+  // angle on the bow: from the target's heading to the line of sight back to us
+  const aob = norm180((b + 180) - s.course);
+  const sinA = Math.abs(Math.sin(aob * D2R)), cosA = Math.abs(Math.cos(aob * D2R));
+  const ypx = Math.atan(1 / r) * R2D * k;           // pixels per yard at this range
+  const lenFactor = (def.L * sinA + def.beam * cosA) / def.L;
+  const xpx = ypx * lenFactor;
+  // moving right on screen if its course points clockwise of our line of sight
+  const dir = Math.sin((s.course - b) * D2R) >= 0 ? 1 : -1;
+  const cx = CX + off * k;
+  const sink = sh.kind === 'tgt' ? S.tgt.sink : 0;
+  const baseY = hY + Math.atan(1.5 / r) * R2D * k + sink * 26 * ypx;
+  const fog = clamp(r / 9000, 0, 1) * tod.hazeMax;
+  const col = mix(tod.ship, tod.haze, fog);
+  sx.save();
+  sx.translate(cx, baseY);
+  if (sink > 0) sx.rotate(dir * sink * 0.18);
+  sx.scale(dir * xpx, -ypx);
+  sx.translate(-def.L / 2, 0);
+  sx.fillStyle = rgb(col);
+  for (const p of def.parts) {
+    sx.beginPath(); p.poly.forEach(([x, y], i) => i ? sx.lineTo(x, y) : sx.moveTo(x, y)); sx.closePath(); sx.fill();
+  }
+  sx.strokeStyle = rgb(col);
+  for (const [a, c, w] of def.lines) {
+    sx.lineWidth = Math.max(w, 1.1 / ypx);
+    sx.beginPath(); sx.moveTo(a[0], a[1]); sx.lineTo(c[0], c[1]); sx.stroke();
+  }
+  // funnel smoke wisp, drifting aft
+  const fx = sh.kind === 'tgt' ? 64 : 53;
+  for (let i = 0; i < 6; i++) {
+    const a = 0.16 - i * 0.022; if (a <= 0) break;
+    sx.fillStyle = rgb(mix(col, tod.haze, 0.3), a);
+    sx.beginPath(); sx.ellipse(fx - i * 7, 24 + i * 1.6, 3 + i * 2, 2 + i * 0.8, 0, 0, Math.PI * 2); sx.fill();
+  }
+  sx.restore();
+  // a little white water at the bow
+  if (sink < 0.1) {
+    const bowX = cx + dir * (def.L / 2) * xpx;
+    sx.fillStyle = rgb(tod.crest, 0.5);
+    sx.beginPath(); sx.ellipse(bowX - dir * 4 * xpx, baseY + 1, Math.max(1.5, 5 * xpx), Math.max(0.8, 1.2 * ypx), 0, 0, Math.PI * 2); sx.fill();
+  }
+  // hull cut by the sea: redraw near waves over the waterline
+  sx.fillStyle = rgb(mix(tod.seaHor, tod.seaNear, 0.2), 0.9);
+  sx.fillRect(cx - (def.L / 2) * xpx - 4, baseY, def.L * xpx + 8, Math.max(1.5, 1.2 * ypx));
+  sh.screen = { cx, baseY, xpx, ypx, def, dir };
+}
+
+function boom() {
+  const g = S.tgt; g.alive = false; g.hitT = S.t;
+  const b = trueBearing(g);
+  S.booms.push({ t0: performance.now() / 1000, az: b + (rnd() - 0.5) * 0.6, r: trueRange(g) });
+  log('warn', `Explosion, bearing ${pad3(b)}. Hit.`);
+  setTimeout(() => log('who', 'Sonar: Breaking-up noises from the target.'), 4000);
+}
+function drawBoom(b, hY, k, tod) {
+  const age = performance.now() / 1000 - b.t0;
+  const x = azToX(b.az); if (Math.abs(x - CX) > R + 50) return;
+  const ypx = Math.atan(1 / b.r) * R2D * k;
+  // flash
+  if (age < 0.6) {
+    const a = 1 - age / 0.6;
+    const g = sx.createRadialGradient(x, hY, 0, x, hY, 40 * ypx);
+    g.addColorStop(0, `rgba(255,230,170,${a})`); g.addColorStop(1, 'rgba(255,200,120,0)');
+    sx.fillStyle = g; sx.fillRect(x - 40 * ypx, hY - 40 * ypx, 80 * ypx, 80 * ypx);
+  }
+  // water column rises about 60 yards, then collapses
+  const rise = clamp(age / 1.4, 0, 1), fall = clamp((age - 2.2) / 3.5, 0, 1);
+  const h = 60 * ypx * Math.sin(rise * Math.PI / 2) * (1 - fall * 0.8);
+  const w = (10 + 22 * rise + 30 * fall) * ypx;
+  const a = 0.9 * (1 - fall);
+  if (a > 0.02) {
+    const g = sx.createLinearGradient(0, hY - h, 0, hY);
+    g.addColorStop(0, `rgba(240,244,244,${a * 0.6})`); g.addColorStop(1, `rgba(225,232,232,${a})`);
+    sx.fillStyle = g;
+    sx.beginPath(); sx.moveTo(x - w * 0.5, hY);
+    sx.quadraticCurveTo(x - w * 0.35, hY - h * 0.6, x - w * 0.15, hY - h);
+    sx.quadraticCurveTo(x, hY - h * 1.12, x + w * 0.15, hY - h);
+    sx.quadraticCurveTo(x + w * 0.35, hY - h * 0.6, x + w * 0.5, hY);
+    sx.closePath(); sx.fill();
+  }
+  // smoke afterwards
+  if (age > 1.5 && S.smoke.length < 160 && Math.random() < 0.5) {
+    S.smoke.push({ az: trueBearing(S.tgt) + (Math.random() - 0.5) * 40 * R2D / b.r, el: 0.15, s: 0.12 + Math.random() * 0.12, a: 0.2, vy: 0.02 + Math.random() * 0.015 });
+  }
+}
+
+// ---------- plot rendering ----------
+const pc = document.getElementById('plot');
+const px = pc.getContext('2d');
+const PW = pc.width, PH = pc.height;
+const PSCALE = PW / 9000; // yards across the sheet
+function toP(x, y) { return [PW / 2 + (x - S.own.x) * PSCALE, PH * 0.72 - (y - S.own.y) * PSCALE]; }
+
+function drawPlot() {
+  // tracing paper
+  px.fillStyle = '#e9e2cc'; px.fillRect(0, 0, PW, PH);
+  const pg = px.createRadialGradient(PW / 2, PH / 2, 50, PW / 2, PH / 2, PW * 0.9);
+  pg.addColorStop(0, 'rgba(255,250,230,0.5)'); pg.addColorStop(1, 'rgba(120,100,60,0.25)');
+  px.fillStyle = pg; px.fillRect(0, 0, PW, PH);
+  // grid every 1000 yards
+  px.strokeStyle = 'rgba(90,110,120,0.18)'; px.lineWidth = 1;
+  const g0x = Math.floor((S.own.x - 6000) / 1000) * 1000, g0y = Math.floor((S.own.y - 6000) / 1000) * 1000;
+  for (let i = 0; i < 14; i++) {
+    const [x] = toP(g0x + i * 1000, 0), [, y] = toP(0, g0y + i * 1000);
+    px.beginPath(); px.moveTo(x, 0); px.lineTo(x, PH); px.moveTo(0, y); px.lineTo(PW, y); px.stroke();
+  }
+  const [ox, oy] = toP(S.own.x, S.own.y);
+  // range rings
+  px.strokeStyle = 'rgba(70,80,90,0.35)'; px.setLineDash([3, 4]);
+  px.font = '11px "Courier New", monospace'; px.fillStyle = 'rgba(60,70,80,0.7)';
+  for (let rr = 1000; rr <= 5000; rr += 1000) {
+    px.beginPath(); px.arc(ox, oy, rr * PSCALE, 0, Math.PI * 2); px.stroke();
+    px.fillText(`${rr / 1000}k`, ox + 3, oy - rr * PSCALE - 3);
+  }
+  px.setLineDash([]);
+
+  // own track
+  px.fillStyle = '#2b3a55';
+  for (const p of S.ownTrack) { const [x, y] = toP(p.x, p.y); px.beginPath(); px.arc(x, y, 1.6, 0, Math.PI * 2); px.fill(); }
+
+  // escort sound bearings (red pencil)
+  S.escBearings.forEach((e, i) => {
+    const [x0, y0] = toP(e.x, e.y);
+    const L = 6000 * PSCALE;
+    px.strokeStyle = `rgba(170,50,40,${0.25 + 0.35 * (i + 1) / S.escBearings.length})`; px.lineWidth = 1.2;
+    px.beginPath(); px.moveTo(x0, y0); px.lineTo(x0 + Math.sin(e.b * D2R) * L, y0 - Math.cos(e.b * D2R) * L); px.stroke();
+  });
+  const le = S.escBearings[S.escBearings.length - 1];
+  if (le) {
+    const [x0, y0] = toP(le.x, le.y);
+    px.fillStyle = 'rgba(150,40,30,0.9)'; px.font = '11px "Courier New", monospace';
+    px.fillText(`escort (sound) ${pad3(le.b)}`, x0 + Math.sin(le.b * D2R) * 220 + 4, y0 - Math.cos(le.b * D2R) * 220);
+  }
+
+  // solution wedge
+  const sol = solution();
+  if (sol && S.tgt.alive) {
+    const [sx0, sy0] = toP(sol.x, sol.y);
+    const Lw = 2600 * PSCALE;
+    const a1 = (sol.course - sol.spread) * D2R, a2 = (sol.course + sol.spread) * D2R;
+    px.fillStyle = 'rgba(60,80,110,0.13)';
+    px.beginPath(); px.moveTo(sx0, sy0);
+    px.lineTo(sx0 + Math.sin(a1) * Lw, sy0 - Math.cos(a1) * Lw);
+    px.arc(sx0, sy0, Lw, a1 - Math.PI / 2, a2 - Math.PI / 2);
+    px.closePath(); px.fill();
+    px.strokeStyle = 'rgba(40,55,80,0.75)'; px.setLineDash([6, 4]); px.lineWidth = 1.3;
+    px.beginPath(); px.moveTo(sx0, sy0); px.lineTo(sx0 + Math.sin(sol.course * D2R) * Lw, sy0 - Math.cos(sol.course * D2R) * Lw); px.stroke();
+    px.setLineDash([]);
+    // estimated target now
+    px.strokeStyle = '#26324a'; px.lineWidth = 1.6;
+    px.beginPath(); px.arc(sx0, sy0, 6, 0, Math.PI * 2); px.stroke();
+    px.fillStyle = '#26324a'; px.font = 'italic 13px Georgia, serif';
+    px.fillText('target (est.)', sx0 + 9, sy0 - 8);
+  }
+
+  // marks: pencil bearing lines and estimated positions
+  S.marks.forEach((m, i) => {
+    const [x0, y0] = toP(m.ox, m.oy), [x1, y1] = toP(m.x, m.y);
+    const ignored = m.bad && S.crew === 0;
+    px.strokeStyle = ignored ? 'rgba(150,60,40,0.45)' : 'rgba(40,40,45,0.55)';
+    px.lineWidth = 0.9; if (ignored) px.setLineDash([2, 3]);
+    px.beginPath(); px.moveTo(x0, y0); px.lineTo(x0 + (x1 - x0) * 1.25, y0 + (y1 - y0) * 1.25); px.stroke();
+    px.setLineDash([]);
+    px.strokeStyle = ignored ? 'rgba(150,60,40,0.7)' : '#2b2b30'; px.lineWidth = 1.4;
+    px.beginPath(); px.moveTo(x1 - 4, y1 - 4); px.lineTo(x1 + 4, y1 + 4); px.moveTo(x1 + 4, y1 - 4); px.lineTo(x1 - 4, y1 + 4); px.stroke();
+    px.fillStyle = 'rgba(40,40,45,0.8)'; px.font = '10px "Courier New", monospace';
+    const tl = m.t < 0 ? `-${fmtT(-m.t)}` : `+${fmtT(m.t)}`;
+    px.fillText(tl, x1 + 6, y1 + 12);
+  });
+
+  // current scope bearing
+  if (S.up) {
+    px.strokeStyle = 'rgba(200,140,40,0.8)'; px.lineWidth = 1; px.setLineDash([1, 3]);
+    const L = 7000 * PSCALE;
+    px.beginPath(); px.moveTo(ox, oy); px.lineTo(ox + Math.sin(S.scopeBrg * D2R) * L, oy - Math.cos(S.scopeBrg * D2R) * L); px.stroke();
+    px.setLineDash([]);
+  }
+
+  // torpedo tracks
+  for (const f of S.fish) {
+    px.strokeStyle = f.hits ? 'rgba(30,90,60,0.9)' : 'rgba(30,90,60,0.5)'; px.lineWidth = 1.2;
+    const [ax, ay] = toP(f.x0, f.y0), [bx, by] = toP(f.x, f.y);
+    px.beginPath(); px.moveTo(ax, ay); px.lineTo(bx, by); px.stroke();
+  }
+  if (S.tgt.hitT !== null) {
+    const [hx, hy] = toP(S.tgt.x, S.tgt.y);
+    px.strokeStyle = '#8a2a1c'; px.lineWidth = 2;
+    px.beginPath(); px.arc(hx, hy, 9, 0, Math.PI * 2); px.stroke();
+    px.fillStyle = '#8a2a1c'; px.font = '12px "Courier New", monospace'; px.fillText('HIT', hx + 12, hy + 4);
+  }
+
+  // designer view: true positions
+  if (S.truth) {
+    for (const [s, name] of [[S.tgt, 'true target'], [S.esc, 'true escort']]) {
+      const [x, y] = toP(s.x, s.y);
+      px.fillStyle = 'rgba(200,40,40,0.85)'; px.beginPath(); px.arc(x, y, 4, 0, Math.PI * 2); px.fill();
+      px.strokeStyle = 'rgba(200,40,40,0.6)'; px.beginPath(); px.moveTo(x, y);
+      px.lineTo(x + Math.sin(s.course * D2R) * 30, y - Math.cos(s.course * D2R) * 30); px.stroke();
+      px.font = '10px "Courier New", monospace'; px.fillText(name, x + 6, y - 6);
+    }
+  }
+
+  // own boat
+  px.save(); px.translate(ox, oy); px.rotate(S.own.course * D2R);
+  px.fillStyle = '#1f2c44';
+  px.beginPath(); px.moveTo(0, -11); px.quadraticCurveTo(5, -3, 4, 8); px.lineTo(-4, 8); px.quadraticCurveTo(-5, -3, 0, -11); px.fill();
+  px.restore();
+  px.fillStyle = '#1f2c44'; px.font = 'italic 13px Georgia, serif'; px.fillText('own ship', ox + 10, oy + 16);
+
+  // north arrow and title block
+  px.strokeStyle = '#3b3b3b'; px.fillStyle = '#3b3b3b'; px.lineWidth = 1.2;
+  px.beginPath(); px.moveTo(PW - 30, 52); px.lineTo(PW - 30, 20); px.stroke();
+  px.beginPath(); px.moveTo(PW - 30, 14); px.lineTo(PW - 35, 26); px.lineTo(PW - 25, 26); px.fill();
+  px.font = '12px Georgia, serif'; px.textAlign = 'center'; px.fillText('N', PW - 30, 66); px.textAlign = 'left';
+
+  px.fillStyle = 'rgba(30,35,45,0.9)'; px.font = '13px "Courier New", monospace';
+  const lines = [`TIME   +${fmtT(Math.max(0, S.t))}`, `OWN    ${pad3(S.own.course)} / ${S.own.speed} kn`,
+    sol ? `SOLN   ${pad3(sol.course)} ±${Math.round(sol.spread)}°  ${sol.speed.toFixed(0)} kn` : 'SOLN   need 2 good marks',
+    `TEAM   ${S.crew ? 'TIRED' : 'RESTED'}`];
+  px.fillStyle = 'rgba(240,235,215,0.85)'; px.fillRect(10, 10, 230, 78);
+  px.strokeStyle = 'rgba(60,60,60,0.5)'; px.strokeRect(10, 10, 230, 78);
+  px.fillStyle = 'rgba(30,35,45,0.9)';
+  lines.forEach((l, i) => px.fillText(l, 18, 29 + i * 17));
+  px.font = '10px "Courier New", monospace'; px.fillStyle = 'rgba(60,60,60,0.7)';
+  px.fillText('scale: grid 1,000 yd', 12, PH - 10);
+}
+
+// ---------- controls ----------
+function toggleScope() {
+  S.up = !S.up; S.upT = 0;
+  log('who', S.up ? 'You: Up scope.' : 'You: Down scope.');
+}
+function fire() {
+  if (!S.tgt.alive || S.fish.length) { log('sys', 'Press R to reset first.'); return; }
+  // aim at the true intercept for the preview, with a three-fish spread
+  const g = S.tgt, o = S.own, v = 46 * KN;
+  const vx = Math.sin(g.course * D2R) * g.speed * KN, vy = Math.cos(g.course * D2R) * g.speed * KN;
+  let t = 60; for (let i = 0; i < 20; i++) { const ix = g.x + vx * t - o.x, iy = g.y + vy * t - o.y; t = Math.hypot(ix, iy) / v; }
+  const aim = bearingOf(g.x + vx * t - o.x, g.y + vy * t - o.y);
+  [-3, 0, 3].forEach((d, i) => S.fish.push({ x: o.x, y: o.y, x0: o.x, y0: o.y, course: aim + d, run: 0, tHit: t, hits: i === 1, trail: [], done: false }));
+  log('who', `You: Fire one, fire two, fire three. Spread 3 degrees.`);
+  log('who', `TDC: Run time ${fmtT(t)}.`);
+}
+const actions = {
+  up: toggleScope,
+  pow: () => { S.power ^= 1; },
+  mark: () => { if (!S.up) { log('sys', 'Raise the scope to take a bearing.'); return; } addMark(S.scopeBrg); },
+  fire,
+  tod: () => { S.tod = (S.tod + 1) % TODS.length; },
+  sea: () => { S.sea = (S.sea + 1) % SEAS.length; },
+  crew: () => { S.crew ^= 1; log('sys', S.crew ? 'Plot team is now tired: bigger errors, and bad marks get through.' : 'Plot team is now rested: smaller errors, and bad marks get caught.'); },
+  truth: () => { S.truth = !S.truth; },
+  reset,
+};
+function syncButtons() {
+  document.getElementById('bUp').classList.toggle('on', S.up);
+  document.getElementById('bPow').classList.toggle('on', !!S.power);
+  document.getElementById('bTruth').classList.toggle('on', S.truth);
+  document.getElementById('bTod').innerHTML = `Time: ${TODS[S.tod].name} <kbd>T</kbd>`;
+  document.getElementById('bSea').innerHTML = `Sea: ${SEAS[S.sea].name} <kbd>S</kbd>`;
+  document.getElementById('bCrew').innerHTML = `Plot team: ${S.crew ? 'Tired' : 'Rested'} <kbd>C</kbd>`;
+  document.getElementById('bPow').innerHTML = `Power: ${S.power ? 'High 6&times;' : 'Low 1.5&times;'} <kbd>Z</kbd>`;
+}
+const bind = { bUp: 'up', bPow: 'pow', bMark: 'mark', bFire: 'fire', bTod: 'tod', bSea: 'sea', bCrew: 'crew', bTruth: 'truth', bReset: 'reset' };
+for (const [id, a] of Object.entries(bind)) document.getElementById(id).addEventListener('click', () => { actions[a](); syncButtons(); });
+const keys = {};
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  const map = { ' ': 'up', z: 'pow', m: 'mark', enter: 'mark', f: 'fire', t: 'tod', s: 'sea', c: 'crew', v: 'truth', r: 'reset' };
+  if (map[k]) { e.preventDefault(); actions[map[k]](); syncButtons(); }
+  if (k === 'arrowleft' || k === 'arrowright' || k === 'a' || k === 'd') { keys[k] = true; keys.shift = e.shiftKey; e.preventDefault(); }
+});
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; keys.shift = e.shiftKey; });
+let drag = null;
+sc.addEventListener('pointerdown', e => { drag = { x: e.clientX, b: S.scopeBrg }; sc.setPointerCapture(e.pointerId); });
+sc.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const scale = sc.width / sc.getBoundingClientRect().width;
+  S.scopeBrg = norm360(drag.b - (e.clientX - drag.x) * scale / ppd());
+});
+sc.addEventListener('pointerup', () => { drag = null; });
+
+// ---------- loop ----------
+let last = performance.now();
+function frame(now) {
+  const dtr = Math.min(0.1, (now - last) / 1000); last = now;
+  const tr = now / 1000;
+  // training the scope by keys: about 20 deg/s, 4 deg/s with shift or in high power
+  const rate = (keys.shift ? 4 : 20) * (S.power ? 0.3 : 1);
+  if (keys.arrowleft || keys.a) S.scopeBrg = norm360(S.scopeBrg - rate * dtr);
+  if (keys.arrowright || keys.d) S.scopeBrg = norm360(S.scopeBrg + rate * dtr);
+  // game time
+  const gdt = dtr * TIME_SCALE;
+  const sub = Math.ceil(gdt / 0.5);
+  for (let i = 0; i < sub; i++) step(gdt / sub);
+  if (S.up) S.upT += gdt;
+  S.raise = clamp(S.raise + (S.up ? 1 : -1) * dtr / 0.9, 0, 1);
+  // waves washing over the scope
+  const sea = SEAS[S.sea];
+  S.nextWash -= dtr;
+  if (S.nextWash <= 0 && sea.wash > 0 && S.up) { S.washV = 2.5; S.nextWash = 5 + Math.random() * 8; S.washPeak = sea.wash * (0.4 + Math.random() * 0.6); }
+  if (S.washV > 0) { S.wash += dtr * S.washV; if (S.wash >= (S.washPeak || 0.5)) S.washV = -0.9; }
+  else if (S.washV < 0) { S.wash += dtr * S.washV; if (S.wash <= 0) { S.wash = 0; S.washV = 0; } }
+  for (const p of S.smoke) { p.el += p.vy * dtr * 10; p.s += dtr * 0.03; p.a -= dtr * 0.008; p.az += dtr * (0.02 + p.el * 0.03); }
+  S.smoke = S.smoke.filter(p => p.a > 0);
+  drawScope(tr);
+  drawPlot();
+  requestAnimationFrame(frame);
+}
+// expose a small hook for automated screenshots
+window.__lookTest = { S, actions, syncButtons, step };
+reset();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
