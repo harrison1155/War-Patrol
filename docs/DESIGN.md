@@ -2,7 +2,7 @@
 
 This is the shared memory between work threads. Update it at the end of each thread.
 
-**Status:** pre-production. The one-page vision is still being written by Harry. No code yet.
+**Status:** pre-production. The one-page vision is still being written by Harry. No game code yet. One throwaway look-test mockup exists (see Attack design).
 
 ## Vision notes (draft, Harry's words)
 
@@ -55,6 +55,91 @@ Each real patrol behind these has 4 to 5 attacks or encounters, which is the tar
 - **Easter egg:** cribbage.
 - **Music:** 1940s recordings, or new music in period style.
 - **Ending:** after Patrol 3, an ending screen on the impact of submarines on the war, and how many US submarines from WWII are still on eternal patrol.
+
+## Attack design (agreed 17 Dec 2026)
+
+This is the heart of the game. It records what Harry decided in the project chat on 17 Dec 2026. Anything marked **open** is not settled yet.
+
+**Size: large.** It is the biggest and riskiest layer in the game.
+
+### The idea in one line
+
+An attack is an **information problem, not an aiming problem**. The captain never knows exactly where the target is going. Every look through the periscope, every sonar bearing and every radar range makes the firing solution better, and every one of them also raises the chance of being seen. The tension is choosing between certainty and exposure. There are no twitch reflexes and no shooter-style aiming.
+
+This matches how the real boats fought. The Torpedo Data Computer's position keeper kept a running guess of where the target was. The crew corrected the guess each time a new look disagreed with it, until the prediction and the observation matched. The doctrine of the time said to use the periscope "as sparingly as practicable", with several short looks of under 30 seconds instead of one long one.
+
+### Pillars
+
+1. **Don't polish the cannonball** (Harry's rule, from real submarine service). Waiting for a perfect solution always has a real cost, and decisive early action is often right. The difficulty curve teaches this: Patrol 1 forgives waiting, and by Patrol 3 waiting gets punished.
+2. **Commitments can't be undone.** Once torpedoes are fired, they are gone: the count, the spread and the depth setting are locked in.
+3. **Tension comes from three things:** hidden information, commitments you can't undo, and clocks running out (the battery, daylight, the escort's next zigzag, the target passing out of reach).
+4. **Your earlier choices show up here.** How the player managed the crew, the boat and the patrol changes how the attack plays out.
+
+### Timing: a hybrid (Harry's decision)
+
+- **The approach is turn-based.** Each turn is a minute or a few minutes of game time. The player gives orders, then the clock runs. Choices made here: chase, end-around or let it go; speed and depth; diesel on the surface against battery submerged; when to look and with what.
+- **The attack is real time.** From the moment of firing: the torpedo run with its countdown and sound, then depth-charge or aircraft evasion. By then the player has committed, so tension is the point.
+- **Open:** exactly where the switch happens. Firing is the natural line, but the last minute before firing (final looks, "set... fire") may feel better in real time too. Decide by playing it.
+- **Open:** whether the real-time part has a pause. A pause helps new players but can drain the tension.
+
+### The two views
+
+1. **The tactical plot.** This is the board the player reads, and it is what the control room really had: own boat, the target's estimated track, escorts, bearing lines from each look, with range rings. Geometry and relative motion are the puzzle: get ahead of the target, close its track, keep the escort's path off you. A player should be able to see a bad position before they can explain why it's bad. Orders should be given on the plot where possible (for example, dragging a new course), not from a list of buttons.
+2. **The periscope view, or the bridge view when surfaced.** The player raises the scope, turns it to find the target, and judges the target's **angle on the bow** (which way it is pointing relative to you) and its **range** from what they see. Harry would like a periscope the player can turn in real time. Low power (wide view) to search, high power (narrow view) to measure.
+
+**The player's own judgment matters, and the crew backs it up.** The player's estimate goes into the solution. A rested, drilled, well-led team (XO, plot officer, TDC operator) narrows the error, or speaks up: "Captain, plot makes the angle on the bow 50 starboard, not 30." A tired or green team passes the player's mistake through. This is the main way crew management reaches the attack.
+
+### Where decisions bite
+
+| Choice | What it buys | What it costs |
+| --- | --- | --- |
+| Run on the surface on diesels | Speed (around 20 knots) for an end-around; charges the battery | Easy to see by day; aircraft |
+| Run submerged on the battery | Hidden | Slow (under 9 knots at best, and only briefly); every knot drains the battery, which takes hours on the surface to recharge |
+| Another look | A better solution | Exposure. The risk grows with time up, closeness, daylight, calm sea and alert escorts |
+| Wait for a better shot | Better odds of a hit | The target zigzags away, the escort closes, daylight changes, the battery drains |
+| Fire now, rough solution | Keeps the initiative, less exposure | More misses; torpedoes are scarce for the whole patrol |
+| Delegate the approach to the XO | Saves the captain's own fatigue and attention | Less control; the result depends on the XO's skill and rest |
+
+**Commit:** number of torpedoes, the spread, the depth setting, which tubes (bow or stern), and firing range. In Patrol 1 the Mark 14 runs deep and the exploders fail, so a perfect shot can still be a dud. That's historical, and it is the reason Patrol 1 is about learning to trust or not trust the weapon.
+
+**Evade (real time):** depth, speed, silent running and turns while escorts search and then make depth-charge runs. Damage-control choices come under pressure. Aircraft can use the same system in a simpler form.
+
+### Crew links
+
+- **Fatigue and skill** change how accurate the solution is and how early escorts are heard.
+- **Empowerment against micromanagement:** hand parts of the approach to the XO, or run them yourself. Each has a cost.
+- **Open:** which officers and ratings the attack screens show by name (XO, plot officer, TDC operator, sonarman, diving officer), and how much the player sees of each one's state during the attack.
+
+### Will it feel like a game, not a menu? (Harry's worry, answered honestly)
+
+Menu games feel like menus because the choices don't live in a space you have to read. Four things in this design push against that:
+
+1. **Space.** The plot is a board. Choices are about positions and angles that the player can see and misjudge.
+2. **The player's own eye.** Judging angle on the bow and range through the scope is a real skill that improves with practice. It isn't a reflex.
+3. **Pressure.** Every look and every minute costs something, and the real-time finish turns all of it into a payoff you sit through.
+4. **Consequences that carry over.** Torpedoes spent, crew worn out and damage taken follow the player out of the attack.
+
+**What could still go wrong:** if each turn is just "pick an order from a list, press next", it will feel like a menu, however good the plot looks. The test is to build an ugly core loop first and have Harry play it. If it isn't fun with boxes and lines, nicer art won't save it.
+
+### Main risks
+
+- **The seam** between turns and real time could feel jarring.
+- **"Another look" always being right** would kill the decision. The cost of a look has to be tuned with target numbers, not by feel.
+- **Escort behaviour** has to be believable without smart AI, which is hard in a browser. Keep it to simple, readable search patterns.
+- **Too much information on the plot** hurts clarity. Too little makes it a guessing game. This is a depth-against-clarity trade-off to test.
+- **Visuals:** the periscope view has to carry the moment. That is why there's an early look test (below).
+
+### Look test
+
+A throwaway mockup of the periscope view and the plot is in `mockups/attack-look-test/` ([viewable link](https://claude.ai/artifact/3g443cHF3pqb2k7b7qYRS1), private to Harry). It's for judging the look only. It is not game code and will not be reused as-is.
+
+Harry's verdict (17 Dec 2026): a good start, and the real-time periscope works. **In version 1** (Harry's call): authentic ship silhouettes based on real ship types, and proper explosion and sinking animations. Build them after the core loop is fun.
+
+### Attack sources
+
+- [Current Doctrine, Submarines, Chapter 4 (HyperWar transcription)](https://ibiblio.org/hyperwar/USN/ref/SS-Doct/SS-Doct-4.html): periscope used "as sparingly as practicable", short exposures, the approach officer, plot and TDC roles, saving the battery.
+- [Torpedo Data Computer (Wikipedia)](https://en.wikipedia.org/wiki/Torpedo_Data_Computer): the position keeper and how the solution was corrected against new looks.
+- Mark 14 failures: see NHHC H-Gram 008 above.
 
 ## Later list
 
