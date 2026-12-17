@@ -1,0 +1,329 @@
+# War Patrol: milestone paper
+
+**Status: first draft, 17 Dec 2026. Written by Claude for Harry to tear apart.** Nothing here is decided unless it says "Harry's call". Where it says "proposal", it is Claude's suggestion and Harry makes the final call.
+
+This paper sets the full scope of version 1, proposes a "done" line, keeps a later list, and breaks the work into milestones. Milestones 1 to 3 are detailed. Milestones 4 and on are deliberately rough, and get rewritten once the core loop is playable and Harry has said it's fun.
+
+The vision and the attack design live in [DESIGN.md](DESIGN.md). This paper doesn't repeat them.
+
+---
+
+## 1. Honest scope check (read this first)
+
+**The short version: my estimate (I haven't seen Automotive Icon's code, so it's a guess from its milestone count) is that this game is two to three times its size, and it has two deep layers where most indie games of this kind have one.** That doesn't make it impossible. It means the done line has to be firm, and new ideas have to go on the later list by default.
+
+What makes it big:
+
+- **Two deep layers.** The attack is the hardest thing in the game to build and to tune. The boat layer is also meant to be deep (XCOM 2's mobile base is a whole game's worth of management on its own). Most games in this space pick one: Cold Waters is almost all attack, and UBOAT is mostly boat.
+- **Length.** About 4.5 hours with 13 to 15 attacks. Each attack needs a setting (time of day, sea, targets, escorts, water depth) that feels different from the last. If every attack is built by hand, that is 13 to 15 small levels to make and test. (See open question Q3 for the way around this.)
+- **Three patrols with different rules.** Patrol 1 has failing torpedoes, Patrol 2 adds aircraft, radar-era night attacks and rescues, and Patrol 3 adds shallow water, mines and a harbor raid. Each is effectively a new feature on top of the attack.
+- **Many crew systems.** Wounds, death, exhaustion, fear, readiness, qualification boards, the engineer, the wardroom. Each is small to medium on its own. Together they are large, and each one only earns its place if it changes an attack.
+- **Browser limits.** Believable escort behaviour without smart AI, layered sound (sonar, screws, depth charges, alarms, music) and a lot of art are the three hardest things to do well in a browser. None is a blocker, but each needs to be kept simple on purpose.
+
+**Comparison with the last game.** Automotive Icon planned 7 milestones and finished at 18. If that happened here, the first draft below (12 milestones) would become 30 or more. The two habits that drove the growth there were adding content without a finish line, and adding things that didn't connect to other systems. Both are real risks here, because the wishlist is long and most of it is appealing.
+
+**What keeps it finishable:**
+
+1. Build the attack first, ugly, and don't build anything else until Harry says it's fun (milestones 1 to 3).
+2. Every other system has to answer one question before it gets built: **what new decision does it give the player, and how does it change an attack?** If the answer is "none", it goes on the later list.
+3. Make attacks from rules and data where possible, not by hand (Q3).
+4. Every new request gets asked: done line, or later list?
+
+---
+
+## 2. Full scope of version 1
+
+Sizes: **small** (a small part of one milestone), **medium** (most of a milestone), **large** (a whole milestone or more, with real risk). "Designed" means there's a written design in DESIGN.md. "Open" means it needs design work with Harry first.
+
+### Tactical layer (the attack)
+
+| Feature | Size | Status | Notes |
+| --- | --- | --- | --- |
+| Turn-based approach on the tactical plot | Large | Designed | The core loop. Milestone 1. |
+| Periscope view (turnable, low and high power), bridge view when surfaced | Medium | Designed, look tested | Player judges angle on the bow and range by eye. |
+| Firing solution that improves with each look | Medium | Designed | Based on how the real TDC position keeper worked. |
+| Commit and fire: count, spread, depth, tubes, range | Small | Designed | |
+| Real-time torpedo run with countdown and sound | Small | Designed | The "thick thick thick" moment. |
+| Depth-charge evasion, real time | Large | Designed in outline | Depth, speed, silent running, turns, damage control. Milestone 2. |
+| Escort behaviour | Large | Open (details) | Hardest technical piece. Simple, readable search patterns, not smart AI. |
+| Aircraft attacks | Medium | Designed in outline | Same system as evasion in a simpler form. |
+| Mark 14 failures (runs deep, duds, prematures) | Small | Designed | Patrol 1 only. |
+| Day and night, sea state, visibility | Medium | Designed in outline | Changes detection both ways. |
+| Battery and diesel | Small | Designed | |
+| Night surface attack with radar (Patrol 2 onward) | Medium | Open | SJ radar gives range at night. Needs design. |
+| Shallow water, mines, harbor raid (Patrol 3) | Medium | Open | You can't dive to escape. Needs design. |
+| Lifeguard rescue (Patrol 2) | Medium | Open | Is it a tactical scene or a map event? Needs design. |
+| Seam between turns and real time | n/a | Open | Decide by playing it (milestone 1). |
+| Pause in the real-time part | n/a | Open | Decide by playing it (milestone 2). |
+
+### The boat (cross-section and crew)
+
+| Feature | Size | Status | Notes |
+| --- | --- | --- | --- |
+| Side cross-section of the boat with rooms | Medium | **Open** | Art direction decision first (section 5). |
+| Crew assignments and watch sections | Medium | **Open** | |
+| Named officers and key sailors with skill, fatigue and fear | Medium | **Open** | This is what reaches the attack (error narrowing, speaking up). |
+| Readiness and drills | Medium | **Open** | |
+| Empowerment against micromanagement (delegating to officers) | Medium | Partly designed | Delegating the approach to the XO is in the attack design. The rest is open. |
+| Equipment wear and maintenance | Medium | **Open** | "Pushing equipment without maintenance fails when you need it most." |
+| Wounds and death | Medium | **Open** | Needs care with tone. |
+| Qualification boards for junior officers | Small to medium | **Open** | |
+| The engineer (talking to and relying on him) | Small | **Open** | |
+| Wardroom management | Small to medium | **Open** | |
+| Between-attack events (appendectomy at depth, stuck torpedo, net on periscope) | Medium | Listed | Real events, each with a source. Content, so it can grow forever. Cap the number. |
+| Cribbage easter egg | Small | Harry's call | Do last. |
+
+### Patrol map
+
+| Feature | Size | Status | Notes |
+| --- | --- | --- | --- |
+| Grid map per patrol region | Medium | **Open** | Main job: geography and history. |
+| Searching, contacts, positioning for an approach angle | Medium | **Open** | Positioning feeds straight into the attack's starting geometry. |
+| Aircraft spotting and diving | Small | **Open** | |
+| Day and night, fuel, time on station | Small to medium | **Open** | |
+| Typewritten message traffic (orders, news, other boats) | Small | **Open** | |
+| Text events (trawler gun actions, picket boat boarding) | Small | Designed in outline | Text only, by Harry's call. |
+
+### Port (between patrols)
+
+| Feature | Size | Status | Notes |
+| --- | --- | --- | --- |
+| Choose who comes aboard and who leaves | Small to medium | **Open** | |
+| Choose what maintenance and refits get done | Small | **Open** | |
+| Supplies (torpedoes, food, spares) | Small | **Open** | |
+| Patrol report and endorsement | Small | **Open** | Real patrol reports got endorsed by the chain of command. A natural scorecard. |
+
+### Whole game
+
+| Feature | Size | Status | Notes |
+| --- | --- | --- | --- |
+| Name the boat, choose an emblem | Small | Harry's call | |
+| Saves and coming back | Medium | Harry's call | Browser storage can be wiped by the player clearing their browser. A downloadable save file is a later item. |
+| Ending screen (submarines' impact on the war, boats on eternal patrol) | Small | Harry's call | Needs sources. |
+| Ship silhouettes based on real ship types | Medium | Harry's call | After the core loop is fun. |
+| Explosion and sinking animations | Medium | Harry's call | After the core loop is fun. |
+| Sound effects: dive alarm, sonar, screws, depth charges, hull | Medium | Harry's call | Check each recording's rights before use. |
+| Period-style music | Small to medium | Harry's call | Licensed 1940s recordings or new period-style music. Either has a cost. |
+| Red light at night, pencil-and-paper plot, typewritten messages | Medium | Harry's call | The look of the whole game. |
+| Tutorial (Patrol 1 teaches the game) | Medium | Implied | Often forgotten in estimates. Outside players will need it. |
+| Settings, accessibility basics (volume, text size) | Small | Proposal | Needed to ship. |
+
+---
+
+## 3. Proposed version 1 done line
+
+**This is a proposal. Harry should write or approve the final wording.**
+
+> Version 1 is done when a player who has never seen the game can name their boat, sail all three patrols and reach the ending in about 4 to 6 hours, with saves, and with no known bugs in two browsers. Every layer (attack, boat, map, port) gives at least one decision that changes how attacks play out. At least three outside players have finished Patrol 1 without help, and at least one has finished the whole game.
+
+Why it's worded this way:
+
+- It is a **test you can check**, not a list of features. A feature list grows; a test either passes or doesn't.
+- "Every layer changes the attack" is the core rule from the project instructions, turned into a check.
+- It doesn't say how many crew systems, events or silhouettes there are. That's deliberate: it leaves room to cut breadth without missing the line.
+
+**The strongest case against it:** it still includes all three patrols, which is most of the risk. A smaller line ("Patrol 1, fully polished, released as a free demo") would get a real game in front of the public much sooner, and players' reactions would shape Patrols 2 and 3. The cost is that the finale, which rewards building up the crew across the war, wouldn't exist yet. Harry has said all three layers and all three patrols are version 1, and that's his call. This paper plans for it, but Q1 asks him to look at it once more with the scope numbers above in mind.
+
+---
+
+## 4. Later list (proposal)
+
+Things that came up and are **not** in version 1 unless Harry moves them. Anything new that comes up goes here first.
+
+- Tokyo Rose radio channel (period music can carry the mood without it; it also needs careful handling of real propaganda).
+- More than three patrols, or a free-play mode.
+- A downloadable save file and cloud saves.
+- Steam or other store release (version 1 is a public browser release; a store version is its own project).
+- Voice acting.
+- More between-attack events beyond the version 1 cap.
+- More than one submarine class, wolfpacks, detailed physics, on-screen gun actions (already out of scope by Harry's call; listed here so they stay visible).
+
+---
+
+## 5. Open design work
+
+Only the attack layer has a design. The boat, the map and the port are names and wishes so far. The paper doesn't invent answers for them. Each gets its own short design session before its milestone, the same way the attack did. These are the questions Harry needs to answer.
+
+### The boat layer (before milestone 4)
+
+1. **What does the player do on the boat between attacks, minute to minute?** In XCOM 2 you build rooms and assign engineers. Here the boat already exists. Is the main action setting the watch bill, ordering drills, fixing equipment, talking to officers, or something else?
+2. **How many named people?** A full fleet boat had about 60 to 80 men. Naming all of them is a lot of content and a lot to track. Proposal: about 6 officers and 6 to 10 key ratings by name, everyone else as a "watch section" with a readiness number. Harry knows from service which roles really matter.
+3. **Which rooms matter for decisions?** Each room should give at least one choice that changes an attack. Rooms that only look nice are art, not systems.
+4. **Fear, exhaustion, readiness: how are they different from each other?** If they all just make the crew "worse", they're one number with three names. What does each one do that the others don't?
+5. **Wounds and death:** how often, and how does the game show it with respect? What happens to the player's attachment if a favourite officer can be lost by bad luck rather than a bad decision?
+6. **Empowerment against micromanagement:** what exactly can the captain hand off, and to whom? What does a well-trained officer do on his own that a green one doesn't?
+7. **Qualification boards:** what does the player actually decide in one? (Questions to ask? Pass or fail? Who sits on it?)
+
+### The patrol map (before milestone 5)
+
+1. **What's a turn on the map?** An hour, a watch, a day?
+2. **How does the player find targets?** Ultra intelligence from message traffic, sighting smoke, patrolling known shipping lanes? (All historical.)
+3. **How much does positioning set up the attack?** Proposal: where you meet a contact on the map sets the starting geometry of the attack, so a good map decision gives an easier approach.
+4. **What are the map's risks?** Aircraft, patrol boats, minefields, weather, fuel.
+5. **How much of the 1.5 hours is on the map?** Proposal: no more than a third. The map is the lighter layer.
+
+### Port (before milestone 7)
+
+1. **How many choices per port visit, and what do they cost?** Without a cost (time, money, crew goodwill, refit slots), every choice is "take everything".
+2. **Who leaves the boat between patrols?** Historically, crew rotated off after patrols. Losing trained men you've built up is a real, painful choice.
+
+### Art direction (decide before milestone 4)
+
+This decides how much the whole game costs to make look good.
+
+| Option | What it is | Cost | Risk |
+| --- | --- | --- | --- |
+| **Code-drawn** | Shapes, lines and gradients drawn by the game's code, like the look test | Low. Claude can make and change it quickly | Can look plain. Silhouettes and the cross-section need careful line work |
+| **Image assets** | Painted or pixel images made in an art tool and loaded by the game | High. Someone has to make every image, and changes are slow | Hard to keep a consistent style. AI-generated images raise questions about rights and how players see them for a public release |
+| **Mixed** (proposal) | Code-drawn plot, periscope and effects; a few key images (cross-section, silhouettes, port) | Medium | Two styles have to sit together without clashing |
+
+The plot and the periscope are already code-drawn in the look test, and that worked. The open question is the boat cross-section and the ship silhouettes, which are where images would help most.
+
+---
+
+## 6. Milestones
+
+Each milestone ends with: a plain-English explanation, test steps, a playable link, and a save to GitHub. Before Harry says "go" on the next one, he plays it at least twice and says what he'd change.
+
+### Milestone 0: pre-production (in progress)
+
+- **Done:** vision, three-patrol arc, attack design, periscope look test.
+- **Left:** this paper approved and merged; the done line agreed; a few technical setup choices (section 7).
+
+### Milestone 1: the ugly approach (core loop, part 1)
+
+**Goal:** find out whether the approach and the shot are fun with nothing but boxes, lines and text.
+
+**Size: large.** It's the riskiest milestone in the game, on purpose.
+
+**What's in it:**
+
+- One scenario: daylight, calm sea, one freighter on a zigzag course, one escort on a simple patrol pattern.
+- The tactical plot: own boat, the target's true position hidden, the player's estimated track, bearing lines from each look, range rings.
+- Turn-based approach: set course and speed by dragging on the plot, choose depth (surface or periscope depth), end turn. Battery drains submerged, recharges on the surface.
+- Periscope looks: a simple version of the look test. The player turns the scope, judges angle on the bow and range by eye, and the estimate goes into the solution.
+- The solution: the game shows how good the player's estimate is (but not the truth).
+- Exposure: each look, and being on the surface, raises the chance the escort spots you. If it does, the scenario ends with "you've been detected" for now (evasion comes in milestone 2).
+- Fire: choose number of torpedoes and spread, then the torpedo run in real time with a countdown, then hit or miss.
+- After-action screen: where the target really was against where you thought it was. This is how the player learns.
+- A random start each time (target speed, zigzag, start position) so it can be replayed.
+- All numbers in a separate, editable file.
+
+**Not in it:** crew, evasion, damage, night, Mark 14 failures, art, sound beyond a beep.
+
+**Done when:**
+
+1. Harry can play an attack from first sighting to hit or miss in **8 to 15 minutes** (target, to be measured).
+2. After a miss, Harry can say **why** he missed from the after-action screen.
+3. "Another look" is **not always** the right move: in Harry's playtests, at least some attacks are lost by looking too much, and some by firing too early. (Measured from a log the game keeps.)
+4. Harry has played it at least 5 times and says whether it's fun. **If it isn't, milestone 1 repeats with changes, and nothing else gets built.**
+
+**How Harry tests it:** open the link, play five attacks, try one where you fire early and one where you look a lot, then send the after-action numbers. Note anything that felt like "pick from a menu and press next".
+
+**What it decides:** where the switch from turns to real time goes.
+
+### Milestone 2: the escape (core loop, part 2)
+
+**Goal:** make firing have a cost. After the shot (or after being detected), the player has to get away.
+
+**Size: large.** Escort behaviour is the hardest technical part of the game.
+
+**What's in it:**
+
+- Real-time evasion against one escort: it searches, gets contact, makes depth-charge runs.
+- The player's choices: depth, speed, silent running, turns. Simple ideas only: going deep and slow is quieter but slower; turning away changes your aspect.
+- What the player hears and sees: sonar bearings to the escort, the escort's screws getting louder, the charges' click and boom. Placeholder sounds are fine.
+- Simple damage: hull damage, a leak or two, and one damage-control decision under pressure.
+- Outcomes: escape, damaged but away, or lost. Losing the boat ends the run (with a plain, respectful screen).
+- Whole attack joined up: sighting, approach, fire, run, evade.
+- Try it with and without a pause, and decide.
+
+**Done when:**
+
+1. A whole attack, from first sighting to escape or loss, plays without anyone explaining it.
+2. Harry gets "rattled" (his word) at least once in five evasions, and can describe what he did that saved or lost the boat.
+3. Escape rates in testing land near the targets in section 8 (to be set before tuning).
+4. The pause question is settled.
+
+**How Harry tests it:** play five full attacks. Once, fire from close range in daylight on purpose and try to survive. Report escape and loss counts.
+
+### Milestone 3: the crew reaches the attack, and first outside players
+
+**Goal:** prove the core rule: choices made outside the attack change how the attack plays out. And put the game in front of people who aren't Harry.
+
+**Size: large.**
+
+**What's in it:**
+
+- A mini-patrol: three attacks in a row, with torpedoes, battery, damage and fatigue carrying over between them. No map yet: a simple "next contact" screen between attacks.
+- The attack team by name: XO, plot officer, TDC operator, sonarman, diving officer. Each with skill and fatigue.
+- Error narrowing: a rested, skilled team pulls the player's estimate toward the truth, or speaks up ("Captain, plot makes the angle on the bow 50 starboard, not 30"). A tired or green team doesn't.
+- Delegation: hand the approach to the XO, or run it yourself.
+- Between attacks: one simple choice about rest against drills (a first taste of the boat layer, as plain menus).
+- Night attacks against day attacks.
+- Mark 14 failures (running deep, duds), plus the choice of depth setting.
+
+**Done when:**
+
+1. In playtests, a well-rested, well-chosen team gives **clearly better** results than a tired one (target: at least a 15-point difference in hit rate, to be confirmed in section 8).
+2. Harry can name a moment where a choice made between attacks changed an attack.
+3. **At least two outside players** have played the mini-patrol with no help from Harry, ideally people who know the history. Harry has their comments, the time they took, and where they got stuck.
+4. Harry has decided, from the above, whether the core loop is fun enough to build the rest of the game on. If yes, milestones 4 onward get rewritten in detail. If no, fix the loop first.
+
+**How Harry tests it:** play the mini-patrol twice, once looking after the crew, once running them into the ground, and compare. Then watch an outside player without helping, and write down where they hesitate.
+
+### Milestones 4 onward (rough, to be rewritten after milestone 3)
+
+| # | Milestone | Size | Main risk | Depends on |
+| --- | --- | --- | --- | --- |
+| 4 | **The boat layer, first version:** cross-section, crew assignments, watches, fatigue and fear, maintenance | Large | It turns into a spreadsheet with a picture | Boat design session; art direction decision |
+| 5 | **The patrol map, first version:** grid, search, contacts, positioning sets up the attack, aircraft, message traffic | Medium | It eats time without adding decisions | Map design session |
+| 6 | **Patrol 1 start to finish:** 4 to 5 attacks, Mark 14, text events, saves, tutorial. First timed outside playthrough | Large | Content work; balancing a whole patrol | 4 and 5 |
+| 7 | **Port and deeper crew:** port choices, wounds and death, qualification boards, the engineer, wardroom | Medium | Many small systems that don't touch the attack | Port design session |
+| 8 | **Patrol 2:** aircraft, radar night surface attacks, lifeguard rescue | Large | New attack rules on top of old ones | 6 and 7 |
+| 9 | **Patrol 3:** shallow water, mines, harbor raid, readiness decides the escape | Large | The finale has to pay off everything before it | 8 |
+| 10 | **Look and sound:** ship silhouettes, explosion and sinking, music, alarms, red light, typewritten traffic | Large | Art can swallow any amount of time; needs a limit set in advance | Art direction decision |
+| 11 | **Finish:** naming and emblem, ending screen, cribbage, settings, two-browser testing, outside full playthroughs, fix all known bugs | Medium | "One more thing" | Everything |
+
+That's 11 milestones after this one. Honest guess: it will grow. The 4 to 6 most likely to split are 4, 6, 8 and 10.
+
+---
+
+## 7. Technical setup (decide at the start of milestone 1)
+
+These are routine technical calls, sized and recommended. Claude will make them and say what it did unless Harry wants a say.
+
+- **How the game is built:** plain web code that runs in any browser, with no game engine to start. A game engine (such as Phaser) helps with sprites and physics, which this game barely needs; the plot and the periscope are drawings. **Proposal:** no engine. Revisit at milestone 10 if animation gets heavy. Size: small.
+- **Where the playable link lives:** GitHub Pages, so every milestone has a link that works on any computer. Size: small.
+- **Separate, editable files** for numbers (balance), choices and events (text), and art, as the project rules ask. Size: small.
+- **A playtest log:** the game writes down what happened in each attack (looks taken, time, hit or miss, detected or not) so balancing uses numbers, not feel. Size: small. This is how section 8 gets checked.
+
+---
+
+## 8. Target numbers (set before balancing)
+
+These are **starting proposals** for Harry to change. Results get reported against them.
+
+| Number | Proposed target | Why |
+| --- | --- | --- |
+| Time for one attack, sighting to escape | 8 to 15 minutes | 4 to 5 attacks plus map and boat time in 1.5 hours |
+| Share of a patrol spent in attacks | Half to two-thirds | The attack is the heart of the game; the rest is boat and map |
+| Hit rate per torpedo, Patrol 1 (with Mark 14 failures) | 20 to 35% | Hard on purpose; historically worse than later in the war |
+| Hit rate per torpedo, Patrol 2 and 3 | 40 to 55% | Torpedoes fixed, but the enemy is better |
+| Difference in hit rate, rested skilled team against tired green team | At least 15 points | The crew has to matter, and it has to be noticeable |
+| Chance of being detected per look, daylight calm sea, close range | To be set in milestone 1 | The key number for "don't polish the cannonball" |
+| Chance of losing the boat in one patrol, for a careful player | Under 10% | It has to feel risky, but losing hours of play is harsh |
+| Chance of losing the boat in one patrol, for a reckless player | Over 40% | Risk has to be real |
+
+Q5 asks Harry what happens when the boat is lost. That decision changes several of these numbers.
+
+---
+
+## 9. Questions for Harry
+
+1. **Done line.** Read the proposed done line in section 3. What would you change? After seeing the scope check, do you still want all three patrols in version 1?
+2. **What's missing or wrong** in the scope tables in section 2? In particular, is anything listed as version 1 that you'd move to the later list, or the other way round?
+3. **Hand-built or rule-built attacks?** Option one: each of the 13 to 15 attacks is hand-made to match a real action (more historical, much more work). Option two: most attacks are generated from rules for each patrol's period and region, with a few hand-made key moments such as the Namkwan raid and the Woleai rescue (much less work, less control). Proposal: option two.
+4. **Art direction:** code-drawn, image assets, or mixed (section 5)?
+5. **Losing the boat:** does it end the whole game (permadeath, the way it was), or can the player reload a save? This is a realism against fun question with a big effect on tension.
+6. **Pace:** how many hours a week do you expect to spend on this? That turns the milestone sizes into rough dates.

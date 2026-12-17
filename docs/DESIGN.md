@@ -4,6 +4,8 @@ This is the shared memory between work threads. Update it at the end of each thr
 
 **Status:** pre-production. Harry's one-page vision is finished (below). No game code yet. One throwaway look-test mockup exists (see Attack design).
 
+**Milestone paper:** [MILESTONES.md](MILESTONES.md) holds the version 1 scope, the proposed done line, the milestones and the target numbers. It's a first draft for Harry to change.
+
 ## Vision (Harry's one page, finished 16 Dec 2026)
 
 These are Harry's own words, tidied only for grammar. Where an answer was revised, the newer one is used. The earlier draft notes follow below for the detail behind each answer.
@@ -166,4 +168,4 @@ Harry's verdict (17 Dec 2026): a good start, and the real-time periscope works. 
 
 ## Later list
 
-_Empty so far._
+See section 4 of [MILESTONES.md](MILESTONES.md). Nothing on it is agreed yet.
