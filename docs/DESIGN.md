@@ -102,7 +102,7 @@ This matches how the real boats fought. The Torpedo Data Computer's position kee
 
 ### Timing: a hybrid (Harry's decision)
 
-- **The approach is turn-based.** Each turn is a minute or a few minutes of game time. The player gives orders, then the clock runs. Choices made here: chase, end-around or let it go; speed and depth; diesel on the surface against battery submerged; when to look and with what.
+- **The approach is turn-based.** Each turn is 3 minutes of game time (Harry's call, 30 Dec 2026). The player gives orders, then the clock runs. Choices made here: chase, end-around or let it go; speed and depth; diesel on the surface against battery submerged; when to look and with what.
 - **The attack is real time.** From the moment of firing: the torpedo run with its countdown and sound, then depth-charge or aircraft evasion. By then the player has committed, so tension is the point.
 - **Open:** exactly where the switch happens. Firing is the natural line, but the last minute before firing (final looks, "set... fire") may feel better in real time too. Decide by playing it.
 - **Open:** whether the real-time part has a pause. A pause helps new players but can drain the tension.
@@ -113,6 +113,10 @@ This matches how the real boats fought. The Torpedo Data Computer's position kee
 2. **The periscope view, or the bridge view when surfaced.** The player raises the scope, turns it to find the target, and judges the target's **angle on the bow** (which way it is pointing relative to you) and its **range** from what they see. Harry would like a periscope the player can turn in real time. Low power (wide view) to search, high power (narrow view) to measure.
 
 **The player's own judgment matters, and the crew backs it up.** The player's estimate goes into the solution. A rested, drilled, well-led team (XO, plot officer, TDC operator) narrows the error, or speaks up: "Captain, plot makes the angle on the bow 50 starboard, not 30." A tired or green team passes the player's mistake through. This is the main way crew management reaches the attack.
+
+**Who works out what (Harry's calls, 30 Dec 2026).** The captain judges angle on the bow and range. The plot team works out speed from repeated looks, and says in plain words how good the solution is, never as a percentage. Angle on the bow can be hard to see, so a good crew suggests what it looks like: "looks like he's drawing right", or "sonar indicates he's opening". Sonar gives rough bearings with no range.
+
+**Being spotted (Harry's call, 30 Dec 2026).** It doesn't end the attack. The escort turns toward the boat, and the player can fire, or submerge and escape.
 
 ### Where decisions bite
 
@@ -127,7 +131,7 @@ This matches how the real boats fought. The Torpedo Data Computer's position kee
 
 **Commit:** number of torpedoes, the spread, the depth setting, which tubes (bow or stern), and firing range. In Patrol 1 the Mark 14 runs deep and the exploders fail, so a perfect shot can still be a dud. That's historical, and it is the reason Patrol 1 is about learning to trust or not trust the weapon.
 
-**Evade (real time):** depth, speed, silent running and turns while escorts search and then make depth-charge runs. Damage-control choices come under pressure. Aircraft can use the same system in a simpler form.
+**Evade (real time):** this has to be as much of a game as the shot. Surviving depth charges and keeping damage down depends on good decisions (Harry, 30 Dec 2026). The player works with depth, speed, silent running and turns while escorts search and then make depth-charge runs. Damage-control choices come under pressure. Aircraft can use the same system in a simpler form.
 
 ### Crew links
 
