@@ -1,6 +1,6 @@
 # War Patrol: milestone paper
 
-**Status: approved by Harry, 30 Dec 2026. First-attack answers added the same day; one set of proposals is still open in section 9.** "Harry's call" means decided. "Proposal" means Claude's suggestion, waiting for Harry.
+**Status: approved by Harry, 30 Dec 2026, including the first-attack answers.** "Harry's call" means decided. "Proposal" means Claude's suggestion, waiting for Harry.
 
 This paper sets the full scope of version 1, sets the "done" line, keeps a later list, and breaks the work into milestones. Milestones 1 to 3 are detailed. Milestones 4 and on are deliberately rough, and get rewritten once the core loop is playable and Harry has said it's fun.
 
@@ -195,7 +195,7 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 - Exposure: each look, and being on the surface, raises the chance the escort spots you. If it does, the escort turns toward the player, who can still fire, or submerge and escape (Harry's call). In milestone 1 choosing to escape ends the scenario. The escape itself is played in milestone 2.
 - Fire: bow tubes only for now (Harry's call). Choose number of torpedoes and spread, then the torpedo run in real time with a countdown, then hit or miss.
 - After-action screen: where the target really was against where you thought it was. This is how the player learns.
-- **Proposals for the smaller gaps:** no torpedo depth setting until milestone 3; running on the surface is shown only on the plot, with no bridge view; a target that gets away counts as a loss.
+- **Smaller limits (agreed by Harry, 30 Dec 2026):** no torpedo depth setting until milestone 3; running on the surface is shown only on the plot, with no bridge view; a target that gets away counts as a loss.
 - A random start each time (target speed, zigzag, start position) so it can be replayed.
 - All numbers in a separate, editable file.
 
@@ -203,7 +203,7 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 
 **Done when:**
 
-1. Harry can play an attack from first sighting to hit or miss in **8 to 12 minutes** (proposal, to be measured).
+1. Harry can play an attack from first sighting to hit or miss in **8 to 12 minutes** (target, to be measured).
 2. After a miss, Harry can say **why** he missed from the after-action screen.
 3. "Another look" is **not always** the right move: in Harry's playtests, at least some attacks are lost by looking too much, and some by firing too early. (Measured from a log the game keeps.)
 4. Harry has played it at least 5 times and says whether the planning is tense and reactive. **If it isn't, milestone 1 repeats with changes, and nothing else gets built.**
@@ -332,8 +332,4 @@ Losing the boat returns the player to the save before that attack, so a loss cos
 
 - **The first attack:** Harry's answers are written into milestones 1 and 2. Milestone 1 is judged on planning and tension, with the full fun verdict after milestone 2.
 
-**Still open before milestone 1**
-
-1. The smaller gaps marked as proposals in milestone 1: no depth setting, no bridge view, an escaped target counts as a loss, 8 to 12 minutes per attack.
-
-Section 5 lists what later milestones still need.
+No design questions are open before milestone 1. It starts when Harry says "go". Section 5 lists what later milestones still need.
