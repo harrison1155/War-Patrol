@@ -4,6 +4,8 @@ This is the shared memory between work threads. Update it at the end of each thr
 
 **Status:** pre-production. Harry's one-page vision is finished (below). No game code yet. One throwaway look-test mockup exists (see Attack design).
 
+**Milestone paper:** [MILESTONES.md](MILESTONES.md) holds the version 1 scope, the agreed done line, the milestones and the target numbers. Approved by Harry, 30 Dec 2026.
+
 ## Vision (Harry's one page, finished 16 Dec 2026)
 
 These are Harry's own words, tidied only for grammar. Where an answer was revised, the newer one is used. The earlier draft notes follow below for the detail behind each answer.
@@ -164,6 +166,81 @@ Harry's verdict (17 Dec 2026): a good start, and the real-time periscope works. 
 - [Torpedo Data Computer (Wikipedia)](https://en.wikipedia.org/wiki/Torpedo_Data_Computer): the position keeper and how the solution was corrected against new looks.
 - Mark 14 failures: see NHHC H-Gram 008 above.
 
+## Boat design (outline, Harry's answers of 30 Dec 2026)
+
+Harry set the direction below. Lines marked **proposal** are Claude's and are not decided.
+
+### What the player does between attacks
+
+Order drills, set the watchbill (two or three shifts), handle events such as promotions and qualifications, answer maintenance requests, check the torpedo inventory, read message traffic and send reports.
+
+### The rooms
+
+| Room | What it's for | How it reaches an attack |
+| --- | --- | --- |
+| **Conn** | Driving the boat: moving between regions and leading attacks | The attack is fought from here |
+| **Wardroom** | Managing officers; discipline, promotions, cribbage. Becomes the hospital when there are casualties | Who is on watch, and in what state |
+| **Engine room** | The ship's systems: air, diesel against battery, fires and flooding | **Proposal:** put off a repair to stay on station, and risk it failing during evasion |
+| **Torpedo room** | Weapon readiness and inventory | How many torpedoes are left, and how reliable they are |
+| **Radio room** | Receiving orders and sending reports | **Proposal:** transmit a report and risk giving away the boat's position, or stay silent |
+| **Crew's mess and galley** | Crew assignments and stores | **Proposal:** rest against drills. The first room to cut if time runs short |
+
+**The conn is drawn as a two-level cutaway** (Harry's call): the conning tower above, the control room below. On the real boats the conning tower held the periscopes, torpedo data computer, radar and sonar. The control room held the diving controls, with a chart table in the middle.
+
+The wardroom as hospital is historical: on 11 Sep 1942 an appendectomy was done on USS Seadragon's wardroom table.
+
+### The people
+
+- **Officers are named.** The department heads are the **XO and Navigator**, the **Engineer**, the **Torpedo and Gunnery Officer** and the **Communications Officer**, who owns the radio room. Junior officers sit below them and fill the watchbill. (Harry's call. The titles are meant to match the period, but the source so far is a forum discussion, so find a better one.)
+- **Three or four key sailors are named** (Harry's call), such as the chief of the boat, the lead sonarman and the pharmacist's mate.
+- **The rest of the crew are grouped by role** under each department head.
+
+### Exhaustion, fear and readiness
+
+| | What it does | How often |
+| --- | --- | --- |
+| **Exhaustion** | Slower reactions, subtle mistakes, less precision | Steady |
+| **Fear** | A huge mistake, or a man freezing and becoming unusable during an attack. Balanced out by readiness | Rare, with a big impact |
+| **Readiness** | A spectrum of proficiency: higher readiness makes the crew steadily better | Steady |
+
+**Proposal:** fear always shows a warning first, so the player can choose to pull the man off his station or trust him. Without a warning, a freeze is a dice roll, not a decision.
+
+### Wounds and death
+
+Not too often, but high consequence. Bad luck and bad decisions can both get men killed: "that's the way of war." The game saves between attacks, so a death in an attack the boat survives is permanent.
+
+### Empowerment against micromanagement
+
+Department heads run the day-to-day of their people. They bring the captain the big decisions, with a recommendation. A well-trained officer calls out information while the captain is on the periscope. A green one doesn't.
+
+### Qualification boards
+
+Department heads ask most of the questions. The player chooses the follow-ups, then passes or fails the officer. **Proposal:** passing a weak officer fills a gap in the watchbill now and shows up as mistakes later.
+
+## Patrol map design (outline, Harry's answers of 30 Dec 2026)
+
+- **One turn is a day.**
+- **Finding targets:** message traffic gives clues. Smoke or radar makes the contact. Known shipping lanes are where that is most likely.
+- **Positioning sets up the attack:** where the player meets a contact sets the attack's starting geometry.
+- **Risks:** patrol boats and aircraft, on historically and geographically realistic patterns. Weather events. Fuel is tracked but isn't the main concern.
+- **Time:** no more than a third of a patrol is spent on the map.
+- **The hour of an attack (Harry's call):** a contact interrupts the day at a set hour. The player then chooses to attack now or trail it for a better hour, such as dusk, at the risk of losing it. This also makes day against night a map decision.
+
+## Port design (outline, Harry's answers of 30 Dec 2026)
+
+- **About five choices per visit, each a tradeoff:** this person or that one, this equipment or that, this maintenance or that, with no time for both.
+- **People leave.** A good XO may be promoted to his own command. The player loses him, but gets something for having raised him, such as more choice of equipment or crew, or refit priority.
+- **Proposal:** the reward should never fully make up for the loss, or losing him stops being a hard choice.
+- **History:** Vice Admiral Lockwood arranged for about 20 percent of each crew and wardroom to rotate off after each patrol.
+
+### Boat and port sources
+
+- Conn layout: USS Cavalla museum, [conning tower](https://cavalla.org/tour_conntower.html) and [control room](https://cavalla.org/tour_controlroom.html).
+- [NHHC: the submerged appendectomy on Seadragon](https://history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/world-war-ii-profiles/submerged-appendectomy.html).
+- Crew rotation: [Naval Submarine League on Lockwood](https://archive.navalsubleague.org/2000/a-submariners-submariner).
+- Officer roles (weak source, replace): [Subsim forum discussion](https://www.subsim.com/radioroom/archive/index.php/t-168925.html).
+- Still needed: a source for the risk of transmitting.
+
 ## Later list
 
-_Empty so far._
+See section 4 of [MILESTONES.md](MILESTONES.md). Nothing on it is agreed yet.
