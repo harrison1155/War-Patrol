@@ -323,12 +323,7 @@ Losing the boat returns the player to the save before that attack, so a loss cos
 - **Done line:** agreed, with all three patrols.
 - **Losing the boat:** reload the last save. The game saves between attacks.
 - **What was missing:** the rooms and what each is for, now in DESIGN.md. Voice acting is out for good.
-<<<<<<< HEAD
-- **Art direction:** periscope and portrait styles approved (see DESIGN.md). Still open: the look of the boat's rooms, and who gets a portrait.
-
-=======
-- **Art direction:** denser pixel art, being settled separately.
->>>>>>> origin/main
+- **Art direction:** periscope and portrait styles approved (see DESIGN.md). Still open: the look of the boat's rooms. About 20 crew portraits are planned from swappable parts (medium).
 - **Hand-built or rule-built attacks:** rules for most, built from each patrol's period and region. The famous moments, such as the Namkwan raid and the Woleai rescue, are made by hand.
 - **Officer titles:** XO and Navigator, Engineer, Torpedo and Gunnery Officer, Communications Officer.
 - **Named key sailors:** three or four, as well as the officers.

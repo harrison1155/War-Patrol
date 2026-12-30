@@ -42,12 +42,10 @@ def rnd(seed,sy,sx):
     z=nd.gaussian_filter(np.random.default_rng(seed).standard_normal((H,W)),(sy*K,sx*K)); return z/z.std()
 
 CAPUP=2.75
-OFFICER=dict(cap=True,bars=True,tilt=3.5,brow=((74,50,36),(44,31,27)),iris=(78,78,68),warp=None)
-CHIEF=dict(cap=False,bars=False,tilt=-2.5,brow=((112,88,72),(62,54,50)),iris=(82,96,104),warp=True)
-def officer(): return man(OFFICER)
-def chief(): return man(CHIEF)
+BASE=dict(cap=False,bars=False,tilt=0,yaw=0,brow=((74,50,36),(44,31,27)),iris=(78,78,68),age=.5,skin=(1,1,1),cloth=None,
+    hair='crew',hc=(84,60,42),beard=None,bc=None,hat=None,phones=False,jaw=0.,long=0.,nose=0.,eyes=0.,heavy=0.,smile=0.,slant=0.)
 def man(o):
-    p=Pic()
+    p=Pic(); AG=o['age']
     # backdrop: dark painted wall, lighter behind the shadow side
     p.a[:]=np.array((46,54,54))/255
     p.put(blob(88,62,40,60),(86,94,86),.75); p.put(blob(10,20,40,50),(28,34,36),.6)
@@ -78,6 +76,7 @@ def man(o):
     for x,y,c in () if not o['bars'] else ((42.6,114.6,(222,224,218)),(73,114.6,(146,148,146))):   # two joined bars, a full lieutenant
         for d in (-1.55,1.55): p.mul(mask([(x+d-.7,y-2.2),(x+d+1.3,y-2.2),(x+d+1.3,y+3),(x+d-.7,y+3)],.25,False),(90,80,70),.6); p.put(mask([(x+d-.8,y-2.5),(x+d+.8,y-2.5),(x+d+.8,y+2.5),(x+d-.8,y+2.5)],0,False),c)
         for e in (-1.2,1.2): p.put(mask([(x-1.5,y+e-.35),(x+1.5,y+e-.35),(x+1.5,y+e+.35),(x-1.5,y+e+.35)],0,False),np.array(c)*.86)
+    if o['cloth']: p.a*=1-np.maximum(body*(1-neck),np.maximum(cl,cr))[...,None]*(1-np.array(o['cloth']))
     # ---- head
     top=[(36,40),(34.4,50)] if o['cap'] else [(46,25),(38.4,31),(35,40),(34.5,50)]
     end=[(78.4,54),(77.6,40)] if o['cap'] else [(78.4,54),(78,40),(74.6,31),(67,25),(57,23)]
@@ -87,7 +86,7 @@ def man(o):
     p.put(face,(196,148,118)); F=face
     # colour zones of a weathered face
     p.put(blob(42,71,9,7),(200,134,108),.5,F); p.put(blob(58,73,7,5),(200,124,100),.5,F)
-    p.mul(blob(56,86,26,13,0,2),(168,166,168),.85,F)                       # beard shadow
+    p.mul(blob(56,86,26,13,0,2),(168,166,168),.25+1.1*min(AG,.6),F)                       # beard shadow
     # light side modelling
     p.put(blob(43.5,65.5,5.5,3.4,-20),(236,188,150),.8,F); p.put(blob(47,51,9,5),(226,176,138),.5,F)
     p.put(blob(47,77,3,7,18),(222,170,136),.35,F); p.put(blob(53.5,89,5,3),(220,168,136),.6,F)
@@ -111,7 +110,7 @@ def man(o):
     p.mul(stroke([(53,75),(55.4,74.6),(57.8,76.1),(60.4,74.8),(63,74.6)],(.8,1.3,1.1,1.4,.7),.35),(96,52,48),.95,F)
     p.mul(mask([(54,76),(62.6,76),(66,79.6),(60,80),(54.6,79.4)],.9),(172,128,116),.75,F)
     # folds
-    p.mul(stroke([(51.2,72.6),(48.2,76.6),(47,81)],(.5,1.1,.4),.6),(150,102,92),.85,F); p.mul(stroke([(64.6,73),(67.6,77),(68.6,81)],(.5,1.1,.5),.6),(130,96,90),.75,F)
+    p.mul(stroke([(51.2,72.6),(48.2,76.6),(47,81)],(.5,1.1,.4),.6),(150,102,92),.3+1.*AG,F); p.mul(stroke([(64.6,73),(67.6,77),(68.6,81)],(.5,1.1,.5),.6),(130,96,90),.3+.8*AG,F)
     # mouth
     p.mul(mask([(49.6,81.4),(54,79.8),(57,80.2),(58.4,80.6),(60,80.2),(63,79.9),(67,81.4),(63,82),(58,82.1),(53,82)],.25),(168,104,96),.95,F)
     p.put(mask([(51.4,82.3),(57.6,82.6),(65,82.3),(62,85),(57.6,85.6),(53.4,84.8)],.45),(192,118,100),.75,F); p.put(blob(55.4,83.7,2.6,.8),(222,154,132),.7,F); p.mul(mask([(60,82),(66,82),(63,85.4),(59.6,85.8)],.6),(150,110,106),.8,F)
@@ -119,6 +118,7 @@ def man(o):
     p.mul(stroke([(53,86.8),(57.6,87.6),(62,86.6)],(.5,1.8,.6),.6),(158,112,102),.8,F)
     p.mul(blob(48.4,82.4,1.2,1.4),(170,120,108),.6,F)
     # eyes
+    T=np.array(o['skin'],float); sm=np.maximum(np.maximum(F,neck*(1-np.maximum(cl,cr))),np.maximum(ear,er)); p.a*=1-sm[...,None]*(1-T)
     for cx,s,lit in ((47.4,1,1.),(67.6,-1,.66)):
         c=np.array((196,180,166))*lit; a=lambda x,y:(cx+s*x,y)
         op=mask([a(-4.3,58.9),a(-2.2,57.7),a(.6,57.4),a(3,58.1),a(4.6,59.7),a(2,60.4),a(-1.2,60.5)],.1)
@@ -127,9 +127,9 @@ def man(o):
         p.mul(mask([a(-5,55.6),a(0,55.4),a(5,57),a(5,59.2),a(1,58),a(-4,59)],.35),(110,92,90),.85,op)
         p.put(stroke([a(-4.8,59.2),a(-2.4,57.6),a(.6,57.2),a(3.2,57.9),a(5,59.9)],(.4,.8,1.,.9,.5),.15),(44,26,22),.95)
         p.mul(stroke([a(-3.6,60.6),a(0,61.2),a(4,60.2)],(.4,.55,.3),.2),(130,80,70),.8,F)
-        p.put(stroke([a(-5,57.2),a(-2,55.4),a(1,55),a(4,56)],(.4,1.,1.,.5),.35),np.array((208,152,118))*lit,.75,F); p.mul(stroke([a(-5.4,56.8),a(-2,54.6),a(1,54.1),a(4.4,55.4)],(.3,.5,.5,.4),.2),(130,80,68),.7,F)
-        for q in (0,1,2): p.mul(stroke([a(-5.6,59.4+q*1.1),a(-8.4,58.6+q*2.1)],(.5,.25),.25),(170,120,108),.6*(s>0 or .7),F)
-        p.mul(stroke([a(-4.4,63),a(0,64.6),a(4.6,62.4)],(.4,1.2,.5),.6),(158,110,104),.85,F); p.put(stroke([a(-3,65.8),a(1,66)],(1,1),.7),np.array((224,172,138))*lit,.35,F)
+        p.put(stroke([a(-5,57.2),a(-2,55.4),a(1,55),a(4,56)],(.4,1.,1.,.5),.35),np.array((208,152,118))*lit*T,.75,F); p.mul(stroke([a(-5.4,56.8),a(-2,54.6),a(1,54.1),a(4.4,55.4)],(.3,.5,.5,.4),.2),(130,80,68),.7,F)
+        for q in (0,1,2): p.mul(stroke([a(-5.6,59.4+q*1.1),a(-8.4,58.6+q*2.1)],(.5,.25),.25),(170,120,108),1.1*AG*(s>0 or .7),F)
+        p.mul(stroke([a(-4.4,63),a(0,64.6),a(4.6,62.4)],(.4,1.2,.5),.6),(158,110,104),.25+1.1*AG,F); p.put(stroke([a(-3,65.8),a(1,66)],(1,1),.7),np.array((224,172,138))*lit*T,.35,F)
         p.put(blob(ix-.8,57.75,.42,.42,0,2),(244,240,230),1.*lit)
     # brows, drawn with hairs
     g=np.random.default_rng(4)
@@ -167,32 +167,103 @@ def man(o):
         p.put(mask([(53.6,29.4),(58.8,29.4),(58.6,33),(56.2,35.6),(53.8,33)],.1),(206,204,196)); p.put(mask([(56.4,29.6),(58.6,29.6),(58.4,33),(56.4,35)],.2),(132,132,136)); p.mul(mask([(53.6,29.2),(58.8,29.2),(58.8,30.8),(53.6,30.8)],.1),(90,100,130),.8)
         p.put(stroke([(50,25.4),(53,27),(56.2,28),(59.4,27),(62.4,25.4)],(.7,1.6,1.8,1.6,.6),.12),(214,214,206)); p.put(blob(56.2,26,1,1.1,0,2),(228,228,220))
         p.a=np.roll(p.a,-int(CAPUP*K),0); p.a[-int(CAPUP*K):]=base.a[-int(CAPUP*K):]
-    else:
-        # bare head: forehead, close-cropped greying hair, moustache, the lines of an older man
-        p.put(blob(48,41,10,8,-15),(232,184,150),.75,F); p.put(blob(46,38,4,3,-20),(246,210,182),.45,F)
-        for y,b in ((38.4,.8),(42.6,1.),(46.6,.9)): p.mul(stroke([(43,y+1),(50,y-.5),(58,y+.4),(66,y-.4),(72,y+1)],(.2,.65,.45,.6,.2),.28),(158,110,98),.62*b,F); p.put(stroke([(44,y+2),(51,y+.6),(58,y+1.4)],(.2,.6,.2),.3),(236,190,158),.4,F)
-        for x in (56.2,59.8): p.mul(stroke([(x,50.6),(x+(.5 if x<58 else -.5),54.6)],(.4,.9,.3),.25),(134,88,80),.75,F)
-        out=[(34.2,62),(32.8,54),(32.6,44),(34.4,34),(39,26.6),(47,21.6),(57,20),(67,21.4),(75.4,26.4),(79.6,34),(80.8,44),(80.2,54),(78.8,62)]
-        inn=[(77.4,60),(76.6,52),(74.6,46),(74.2,39),(69.6,33.2),(64,32.6),(57,30.4),(50,32),(45.4,33.4),(41,39),(39.8,46),(37.6,52),(37,61)]
-        hm=mask(out+inn,.9); p.put(hm,(112,104,94)); p.mul(mask([(64,16),(66,34),(74,44),(76,64),(90,64),(90,16)],2),(122,116,120),.95,hm); p.put(blob(47,26,9,4,-25),(170,162,148),.7,hm)
-        q=np.random.default_rng(9)
-        for i in range(1500):
-            t=q.uniform(0,1); a=np.pi*(1.08-1.16*t); R=q.uniform(.55,1.03); x=57+24*R*np.cos(a); y=45-25*R*np.sin(a)+(8*q.uniform() if t<.12 or t>.88 else 0)
-            dx,dy=np.cos(a)*1.3+.4,-np.sin(a)*1.5; lit=1.15 if x<62 else .62; p.put(stroke([(x,y),(x+dx,y+dy)],(.34,.16),.06),np.array((146,138,126))*lit*q.uniform(.55,1.25),.75,np.clip(nd.maximum_filter(hm,9),0,1) if i<0 else hm)
-        # moustache
-        mo=mask([(48,81.6),(49.4,78.4),(53,76.4),(56.6,76.2),(58.4,77),(60.4,76.2),(64,76.4),(67.6,78.6),(68.8,81.8),(65,81.4),(61,80.8),(58,81.2),(55,80.8),(51.4,81.4)],.3)
-        p.put(mo,(104,92,80),.95); p.mul(mask([(60,75),(70,75),(71,83),(60,83)],.8),(124,112,112),.9,mo)
-        for i in range(130):
-            x=q.uniform(48.5,68.4); d=(x-58.3)/10; y=q.uniform(76.6,80)+abs(d)*1.2; p.put(stroke([(x,y),(x+d*1.6,y+1.7)],(.36,.18),.06),np.array((152,140,124))*(1.1 if x<60 else .6)*q.uniform(.5,1.25),.75,mo)
-        # heavier lids, pouches, jowls
-        for cx,s_,l in ((47.4,1,1.),(67.6,-1,.7)):
-            p.mul(stroke([(cx-s_*5.4,57),(cx-s_*1,56.2),(cx+s_*4,57)],(1.2,1.3,.4),.4),(168,122,108),.75,F); p.mul(stroke([(cx-s_*4.4,64.6),(cx,66.6),(cx+s_*4.4,64)],(.3,1.,.3),.45),(150,104,96),.75,F); p.put(stroke([(cx-s_*3,63.4),(cx+s_*2,64)],(1.2,1.),.5),np.array((222,170,138))*l,.5,F)
-        p.mul(stroke([(46.4,79),(45,85),(47,90)],(.4,1.3,.4),.6),(152,106,96),.8,F); p.mul(stroke([(69.6,79),(71,85),(69,89)],(.4,1.3,.4),.6),(140,104,98),.8,F)
-        p.put(blob(42,82,3.4,4.4,15),(210,156,126),.5,F)
-        # heavier build: broader jaw and nose, narrower eyes
-        Y,X=np.mgrid[0:H,0:W]/K; w=1+.13*np.exp(-((Y-84)/13)**2)-.02*np.exp(-((Y-50)/12)**2); Xs=57+(X-57)/w
-        nr=np.exp(-((X-58)/7)**2-((Y-70)/8)**2); Xs=Xs-(X-58)*.20*nr; Ys=Y-(Y-68)*.10*nr
-        p.a=np.stack([nd.map_coordinates(p.a[...,c],[Ys*K,Xs*K],order=1,mode='nearest') for c in range(3)],-1)
+    else: extras(p,o,F,ear,er)
+    warp(p,o)
     Y,X=np.mgrid[0:H,0:W]/K; t=np.clip((114-Y)/24,0,1); t=t*t*(3-2*t); t=t*np.clip((52-np.abs(X-57))/8,0,1); an=np.radians(o['tilt'])*t
     dx,dy=X-57,Y-108; Xs=57+dx*np.cos(an)-dy*np.sin(an); Ys=108+dx*np.sin(an)+dy*np.cos(an)
     return np.clip(np.stack([nd.map_coordinates(p.a[...,c],[Ys*K,Xs*K],order=1,mode='nearest') for c in range(3)],-1),0,1)
+
+def strands(p,L,clip,blur=.07):
+    im=Image.fromarray((np.clip(p.a,0,1)*255).astype('uint8')); d=ImageDraw.Draw(im)
+    for (x0,y0),(x1,y1),c,w in L: d.line([x0*K,y0*K,x1*K,y1*K],fill=tuple(int(min(255,max(0,v))) for v in c),width=max(1,int(w*K)))
+    z=nd.gaussian_filter(np.asarray(im,float)/255,(blur*K,blur*K,0)); p.a+=(z-p.a)*clip[...,None]
+side=lambda x:np.interp(x,[60,74],[1.12,.52])
+def extras(p,o,F,ear,er):
+    q=np.random.default_rng(int(o.get('seed',1))); A=o['age']; T=np.array(o['skin']); hc=np.array(o['hc'],float); hat=o['hat']
+    dark=mask([(68,8),(73,22),(73,34),(75,44),(77,64),(96,64),(96,8)],3.6)
+    if not hat: p.put(blob(48,41,10,8,-15),np.array((232,184,150))*T,.7,F)
+    for y,b in ((38.4,.8),(42.6,1.),(46.6,.9)): p.mul(stroke([(43,y+1),(50,y-.5),(58,y+.4),(66,y-.4),(72,y+1)],(.2,.65,.45,.6,.2),.28),(158,110,98),max(0,A-.35)*1.1*b,F)
+    for x in (56.2,59.8): p.mul(stroke([(x,50.6),(x+(.5 if x<58 else -.5),54.6)],(.4,.9,.3),.25),(134,88,80),.75*A,F)
+    # hair: outline and hairline per cut
+    cuts={'crew':(21,[(77.4,60),(76.8,52),(75.4,44),(74,36),(69,31.6),(57,30),(47,31.4),(41.4,36),(39,44),(37.4,52),(37,60)]),
+      'part':(17.6,[(77.4,58),(76.8,50),(75.4,42),(73,35),(66,33.6),(57,32.4),(49,29.6),(45.6,29.4),(42,34),(39.6,42),(37.6,50),(37,59)]),
+      'recede':(21.4,[(77.4,61),(76.8,52),(75,44),(73,34),(67.6,27.6),(62,29.4),(57,29.6),(51,28.6),(46,28.4),(41.4,34),(39.4,43),(37.6,52),(37,61)]),
+      'thick':(15,[(77.6,62),(77,52),(75.6,42),(71.6,37.4),(65,34.6),(58,36),(50,33.6),(45,35.6),(41,39),(39.2,46),(37.6,54),(37,63)]),
+      'bald':(23,[(78,62),(77.8,54),(77.6,46),(79,38),(76.4,29),(68,22.8),(57,21.4),(46,22.8),(37.6,29),(35.6,38),(36.2,46),(36.8,54),(36.6,62)])}
+    ty,inn=cuts[o['hair']]; e=(22-ty)*.35
+    out=[(34.2,62),(32.8,54),(32.6-e*.5,44),(34.2-e,33),(39.6-e*.6,ty+7),(47,ty+1.6),(57,ty-.6),(67,ty+1.2),(74.8+e*.6,ty+7),(79.8+e,33),(80.8+e*.5,44),(80.2,54),(78.8,62)]
+    hm=mask(out+inn,.45)
+    if o['hair']=='bald': yy=np.mgrid[0:H,0:W][0]/K; hm=hm*np.clip((yy-36)/6,0,1)
+    p.put(hm,hc*.92); p.put(blob(46,ty+6,10,4,-25),hc*1.5+14,.55,hm); p.mul(dark,(120,112,116),.95,hm)
+    L=[]
+    for i in range(1500 if o['hair']!='bald' else 500):
+        a=np.pi*q.uniform(-.1,1.1); R=q.uniform(.5,1.03); x=57+24*R*np.cos(a); y=45-(45-ty)*R*np.sin(a)+(q.uniform(0,16) if np.sin(a)<.25 else 0)
+        if o['hair']=='part' and y<42: dx,dy=(3.4,.4+(x-48)*.05) if x>46 else (-2,2.2)
+        elif o['hair']=='thick' and y<42: b=q.uniform(0,6.28); dx,dy=2*np.cos(b)+.8,1.6*np.sin(b)
+        else: dx,dy=np.cos(a)*1.3+.4,-np.sin(a)*1.5
+        L.append(((x,y),(x+dx,y+dy),hc*side(x)*q.uniform(.55,1.5)+4,.3))
+    strands(p,L,np.clip(hm*1.3,0,1)*.8)
+    # facial hair
+    bc=np.array(o['bc'] or o['hc'],float)*.92; b=o['beard']
+    mouth=mask([(50.4,82),(54,81),(58,81.4),(62,81),(66.4,82),(63,85.2),(57.6,86),(52.6,85)],.25)
+    if b=='stubble': p.mul(mask([(35,62),(40,70),(48,75.6),(58,76),(68,75.6),(76,70),(78,62),(77,80),(68,93),(57,97),(46,93),(37,80)],2),(150,142,142),.6,F*(1-mouth))
+    if b in ('full','short'):
+        lo=101 if b=='full' else 97.4
+        bm=mask([(34,58),(37,60),(38.6,67),(42.6,74),(47.6,77.6),(52,76.6),(56,76.4),(58.4,77.2),(61,76.4),(65,76.6),(69.4,77.8),(73.4,74),(76,67),(76.8,60),(79.4,58),(79.6,74),(76,86),(69,lo-4),(57.5,lo),(46,lo-4),(37.6,86),(34,74)],.5)*(1-mouth)
+        p.put(bm,bc*.85,.96); p.put(blob(46,84,6,8,20),bc*1.35+8,.45,bm); p.mul(mask([(63,74),(66,86),(61,104),(90,104),(90,56),(74,60)],2),(116,108,112),.95,bm); L=[]
+        for i in range(1300):
+            x=q.uniform(34,80); y=q.uniform(58,lo); d=(x-57.5)/20; L.append(((x,y),(x+d*1.6,y+q.uniform(1.2,2.4)),bc*(1.12 if x<61 else .55)*q.uniform(.5,1.5)+3,.3))
+        strands(p,L,bm*.85); p.mul(stroke([(52,87.4),(57.6,88.2),(63,87.2)],(.4,1.4,.5),.5),(120,110,106),.7,bm)
+    if b in ('moustache','pencil'):
+        mo=mask([(48,81.6),(49.4,78.4),(53,76.4),(56.6,76.2),(58.4,77),(60.4,76.2),(64,76.4),(67.6,78.6),(68.8,81.8),(65,81.4),(61,80.8),(58,81.2),(55,80.8),(51.4,81.4)] if b=='moustache' else [(50.4,81),(54,79),(58,79.2),(62,79),(66.4,81),(62,80.4),(58,80.6),(54,80.4)],.25)
+        p.put(mo,bc*.9,.95); p.mul(mask([(60,75),(70,75),(71,83),(60,83)],.8),(124,112,112),.9,mo); L=[]
+        for i in range(260): x=q.uniform(48,69); d=(x-58.3)/10; y=q.uniform(75.6,80)+abs(d)*1.2; L.append(((x,y),(x+d*1.6,y+1.7),bc*side(x)*q.uniform(.5,1.5)+4,.3))
+        strands(p,L,mo*.85)
+    if A>.6:
+        for cx,s_,l in ((47.4,1,1.),(67.6,-1,.7)): p.mul(stroke([(cx-s_*4.4,64.6),(cx,66.4),(cx+s_*4.4,64)],(.3,1.,.3),.45),(150,104,96),.7*A,F)
+    # hats
+    head=np.maximum(np.maximum(F,ear),er)
+    if hat=='white':
+        p.mul(mask([(32,36),(35,47),(46,49.6),(57,50.4),(68,49.6),(79,47),(82,36)],1.1),(128,104,104),.85,np.maximum(head,hm))
+        d=mask([(36,32),(37,22),(44,15.6),(57,13.4),(70,15.6),(77,22),(78,32)],.1); p.put(d,(206,204,194)); p.mul(mask([(70,6),(74,20),(73,34),(94,34),(94,6)],5),(146,148,156),.9,d); p.mul(stroke([(37,30),(57,26),(77,30)],(1.5,2.4,1.5),1),(150,150,156),.8,d)
+        b_=mask([(31,30.6),(43,27),(57,25.8),(71,27),(83,30.6),(81.6,43),(70,44.8),(57,45.4),(44,44.8),(32.4,43)],.12); p.put(b_,(222,219,208)); p.put(blob(43,34,8,5),(244,242,232),.7,b_); p.mul(mask([(70,18),(72,30),(71,50),(94,50),(94,18)],5),(140,142,152),.9,b_); p.mul(mask([(31,40),(57,42.4),(83,40),(83,47),(31,47)],.8),(170,168,170),.6,b_)
+        for y in (30.4,33.4,36.4,39.4): p.mul(stroke([(31.6,y+1.4),(44,y-1),(57,y-1.6),(70,y-1),(82.4,y+1.4)],(.3,.3,.3),.15),(170,168,168),.5,b_)
+        p.put(stroke([(31.2,31),(43,27.4),(57,26.2),(71,27.4),(82.8,31)],(.6,.8,.5),.15),(250,248,240),.7)
+    if hat=='watch':
+        p.mul(mask([(32,36),(35,48.4),(46,50.4),(57,51),(68,50.4),(79,48.4),(82,36)],1.1),(128,104,104),.85,np.maximum(head,hm))
+        d=mask([(32,38),(32.4,28),(37,19),(46,13.6),(57,12),(68,13.6),(77,19),(81.6,28),(82,38)],.1); p.put(d,(44,52,64)); p.put(blob(44,21,9,7,-30),(84,94,108),.6,d); p.mul(mask([(68,4),(75,20),(74,40),(94,40),(94,4)],5),(124,120,124),.9,d)
+        L=[((57+t*25,37),(57+t*13,13),np.array((30,36,46))*np.interp(t,[0,.7],[1,.55]),.4) for t in np.linspace(-1,1,27)]; strands(p,L,d*.6,.15)
+        c=mask([(31,36.4),(44,34),(57,33.2),(70,34),(83,36.4),(82,46),(70,47.6),(57,48),(44,47.6),(32,46)],.12); p.put(c,(50,58,72)); p.put(blob(42,40,8,4),(92,102,116),.6,c); p.mul(mask([(70,24),(72,36),(71,52),(94,52),(94,24)],5),(122,118,122),.9,c)
+        L=[((57+t*26,34),(57+t*25.4,48),np.array((30,36,46))*np.interp(t,[0,.7],[1,.55]),.45) for t in np.linspace(-1,1,33)]; strands(p,L,c*.65,.12); p.mul(stroke([(32,37),(57,33.8),(82,37)],(.6,.7,.6),.3),(110,110,116),.7)
+    if o['phones']:
+        top=[(31.4,56),(31.6,40),(37,25.6),(46,18),(57,ty-2.4),(68,18),(77.4,25.6),(82.8,40),(82.6,56)]
+        p.put(stroke(top,(2.4,2.6,2.6,2.6,2.4),.1),(40,38,38)); p.put(stroke([(t[0]-.5,t[1]-.3) for t in top[1:5]],(.4,.8,.5),.2),(132,128,120),.8)
+        for x,l in ((31.6,1.),(82.4,.6)):
+            c=mask([(x-3.6,56),(x-1,52),(x+2.6,53),(x+4,59),(x+3.2,66),(x,69),(x-3,66)],.1); p.put(c,np.array((46,44,44))*l); p.put(blob(x-1.2,57.4,1.6,3),np.array((128,126,122))*l,.7,c); p.mul(stroke([(x+2.6,54),(x+3.4,60),(x+2.4,67)],(.6,.9,.5),.25),(60,56,56),.8,c)
+def warp(p,o):
+    if o['cap'] and not any(o[k] for k in ('jaw','long','nose','yaw','smile')): return
+    Y,X=np.mgrid[0:H,0:W]/K; g=lambda c,w:np.exp(-((Y-c)/w)**2)
+    Ys=Y-0; f=np.clip((Y-52)/43,0,1)*np.clip((112-Y)/17,0,1); Ys=Y-o['long']*f
+    w=1+o['jaw']*np.exp(-((Ys-85)/12)**2)+o['heavy']*np.exp(-((Ys-71)/12)**2); Xs=57+(X-57)/w
+    Xs=Xs-o['yaw']*np.exp(-((X-57)/15)**2)*np.clip((Ys-40)/12,0,1)*np.clip((100-Ys)/12,0,1)
+    n=np.exp(-((Xs-58)/7)**2-((Ys-70)/8)**2); Xs=Xs-(Xs-58)*o['nose']*n; Ys=Ys-(Ys-66)*o['nose']*.5*n
+    m=np.exp(-((Ys-82)/4)**2)*np.clip(1-np.abs(Xs-58)/22,0,1); Ys=Ys+o['smile']*np.clip(((Xs-58)/9)**2,0,1.6)*m
+    m=np.exp(-((Ys-56)/6)**2)*np.clip((30-np.abs(Xs-57.5))/8,0,1); Ys=Ys-o['slant']*(np.abs(Xs-57.5)-10)/8*m
+    for cx in (47.4,67.6): m=np.exp(-((Xs-cx)/7)**2-((Ys-58.6)/5)**2); Ys=Ys+(Ys-58.6)*o['eyes']*m
+    p.a=np.stack([nd.map_coordinates(p.a[...,c],[Ys*K,Xs*K],order=1,mode='nearest') for c in range(3)],-1)
+def M(**k): return {**BASE,**k}
+CHAMBRAY=(.62,.86,1.36); WHITE=(1.38,1.5,1.9)
+CREW=dict(
+ lieutenant=M(cap=True,bars=True,tilt=3.5,age=.5),
+ chief=M(hair='recede',hc=(92,82,72),beard='moustache',age=.75,tilt=-2.5,jaw=.12,nose=.2,brow=((92,74,60),(56,46,42)),iris=(82,96,104),seed=2,smile=.5,slant=.7),
+ seaman=M(hat='white',hair='crew',hc=(172,134,82),age=.02,tilt=-3.5,jaw=-.07,long=-1.5,nose=-.12,eyes=.14,yaw=-1.5,cloth=CHAMBRAY,brow=((150,112,70),(92,66,46)),iris=(88,118,132),skin=(1.05,1.03,1.02),seed=3,smile=1.3,slant=-.5),
+ sonarman=M(phones=True,hair='part',hc=(74,50,34),age=.2,tilt=2,jaw=-.10,long=2.5,yaw=1.8,nose=.08,cloth=CHAMBRAY,seed=4,smile=.4,slant=.4),
+ motormac=M(hat='watch',hair='crew',hc=(44,34,30),beard='full',age=.5,tilt=-1.5,jaw=.10,heavy=.06,nose=.26,cloth=CHAMBRAY,brow=((46,34,28),(28,22,20)),iris=(74,56,42),seed=5,slant=-.9,smile=.6),
+ torpedoman=M(hair='thick',hc=(150,78,40),beard='short',age=.28,tilt=3,yaw=-1.6,long=1,brow=((134,74,42),(84,46,32)),iris=(86,112,98),cloth=CHAMBRAY,skin=(1.06,1.0,.98),seed=6,smile=1.4,slant=.3),
+ steward=M(hair='crew',hc=(34,28,27),beard='pencil',age=.18,tilt=-2,yaw=1.2,nose=.2,jaw=.02,eyes=.06,skin=(.62,.54,.50),cloth=WHITE,brow=((34,26,24),(22,18,17)),iris=(56,38,28),seed=7,smile=1.,slant=-.3),
+ engineer=M(bars=True,hair='bald',hc=(104,84,64),age=.62,tilt=1.5,yaw=-1.,long=3.5,jaw=-.08,nose=.14,brow=((104,82,60),(66,52,42)),iris=(80,92,84),seed=8,smile=-.3,slant=1.1),
+)
+
+# the same base face four times: only the parts change
+SAME=dict(a=M(cap=True,bars=True,tilt=3.5), b=M(hat='white',hair='crew',hc=(150,112,70),cloth=CHAMBRAY,brow=((130,94,60),(80,58,42)),tilt=3.5,seed=11),
+ c=M(hat='watch',beard='full',hc=(46,36,30),cloth=CHAMBRAY,tilt=3.5,seed=12), d=M(hair='part',hc=(120,72,42),beard='moustache',tilt=3.5,seed=13))

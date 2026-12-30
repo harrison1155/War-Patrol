@@ -252,7 +252,9 @@ Pixel art, denser, more detailed and more serious than Automotive Icon. Harry ju
 - **Periscope view: approved.** Harry: the periscope and ship pixellation "looks great", and so do the water and sky. The view is drawn 300 art pixels across, with muted colors. Reticle, chart lines and text stay sharp on top.
 - **Crew portraits: approved style.** Flat 2D painted portraits, like the advisors in Hearts of Iron or Europa Universalis IV. Harry rejected a first version that looked like a rendered 3D head. The approved portrait is 156 by 208 art pixels, with the same pixel size as the periscope.
 - **Finding, by Claude's eye only:** in high power by day, the four test ships can be told apart out to about 5,000 yards. At 8,000 yards only merchant or warship is clear. In low power, 3,000 yards gives a contact, not an identification.
-- **Open:** who gets a portrait. Claude's proposal: only the officers and key sailors the player gets attached to, because each face takes hand-shaping.
+- **How many portraits (Harry):** around 20 at least, with variety such as beards. A slightly simpler version of the style is fine. They are built from a set number of uniforms, hats, beards and so on, mixed to make different men.
+- **Tested:** eight men from one kit of parts (`mockups/pixel-style-test/eight-men.png`). A beard or moustache hides a shared face well. Two clean-shaven men with the same base face are clearly the same man, whatever they wear (`one-face-four-ways.png`).
+- **Claude's proposal for 20 men (medium):** seven separately drawn base faces, each used at most three times: once clean-shaven, once with a moustache, once with a beard. Around that: about five hairstyles, four or five kinds of headgear, three uniforms, and a few ages, skin tones and hair colors. Build it with the boat layer.
 
 ## Later list
 
