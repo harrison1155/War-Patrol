@@ -1,6 +1,6 @@
 # War Patrol: milestone paper
 
-**Status: approved by Harry, 30 Dec 2026. First-attack answers added the same day; two proposals are still open in section 9.** "Harry's call" means decided. "Proposal" means Claude's suggestion, waiting for Harry.
+**Status: approved by Harry, 30 Dec 2026. First-attack answers added the same day; one set of proposals is still open in section 9.** "Harry's call" means decided. "Proposal" means Claude's suggestion, waiting for Harry.
 
 This paper sets the full scope of version 1, sets the "done" line, keeps a later list, and breaks the work into milestones. Milestones 1 to 3 are detailed. Milestones 4 and on are deliberately rough, and get rewritten once the core loop is playable and Harry has said it's fun.
 
@@ -181,7 +181,7 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 
 **What fun means here (Harry, 30 Dec 2026):** "Needs to feel tense and reactive. You need to plan the shot well and then get away from retaliation."
 
-**Proposal, how that gets judged:** getting away isn't built until milestone 2. So milestone 1 is judged on planning and tension only, and the full fun verdict comes after milestone 2.
+**How that gets judged (Harry's call, 30 Dec 2026):** getting away isn't built until milestone 2. So milestone 1 is judged on planning and tension only, and the full fun verdict comes after milestone 2.
 
 **What's in it:**
 
@@ -206,7 +206,7 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 1. Harry can play an attack from first sighting to hit or miss in **8 to 12 minutes** (proposal, to be measured).
 2. After a miss, Harry can say **why** he missed from the after-action screen.
 3. "Another look" is **not always** the right move: in Harry's playtests, at least some attacks are lost by looking too much, and some by firing too early. (Measured from a log the game keeps.)
-4. Harry has played it at least 5 times and says whether the planning is tense and reactive (proposal, see above). **If it isn't, milestone 1 repeats with changes, and nothing else gets built.**
+4. Harry has played it at least 5 times and says whether the planning is tense and reactive. **If it isn't, milestone 1 repeats with changes, and nothing else gets built.**
 
 **How Harry tests it:** open the link, play five attacks, try one where you fire early and one where you look a lot, then send the after-action numbers. Note anything that felt like "pick from a menu and press next".
 
@@ -235,7 +235,7 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 2. Harry gets "rattled" (his word) at least once in five evasions, and can describe what he did that saved or lost the boat.
 3. Escape rates in testing land near the targets in section 8 (to be set before tuning).
 4. The pause question is settled.
-5. Harry gives the full fun verdict on the whole attack: tense, reactive, a well-planned shot, then getting away. (Proposal, see milestone 1.)
+5. Harry gives the full fun verdict on the whole attack: tense, reactive, a well-planned shot, then getting away.
 
 **How Harry tests it:** play five full attacks. Once, fire from close range in daylight on purpose and try to survive. Report escape and loss counts.
 
@@ -330,11 +330,10 @@ Losing the boat returns the player to the save before that attack, so a loss cos
 - **When an attack happens within a day:** a contact interrupts the day at a set hour. Attack now, or trail it for a better hour and risk losing it.
 - **Pace:** no dates. This is a passion project at Harry's own pace, so the done line and the later list are what keep it finishable.
 
-- **The first attack:** Harry's answers are written into milestones 1 and 2.
+- **The first attack:** Harry's answers are written into milestones 1 and 2. Milestone 1 is judged on planning and tension, with the full fun verdict after milestone 2.
 
 **Still open before milestone 1**
 
-1. Judge milestone 1 on planning and tension, and give the full fun verdict after milestone 2?
-2. The smaller gaps marked as proposals in milestone 1: no depth setting, no bridge view, an escaped target counts as a loss, 8 to 12 minutes per attack.
+1. The smaller gaps marked as proposals in milestone 1: no depth setting, no bridge view, an escaped target counts as a loss, 8 to 12 minutes per attack.
 
 Section 5 lists what later milestones still need.
