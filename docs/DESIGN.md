@@ -4,7 +4,7 @@ This is the shared memory between work threads. Update it at the end of each thr
 
 **Status:** pre-production. Harry's one-page vision is finished (below). No game code yet. One throwaway look-test mockup exists (see Attack design).
 
-**Milestone paper:** [MILESTONES.md](MILESTONES.md) holds the version 1 scope, the agreed done line, the milestones and the target numbers. Second draft, not approved yet.
+**Milestone paper:** [MILESTONES.md](MILESTONES.md) holds the version 1 scope, the agreed done line, the milestones and the target numbers. Approved by Harry, 30 Dec 2026.
 
 ## Vision (Harry's one page, finished 16 Dec 2026)
 

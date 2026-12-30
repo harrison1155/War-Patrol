@@ -1,6 +1,6 @@
 # War Patrol: milestone paper
 
-**Status: second draft, 30 Dec 2026, with Harry's answers. Not approved yet.** "Harry's call" means decided. "Proposal" means Claude's suggestion, waiting for Harry.
+**Status: approved by Harry, 30 Dec 2026.** "Harry's call" means decided. "Proposal" means Claude's suggestion, waiting for Harry.
 
 This paper sets the full scope of version 1, sets the "done" line, keeps a later list, and breaks the work into milestones. Milestones 1 to 3 are detailed. Milestones 4 and on are deliberately rough, and get rewritten once the core loop is playable and Harry has said it's fun.
 
@@ -170,8 +170,8 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 
 ### Milestone 0: pre-production (in progress)
 
-- **Done:** vision, three-patrol arc, attack design, periscope look test, done line, direction for the boat, map and port.
-- **Left:** this paper approved and merged; the art style test; a few technical setup choices (section 7).
+- **Done:** this paper, vision, three-patrol arc, attack design, periscope look test, done line, direction for the boat, map and port.
+- **Left:** the art style test; a few technical setup choices (section 7).
 
 ### Milestone 1: the ugly approach (core loop, part 1)
 
