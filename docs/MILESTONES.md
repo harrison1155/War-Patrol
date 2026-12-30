@@ -175,6 +175,8 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 
 ### Milestone 1: the ugly approach (core loop, part 1)
 
+**Status: built 30 Dec 2026, waiting for Harry's playtests.** [Playable link](https://claude.ai/artifact/DJQ8MqVVhkTGV1BBUx9JxU) (private to Harry). None of the "done when" checks can be ticked until Harry has played it. Simulated results are in section 8.
+
 **Goal:** find out whether the approach and the shot are fun with nothing but boxes, lines and text.
 
 **Size: large.** It's the riskiest milestone in the game, on purpose.
@@ -313,6 +315,18 @@ These are **starting proposals** for Harry to change. Results get reported again
 | Time per map turn (one day) | 20 to 30 seconds on average | Keeps the map under a third of a patrol |
 
 Losing the boat returns the player to the save before that attack, so a loss costs one attack, not a patrol.
+
+**Milestone 1, simulated (30 Dec 2026).** 1,000 attacks for each kind of captain, from `node tools/playtest.js 1000`. These are computer players with set habits, not people. They show the rules reward the right things, not that the game is fun.
+
+| Captain | Attacks with a hit | Spotted |
+| --- | --- | --- |
+| Good (target: about half) | 57% | 44% |
+| New player, rougher estimates | 37% | 47% |
+| Fires too early | 18% | 8% |
+| Looks somewhat too much | 29% | 88% |
+| Looks far too much | 4% | 100% |
+
+Chance of being spotted in one 20-second look at 3 knots, daylight, calm sea: about 14% with the escort 1,000 yards away, 8% at 2,000 and 3% at 4,000.
 
 ---
 

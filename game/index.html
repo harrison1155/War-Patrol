@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>War Patrol: first attack</title>
+<meta name="claude:search" content="A turn-based submarine attack game set in the Pacific in 1942. The player plots an approach on a paper chart, takes short periscope looks, judges range and angle on the bow, and fires torpedoes at a zigzagging freighter guarded by one escort. Drawn in simple boxes and lines. An early playable test of a WWII submarine captain game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <section id="board">
+    <canvas id="plot" aria-label="Tactical plot. Drag the arrow from your boat to set course and speed."></canvas>
+    <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="fit">Fit</button></div>
+    <div id="banner" hidden><span id="bannerText" role="alert"></span><button id="deepNow">Go deep</button></div>
+
+    <div id="scopeView" hidden>
+      <p id="call"></p>
+      <canvas id="scope" aria-label="Periscope. Drag or use the arrow keys to turn it."></canvas>
+      <div id="scopeKeys">
+        <button id="mark" class="go">Mark bearing <kbd>Space</kbd></button>
+        <button id="power">High power <kbd>Z</kbd></button>
+        <button id="down">Down scope <kbd>X</kbd></button>
+      </div>
+    </div>
+  </section>
+
+  <aside id="panel">
+    <header><h1 id="phase">Approach</h1><p id="clock"></p></header>
+    <dl id="boat"></dl>
+    <p id="solution"></p>
+
+    <section id="orders">
+      <label for="course">Course <output id="courseOut"></output></label>
+      <div class="nudge"><button data-c="-5">−5</button><input id="course" type="range" min="0" max="359"><button data-c="5">+5</button></div>
+      <label for="speed">Speed <output id="speedOut"></output></label>
+      <input id="speed" type="range" min="0" max="20" step="0.5">
+      <div class="row">
+        <button id="depth">Surface</button>
+        <button id="look">Up scope</button>
+        <button id="shoot">Set up shot</button>
+      </div>
+      <button id="next" class="go wide">Run to next turn</button>
+      <button id="deep" class="wide quiet">Break off the attack</button>
+    </section>
+
+    <section id="estimate" hidden>
+      <h2>Your estimate</h2>
+      <p id="marked"></p>
+      <label for="range">Range <output id="rangeOut"></output></label>
+      <input id="range" type="range" min="0" max="1000">
+      <p id="card"></p><dl id="marks"></dl>
+      <div id="aobBox">
+        <canvas id="aob" width="150" height="150" aria-label="Turn the ship to match what you see"></canvas>
+        <div>
+          <label for="angle">Angle on the bow <output id="angleOut"></output></label>
+          <input id="angle" type="range" min="-180" max="180">
+          <p class="hint">Turn the ship until it points the way he does. You are at the bottom.</p>
+        </div>
+      </div>
+      <button id="plotIt" class="go wide">Plot this look</button>
+      <button id="discard" class="wide quiet">Throw this look away</button>
+    </section>
+
+    <section id="firing" hidden>
+      <h2>Set up the shot</h2>
+      <dl id="shotFacts"></dl>
+      <fieldset id="count"><legend>Torpedoes</legend></fieldset>
+      <fieldset id="spread"><legend>Spread along his track</legend></fieldset>
+      <p id="fireWhy"></p>
+      <button id="fire" class="danger wide">Fire</button>
+      <button id="noFire" class="wide quiet">Not yet</button>
+    </section>
+
+    <section id="running" hidden>
+      <h2>Torpedoes running</h2>
+      <p id="count1">0:00</p>
+      <ol id="fish"></ol>
+      <button id="watch" class="wide">Up scope and watch</button>
+    </section>
+
+    <section id="log" aria-live="polite"></section>
+  </aside>
+</main>
+
+<dialog id="intro">
+  <h2>First attack</h2>
+  <p>Off the coast of Japan, 1942. One freighter, one escort, clear sky, calm sea. Get a torpedo into the freighter.</p>
+  <ul>
+    <li><b>Plot.</b> Drag the arrow from your boat. Its direction is your course and its length is your speed. The numbered ticks show where you, and he, will be in 1 to 5 turns. A turn is 3 minutes.</li>
+    <li><b>Look.</b> Raise the scope, put the wire on him, mark the bearing, then set his range and angle on the bow. Time runs while the scope is up, and so does your luck. Slow down first.</li>
+    <li><b>Shoot.</b> Your bow must be within 45° of the firing course. Two or more looks give the plot team his speed.</li>
+    <li><b>If you're spotted,</b> the clock turns to real time. Fire, or go deep.</li>
+  </ul>
+  <p class="hint">Getting away from the escort comes in milestone 2, so going deep ends the attack here. Torpedoes always work in this version.</p>
+  <button id="begin" class="go wide">Take her in</button>
+</dialog>
+
+<dialog id="after">
+  <h2 id="result"></h2>
+  <p id="why"></p>
+  <canvas id="replay" aria-label="Where he really was against where you thought he was"></canvas>
+  <div id="legend"><span class="yours">Your plot</span><span class="his">Where he really went</span><span class="boat">Your boat</span><span class="esc">Escort</span></div>
+  <div id="truth"></div>
+  <p id="tally"></p>
+  <div class="row"><button id="again" class="go">New attack</button><button id="same">Same attack again</button><button id="copy">Copy my results</button></div>
+  <textarea id="results" readonly hidden aria-label="Your results"></textarea>
+</dialog>
+
+<script src="data/numbers.js"></script>
+<script src="data/words.js"></script>
+<script src="sim.js"></script>
+<script src="plot.js"></script>
+<script src="scope.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

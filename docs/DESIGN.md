@@ -2,7 +2,7 @@
 
 This is the shared memory between work threads. Update it at the end of each thread.
 
-**Status:** pre-production. Harry's one-page vision is finished (below). No game code yet. One throwaway look-test mockup exists (see Attack design).
+**Status:** milestone 1, the ugly approach, is built and waiting for Harry's playtests. The game is in `game/` ([how it's laid out](../game/README.md)), and what was built is under "Milestone 1 as built" below.
 
 **Milestone paper:** [MILESTONES.md](MILESTONES.md) holds the version 1 scope, the agreed done line, the milestones and the target numbers. Approved by Harry, 30 Dec 2026.
 
@@ -164,10 +164,31 @@ A throwaway mockup of the periscope view and the plot is in `mockups/attack-look
 
 Harry's verdict (17 Dec 2026): a good start, and the real-time periscope works. **In version 1** (Harry's call): authentic ship silhouettes based on real ship types, and proper explosion and sinking animations. Build them after the core loop is fun.
 
+### Milestone 1 as built (30 Dec 2026)
+
+[Playable link](https://claude.ai/artifact/DJQ8MqVVhkTGV1BBUx9JxU), private to Harry. Everything here is Claude's working choice until Harry has played it, except where it says otherwise.
+
+- **Time.** Turns are 3 minutes (Harry's call). The clock runs in real time while the scope is up, so a look costs time as well as exposure.
+- **The seam, first try.** The game switches to real time when you fire **or when you're spotted**. Once spotted you have about 90 seconds to finish a look, fire, or go deep. This is the open question to settle by playing.
+- **Plot.** Drag an arrow from the boat: direction is course, length is speed. Numbered ticks show where both ships will be in 1 to 5 turns, so an intercept is something you can see.
+- **Looks.** The captain marks the bearing, counts how many marks tall the masts are to get range, and turns a small ship to set the angle on the bow. This can be done from memory with the scope already down.
+- **Speed through the water matters.** Above about 3 knots the scope makes a feather and is easier to see. Above 5 knots, sonar is deaf.
+- **Plot team.** Works out speed from repeated looks, calls out a likely zigzag, and says how good the solution is. It never uses the true position. The angle, "drawing right" and "opening" callouts do come from the truth, blurred by a set error.
+- **After action.** The game re-runs the shot with one mistake corrected at a time, and names the mistake that mattered most.
+- **One salvo per attack.** Torpedoes always work.
+
+**Guesses that need Harry:** submerged turning rate (0.7 degrees a second), how fast she gains and loses speed (about 5 knots a minute), 50 seconds to dive, and sonar going deaf above 5 knots. All are in `game/data/numbers.js`.
+
+**Known weak spot:** the number of torpedoes hardly matters yet, because nothing carries over between attacks. Three to six torpedoes give a simulated good captain nearly the same result. It becomes a real choice in milestone 3, when torpedoes carry over.
+
 ### Attack sources
 
 - [Current Doctrine, Submarines, Chapter 4 (HyperWar transcription)](https://ibiblio.org/hyperwar/USN/ref/SS-Doct/SS-Doct-4.html): periscope used "as sparingly as practicable", short exposures, the approach officer, plot and TDC roles, saving the battery.
 - [Torpedo Data Computer (Wikipedia)](https://en.wikipedia.org/wiki/Torpedo_Data_Computer): the position keeper and how the solution was corrected against new looks.
+- The same doctrine chapter gives the numbers used in milestone 1: looks under 30 seconds at the slowest possible speed, 500 yards minimum firing range, small gyro angles, track angles of 70 to 110 degrees, spreads from 80% to 200% of target length, and firing just after a zigzag.
+- [Gato class (Wikipedia)](https://en.wikipedia.org/wiki/Gato-class_submarine): six bow tubes, 9 knots submerged, 48 hours at 2 knots.
+- [Naval Ordnance and Gunnery, chapter 12](https://eugeneleeslover.com/USNAVY/CHAPTER-12-I.html): Mark 14 at about 46 knots for 4,500 yards.
+- [Periscope notes, J.T. McDaniel](https://jtmcdaniel.com/periscope.html): 1.5 and 6 power, and range from masthead height. The widths of view used (32 and 8 degrees) still need a source.
 - Mark 14 failures: see NHHC H-Gram 008 above.
 
 ## Boat design (outline, Harry's answers of 30 Dec 2026)
