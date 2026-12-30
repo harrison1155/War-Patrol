@@ -1,6 +1,6 @@
 # War Patrol: milestone paper
 
-**Status: approved by Harry, 30 Dec 2026.** "Harry's call" means decided. "Proposal" means Claude's suggestion, waiting for Harry.
+**Status: approved by Harry, 30 Dec 2026, including the first-attack answers.** "Harry's call" means decided. "Proposal" means Claude's suggestion, waiting for Harry.
 
 This paper sets the full scope of version 1, sets the "done" line, keeps a later list, and breaks the work into milestones. Milestones 1 to 3 are detailed. Milestones 4 and on are deliberately rough, and get rewritten once the core loop is playable and Harry has said it's fun.
 
@@ -179,27 +179,34 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 
 **Size: large.** It's the riskiest milestone in the game, on purpose.
 
+**What fun means here (Harry, 30 Dec 2026):** "Needs to feel tense and reactive. You need to plan the shot well and then get away from retaliation."
+
+**How that gets judged (Harry's call, 30 Dec 2026):** getting away isn't built until milestone 2. So milestone 1 is judged on planning and tension only, and the full fun verdict comes after milestone 2.
+
 **What's in it:**
 
 - One scenario: daylight, calm sea, one freighter on a zigzag course, one escort on a simple patrol pattern.
 - The tactical plot: own boat, the target's true position hidden, the player's estimated track, bearing lines from each look, range rings.
-- Turn-based approach: set course and speed by dragging on the plot, choose depth (surface or periscope depth), end turn. Battery drains submerged, recharges on the surface.
-- Periscope looks: a simple version of the look test. The player turns the scope, judges angle on the bow and range by eye, and the estimate goes into the solution.
-- The solution: the game shows how good the player's estimate is (but not the truth).
-- Exposure: each look, and being on the surface, raises the chance the escort spots you. If it does, the scenario ends with "you've been detected" for now (evasion comes in milestone 2).
-- Fire: choose number of torpedoes and spread, then the torpedo run in real time with a countdown, then hit or miss.
+- Turn-based approach: set course and speed by dragging on the plot, choose depth (surface or periscope depth), end turn. **One turn is 3 minutes** (Harry's call). Battery drains submerged, recharges on the surface.
+- Periscope looks: a simple version of the look test. The player turns the scope, judges angle on the bow and range by eye, and the estimate goes into the solution. The plot team works out the target's speed from repeated looks (Harry's call).
+- Crew callouts (Harry's call): angle on the bow is hard to see, so the crew suggests what it looks like, such as "looks like he's drawing right" or "sonar indicates he's opening". In milestone 1 the team has one fixed skill level. Better and worse teams come in milestone 3.
+- Rough sonar bearings, with no range (Harry's call), so there is a reason to keep the scope down.
+- The solution: the plot team says in plain words how good it is, with no percentage and without giving away the truth (Harry's call).
+- Exposure: each look, and being on the surface, raises the chance the escort spots you. If it does, the escort turns toward the player, who can still fire, or submerge and escape (Harry's call). In milestone 1 choosing to escape ends the scenario. The escape itself is played in milestone 2.
+- Fire: bow tubes only for now (Harry's call). Choose number of torpedoes and spread, then the torpedo run in real time with a countdown, then hit or miss.
 - After-action screen: where the target really was against where you thought it was. This is how the player learns.
+- **Smaller limits (agreed by Harry, 30 Dec 2026):** no torpedo depth setting until milestone 3; running on the surface is shown only on the plot, with no bridge view; a target that gets away counts as a loss.
 - A random start each time (target speed, zigzag, start position) so it can be replayed.
 - All numbers in a separate, editable file.
 
-**Not in it:** crew, evasion, damage, night, Mark 14 failures, art, sound beyond a beep.
+**Not in it:** crew skill and fatigue, evasion, damage, night, Mark 14 failures, art, sound beyond a beep.
 
 **Done when:**
 
-1. Harry can play an attack from first sighting to hit or miss in **8 to 15 minutes** (target, to be measured).
+1. Harry can play an attack from first sighting to hit or miss in **8 to 12 minutes** (target, to be measured).
 2. After a miss, Harry can say **why** he missed from the after-action screen.
 3. "Another look" is **not always** the right move: in Harry's playtests, at least some attacks are lost by looking too much, and some by firing too early. (Measured from a log the game keeps.)
-4. Harry has played it at least 5 times and says whether it's fun. **If it isn't, milestone 1 repeats with changes, and nothing else gets built.**
+4. Harry has played it at least 5 times and says whether the planning is tense and reactive. **If it isn't, milestone 1 repeats with changes, and nothing else gets built.**
 
 **How Harry tests it:** open the link, play five attacks, try one where you fire early and one where you look a lot, then send the after-action numbers. Note anything that felt like "pick from a menu and press next".
 
@@ -213,6 +220,7 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 
 **What's in it:**
 
+- Harry's test (30 Dec 2026): escaping "needs to be gamified as well to feel exciting, and surviving depth charges and minimizing damage depends on good decisions."
 - Real-time evasion against one escort: it searches, gets contact, makes depth-charge runs.
 - The player's choices: depth, speed, silent running, turns. Simple ideas only: going deep and slow is quieter but slower; turning away changes your aspect.
 - What the player hears and sees: sonar bearings to the escort, the escort's screws getting louder, the charges' click and boom. Placeholder sounds are fine.
@@ -227,6 +235,7 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 2. Harry gets "rattled" (his word) at least once in five evasions, and can describe what he did that saved or lost the boat.
 3. Escape rates in testing land near the targets in section 8 (to be set before tuning).
 4. The pause question is settled.
+5. Harry gives the full fun verdict on the whole attack: tense, reactive, a well-planned shot, then getting away.
 
 **How Harry tests it:** play five full attacks. Once, fire from close range in daylight on purpose and try to survive. Report escape and loss counts.
 
@@ -289,8 +298,9 @@ These are **starting proposals** for Harry to change. Results get reported again
 
 | Number | Proposed target | Why |
 | --- | --- | --- |
-| Time for one attack, sighting to escape | 8 to 15 minutes | 4 to 5 attacks plus map and boat time in 1.5 hours |
+| Time for one whole attack, sighting to escape (from milestone 2) | 8 to 15 minutes | 4 to 5 attacks plus map and boat time in 1.5 hours |
 | Share of a patrol spent in attacks | Half to two-thirds | The attack is the heart of the game; the rest is boat and map |
+| Attacks in milestone 1 where a good player gets a hit | About half | Harry's call. No torpedo failures yet |
 | Hit rate per torpedo, Patrol 1 (with Mark 14 failures) | 20 to 35% | Hard on purpose; historically worse than later in the war |
 | Hit rate per torpedo, Patrol 2 and 3 | 40 to 55% | Torpedoes fixed, but the enemy is better |
 | Difference in hit rate, rested skilled team against tired green team | At least 15 points | The crew has to matter, and it has to be noticeable |
@@ -314,11 +324,12 @@ Losing the boat returns the player to the save before that attack, so a loss cos
 - **Losing the boat:** reload the last save. The game saves between attacks.
 - **What was missing:** the rooms and what each is for, now in DESIGN.md. Voice acting is out for good.
 - **Art direction:** denser pixel art, being settled separately.
-
 - **Hand-built or rule-built attacks:** rules for most, built from each patrol's period and region. The famous moments, such as the Namkwan raid and the Woleai rescue, are made by hand.
 - **Officer titles:** XO and Navigator, Engineer, Torpedo and Gunnery Officer, Communications Officer.
 - **Named key sailors:** three or four, as well as the officers.
 - **When an attack happens within a day:** a contact interrupts the day at a set hour. Attack now, or trail it for a better hour and risk losing it.
 - **Pace:** no dates. This is a passion project at Harry's own pace, so the done line and the later list are what keep it finishable.
 
-Nothing here is waiting on Harry before milestone 1. Section 5 lists what later milestones still need.
+- **The first attack:** Harry's answers are written into milestones 1 and 2. Milestone 1 is judged on planning and tension, with the full fun verdict after milestone 2.
+
+No design questions are open before milestone 1. It starts when Harry says "go". Section 5 lists what later milestones still need.
