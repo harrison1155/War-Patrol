@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pixel style test</title>
-<meta name="claude:search" content="A throwaway art test for a WWII submarine game: a live periscope view in pixel art with four ship types, three kinds of light, range and angle controls, and a blind ship-recognition check, beside flat painted portraits of a lieutenant and a chief in white or red light.">
+<meta name="claude:search" content="A throwaway art test for a WWII submarine game: a live periscope view in pixel art with four ship types, three kinds of light, range and angle controls, and a blind ship-recognition check, above twenty front-facing pixel art crew portraits in white or red light.">
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--k:2px}
@@ -11,14 +11,14 @@ main{max-width:1300px;margin:auto;padding:20px 16px 48px}
 h1{font-size:34px;line-height:1.05;font-weight:600;margin:0 0 6px}h2{font-size:21px;margin:0 0 6px;font-weight:600}p{margin:0 0 12px;max-width:66ch}
 .main{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;margin-top:16px;align-items:start}
 .scope{position:relative;width:calc(300*var(--k));height:calc(300*var(--k));background:#060808;touch-action:none;cursor:grab}
-canvas,.face{display:block;image-rendering:pixelated}.scope canvas{position:absolute;inset:0;width:100%;height:100%}#ink{image-rendering:auto}
-.faces{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 10px}figure{margin:0}.face{width:calc(156*var(--k));height:calc(208*var(--k))}figcaption{font-size:15px;color:#a9ab9d;margin-top:4px}
+canvas,#crew{display:block;image-rendering:pixelated}.scope canvas{position:absolute;inset:0;width:100%;height:100%}#ink{image-rendering:auto}
+#crew{width:1152px;max-width:100%}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 button{font:400 16px "Courier Prime",monospace;min-height:44px;padding:6px 14px;background:#17201e;color:#d8d6c8;border:1px solid #3a4743;border-radius:3px;cursor:pointer}
 button[aria-pressed=true]{background:#cfc6a4;color:#12100a;border-color:#cfc6a4}button:focus-visible,input:focus-visible{outline:2px solid #e3b35c;outline-offset:2px}button:disabled{opacity:.4;cursor:default}
 label{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;font:16px "Courier Prime",monospace;min-height:44px;max-width:600px}input{width:100%;accent-color:#cfc6a4}
-section+section{margin-top:26px}#say{min-height:3em;font:16px/1.5 "Courier Prime",monospace;color:#e3b35c}
-@media(max-width:940px){.main{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){:root{--k:1px}.faces{--k:1px}label{grid-template-columns:128px minmax(0,1fr)}}
+section+section,.crew{margin-top:30px}#say{min-height:3em;font:16px/1.5 "Courier Prime",monospace;color:#e3b35c}
+@media(max-width:940px){.main{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){:root{--k:1px}label{grid-template-columns:128px minmax(0,1fr)}}
 </style></head><body><main>
 <h1>Pixel style test</h1>
 <p>Throwaway art, not gameplay. The periscope and the portraits use the same size of pixel. Lines and text stay sharp.</p>
@@ -29,15 +29,15 @@ section+section{margin-top:26px}#say{min-height:3em;font:16px/1.5 "Courier Prime
 <label for="range"><span id="rl"></span><input id="range" type="range" min="1000" max="10000" step="250" value="2500"></label>
 <label for="aob"><span id="al"></span><input id="aob" type="range" min="-180" max="180" step="5" value="65"></label></div>
 </div><div>
-<section><h2>Two men, white light or red light</h2>
-<div class="faces"><figure><img class="face" id="officer" src="officer-white.png" alt="A lieutenant in a khaki cap"><figcaption>Lieutenant</figcaption></figure><figure><img class="face" id="chief" src="chief-white.png" alt="A heavier man with receding, greying hair and a moustache"><figcaption>Chief</figcaption></figure></div>
-<div class="row" id="lamp"></div>
-<p>Both are invented and are not based on real people.</p></section>
 <section><h2>Can you still tell what she is?</h2>
 <p>Take a blind look. The ship, range and heading are random, from 2,000 to 8,000 yards. Name her, and call the angle on the bow in your head before you answer.</p>
 <div class="row"><button id="new">New contact</button><button id="end" disabled>Stop the check</button></div><div class="row" id="guess"></div>
 <p id="say" aria-live="polite"></p></section>
-</div></div></main>
+</div></div>
+<section class="crew"><h2>Twenty men from one kit of parts</h2>
+<p>Seven base faces, mixed with a set number of hats, haircuts, beards and uniforms. All are invented and are not based on real people.</p>
+<div class="row" id="lamp"></div>
+<img id="crew" src="crew-white.png" alt="Twenty pixel art crew portraits, front facing, in four rows of five"></section></main>
 <script src="scope.js"></script>
 <script>{
 const $ = i => document.getElementById(i), S = { ship: 'Freighter', aob: 65, side: 1, range: 2500, high: true, light: 'Day', brg: 31, tgtBrg: 31.5 };
@@ -48,7 +48,7 @@ function group(id, opts, get, set) { const b = $(id); b.innerHTML = opts.map(o =
 group('light', Object.keys(LIGHTS), () => S.light, v => S.light = v);
 group('power', ['Low power 1.5x', 'High power 6x'], () => S.high ? 'High power 6x' : 'Low power 1.5x', v => S.high = v[0] === 'H');
 group('ship', Object.keys(SHIPS), () => S.ship, v => S.ship = v);
-let lamp = 'White light'; group('lamp', ['White light', 'Rigged for red'], () => lamp, v => { lamp = v; for (const m of ['officer', 'chief']) $(m).src = m + (v[0] === 'W' ? '-white.png' : '-red.png'); });
+let lamp = 'White light'; group('lamp', ['White light', 'Rigged for red'], () => lamp, v => { lamp = v; $('crew').src = v[0] === 'W' ? 'crew-white.png' : 'crew-red.png'; });
 const sideName = s => s > 0 ? 'starboard' : 'port';
 function sliders() { S.range = +$('range').value; const a = +$('aob').value; S.aob = Math.abs(a); S.side = a < 0 ? -1 : 1; $('rl').textContent = 'Range ' + S.range.toLocaleString('en-US') + ' yd'; $('al').textContent = 'Angle ' + S.aob + (S.aob % 180 ? (S.side > 0 ? ' stbd' : ' port') : ''); dirty = true; }
 $('range').oninput = $('aob').oninput = sliders; sliders();
