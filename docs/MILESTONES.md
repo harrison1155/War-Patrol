@@ -1,10 +1,10 @@
 # War Patrol: milestone paper
 
-**Status: first draft, 17 Dec 2026. Written by Claude for Harry to tear apart.** Nothing here is decided unless it says "Harry's call". Where it says "proposal", it is Claude's suggestion and Harry makes the final call.
+**Status: second draft, 30 Dec 2026, with Harry's answers. Not approved yet.** "Harry's call" means decided. "Proposal" means Claude's suggestion, waiting for Harry.
 
-This paper sets the full scope of version 1, proposes a "done" line, keeps a later list, and breaks the work into milestones. Milestones 1 to 3 are detailed. Milestones 4 and on are deliberately rough, and get rewritten once the core loop is playable and Harry has said it's fun.
+This paper sets the full scope of version 1, sets the "done" line, keeps a later list, and breaks the work into milestones. Milestones 1 to 3 are detailed. Milestones 4 and on are deliberately rough, and get rewritten once the core loop is playable and Harry has said it's fun.
 
-The vision and the attack design live in [DESIGN.md](DESIGN.md). This paper doesn't repeat them.
+The vision and the designs for the attack, boat, patrol map and port live in [DESIGN.md](DESIGN.md). This paper doesn't repeat them.
 
 ---
 
@@ -33,7 +33,7 @@ What makes it big:
 
 ## 2. Full scope of version 1
 
-Sizes: **small** (a small part of one milestone), **medium** (most of a milestone), **large** (a whole milestone or more, with real risk). "Designed" means there's a written design in DESIGN.md. "Open" means it needs design work with Harry first.
+Sizes: **small** (a small part of one milestone), **medium** (most of a milestone), **large** (a whole milestone or more, with real risk). "Designed" means there's a written design in DESIGN.md. "Outlined" means Harry has set the direction (30 Dec 2026, in DESIGN.md) and the details get worked out before its milestone. "Open" means it needs design work with Harry first.
 
 ### Tactical layer (the attack)
 
@@ -60,16 +60,16 @@ Sizes: **small** (a small part of one milestone), **medium** (most of a mileston
 
 | Feature | Size | Status | Notes |
 | --- | --- | --- | --- |
-| Side cross-section of the boat with rooms | Medium | **Open** | Art direction decision first (section 5). |
-| Crew assignments and watch sections | Medium | **Open** | |
-| Named officers and key sailors with skill, fatigue and fear | Medium | **Open** | This is what reaches the attack (error narrowing, speaking up). |
-| Readiness and drills | Medium | **Open** | |
+| Side cross-section of the boat with six rooms | Large | Outlined | Was medium. Six rooms in dense pixel art is more work. Proposal: build the conn, wardroom and engine room first, then the radio room and torpedo room, then the crew's mess (first to cut). |
+| Crew assignments and watch sections | Medium | Outlined | |
+| Named officers and key sailors with skill, fatigue and fear | Medium | Outlined | This is what reaches the attack (error narrowing, speaking up). |
+| Readiness and drills | Medium | Outlined | |
 | Empowerment against micromanagement (delegating to officers) | Medium | Partly designed | Delegating the approach to the XO is in the attack design. The rest is open. |
-| Equipment wear and maintenance | Medium | **Open** | "Pushing equipment without maintenance fails when you need it most." |
-| Wounds and death | Medium | **Open** | Needs care with tone. |
-| Qualification boards for junior officers | Small to medium | **Open** | |
-| The engineer (talking to and relying on him) | Small | **Open** | |
-| Wardroom management | Small to medium | **Open** | |
+| Equipment wear and maintenance | Medium | Outlined | "Pushing equipment without maintenance fails when you need it most." |
+| Wounds and death | Medium | Outlined | Rare, high consequence, from bad luck as well as bad decisions (Harry's call). Needs care with tone. |
+| Qualification boards for junior officers | Small to medium | Outlined | |
+| The engineer (talking to and relying on him) | Small | Outlined | |
+| Wardroom management | Small to medium | Outlined | |
 | Between-attack events (appendectomy at depth, stuck torpedo, net on periscope) | Medium | Listed | Real events, each with a source. Content, so it can grow forever. Cap the number. |
 | Cribbage easter egg | Small | Harry's call | Do last. |
 
@@ -77,20 +77,20 @@ Sizes: **small** (a small part of one milestone), **medium** (most of a mileston
 
 | Feature | Size | Status | Notes |
 | --- | --- | --- | --- |
-| Grid map per patrol region | Medium | **Open** | Main job: geography and history. |
-| Searching, contacts, positioning for an approach angle | Medium | **Open** | Positioning feeds straight into the attack's starting geometry. |
-| Aircraft spotting and diving | Small | **Open** | |
-| Day and night, fuel, time on station | Small to medium | **Open** | |
-| Typewritten message traffic (orders, news, other boats) | Small | **Open** | |
+| Grid map per patrol region | Medium | Outlined | Main job: geography and history. |
+| Searching, contacts, positioning for an approach angle | Medium | Outlined | Positioning feeds straight into the attack's starting geometry. |
+| Aircraft spotting and diving | Small | Outlined | |
+| Day and night, fuel, time on station | Small to medium | Outlined | |
+| Typewritten message traffic (orders, news, other boats) | Small | Outlined | |
 | Text events (trawler gun actions, picket boat boarding) | Small | Designed in outline | Text only, by Harry's call. |
 
 ### Port (between patrols)
 
 | Feature | Size | Status | Notes |
 | --- | --- | --- | --- |
-| Choose who comes aboard and who leaves | Small to medium | **Open** | |
-| Choose what maintenance and refits get done | Small | **Open** | |
-| Supplies (torpedoes, food, spares) | Small | **Open** | |
+| Choose who comes aboard and who leaves | Small to medium | Outlined | |
+| Choose what maintenance and refits get done | Small | Outlined | |
+| Supplies (torpedoes, food, spares) | Small | Outlined | |
 | Patrol report and endorsement | Small | **Open** | Real patrol reports got endorsed by the chain of command. A natural scorecard. |
 
 ### Whole game
@@ -106,13 +106,14 @@ Sizes: **small** (a small part of one milestone), **medium** (most of a mileston
 | Period-style music | Small to medium | Harry's call | Licensed 1940s recordings or new period-style music. Either has a cost. |
 | Red light at night, pencil-and-paper plot, typewritten messages | Medium | Harry's call | The look of the whole game. |
 | Tutorial (Patrol 1 teaches the game) | Medium | Implied | Often forgotten in estimates. Outside players will need it. |
+| Saving between attacks, never during one | Small | Harry's call | Losing the boat returns the player to the last save, before that attack. Part of the saves item above. |
 | Settings, accessibility basics (volume, text size) | Small | Proposal | Needed to ship. |
 
 ---
 
-## 3. Proposed version 1 done line
+## 3. Version 1 done line
 
-**This is a proposal. Harry should write or approve the final wording.**
+**Agreed by Harry, 30 Dec 2026.** All three patrols are in.
 
 > Version 1 is done when a player who has never seen the game can name their boat, sail all three patrols and reach the ending in about 4 to 6 hours, with saves, and with no known bugs in two browsers. Every layer (attack, boat, map, port) gives at least one decision that changes how attacks play out. At least three outside players have finished Patrol 1 without help, and at least one has finished the whole game.
 
@@ -122,7 +123,7 @@ Why it's worded this way:
 - "Every layer changes the attack" is the core rule from the project instructions, turned into a check.
 - It doesn't say how many crew systems, events or silhouettes there are. That's deliberate: it leaves room to cut breadth without missing the line.
 
-**The strongest case against it:** it still includes all three patrols, which is most of the risk. A smaller line ("Patrol 1, fully polished, released as a free demo") would get a real game in front of the public much sooner, and players' reactions would shape Patrols 2 and 3. The cost is that the finale, which rewards building up the crew across the war, wouldn't exist yet. Harry has said all three layers and all three patrols are version 1, and that's his call. This paper plans for it, but Q1 asks him to look at it once more with the scope numbers above in mind.
+**The risk Harry accepted:** including all three patrols is most of the risk. The smaller option was to release Patrol 1 alone as a free demo. It stays available as a fallback if the work after milestone 6 runs long.
 
 ---
 
@@ -134,50 +135,35 @@ Things that came up and are **not** in version 1 unless Harry moves them. Anythi
 - More than three patrols, or a free-play mode.
 - A downloadable save file and cloud saves.
 - Steam or other store release (version 1 is a public browser release; a store version is its own project).
-- Voice acting.
+- Restarting the whole patrol when the boat is lost, as an optional harder mode.
 - More between-attack events beyond the version 1 cap.
 - More than one submarine class, wolfpacks, detailed physics, on-screen gun actions (already out of scope by Harry's call; listed here so they stay visible).
+
+**Never, in any version:** voice acting (Harry's call, 30 Dec 2026).
 
 ---
 
 ## 5. Open design work
 
-Only the attack layer has a design. The boat, the map and the port are names and wishes so far. The paper doesn't invent answers for them. Each gets its own short design session before its milestone, the same way the attack did. These are the questions Harry needs to answer.
+Harry answered the boat, map and port questions on 30 Dec 2026. The answers are written up in [DESIGN.md](DESIGN.md) under "Boat design", "Patrol map design" and "Port design". Each still gets a short design session before its milestone. What is left:
 
-### The boat layer (before milestone 4)
+**The boat (before milestone 4)**
 
-1. **What does the player do on the boat between attacks, minute to minute?** In XCOM 2 you build rooms and assign engineers. Here the boat already exists. Is the main action setting the watch bill, ordering drills, fixing equipment, talking to officers, or something else?
-2. **How many named people?** A full fleet boat had about 60 to 80 men. Naming all of them is a lot of content and a lot to track. Proposal: about 6 officers and 6 to 10 key ratings by name, everyone else as a "watch section" with a readiness number. Harry knows from service which roles really matter.
-3. **Which rooms matter for decisions?** Each room should give at least one choice that changes an attack. Rooms that only look nice are art, not systems.
-4. **Fear, exhaustion, readiness: how are they different from each other?** If they all just make the crew "worse", they're one number with three names. What does each one do that the others don't?
-5. **Wounds and death:** how often, and how does the game show it with respect? What happens to the player's attachment if a favourite officer can be lost by bad luck rather than a bad decision?
-6. **Empowerment against micromanagement:** what exactly can the captain hand off, and to whom? What does a well-trained officer do on his own that a green one doesn't?
-7. **Qualification boards:** what does the player actually decide in one? (Questions to ask? Pass or fail? Who sits on it?)
+- Officer titles: Harry's four department heads, or titles closer to 1942 (proposal in DESIGN.md).
+- Whether a few key sailors get names as well as the officers.
+- One decision for the radio room that changes an attack. Proposal: whether to transmit.
+- Numbers for exhaustion, fear and readiness.
 
-### The patrol map (before milestone 5)
+**The patrol map (before milestone 5)**
 
-1. **What's a turn on the map?** An hour, a watch, a day?
-2. **How does the player find targets?** Ultra intelligence from message traffic, sighting smoke, patrolling known shipping lanes? (All historical.)
-3. **How much does positioning set up the attack?** Proposal: where you meet a contact on the map sets the starting geometry of the attack, so a good map decision gives an easier approach.
-4. **What are the map's risks?** Aircraft, patrol boats, minefields, weather, fuel.
-5. **How much of the 1.5 hours is on the map?** Proposal: no more than a third. The map is the lighter layer.
+- How a one-day turn hands over to an attack at a particular hour (proposal in DESIGN.md).
+- Real patrol boat and aircraft patterns for each region, with sources.
 
-### Port (before milestone 7)
+**Port (before milestone 7)**
 
-1. **How many choices per port visit, and what do they cost?** Without a cost (time, money, crew goodwill, refit slots), every choice is "take everything".
-2. **Who leaves the boat between patrols?** Historically, crew rotated off after patrols. Losing trained men you've built up is a real, painful choice.
+- The list of about five either-or choices per visit, and what the player gets when a good officer is promoted off the boat.
 
-### Art direction (decide before milestone 4)
-
-This decides how much the whole game costs to make look good.
-
-| Option | What it is | Cost | Risk |
-| --- | --- | --- | --- |
-| **Code-drawn** | Shapes, lines and gradients drawn by the game's code, like the look test | Low. Claude can make and change it quickly | Can look plain. Silhouettes and the cross-section need careful line work |
-| **Image assets** | Painted or pixel images made in an art tool and loaded by the game | High. Someone has to make every image, and changes are slow | Hard to keep a consistent style. AI-generated images raise questions about rights and how players see them for a public release |
-| **Mixed** (proposal) | Code-drawn plot, periscope and effects; a few key images (cross-section, silhouettes, port) | Medium | Two styles have to sit together without clashing |
-
-The plot and the periscope are already code-drawn in the look test, and that worked. The open question is the boat cross-section and the ship silhouettes, which are where images would help most.
+**Art direction** is being settled separately. Harry's direction is pixel art that is denser, more detailed and more serious than Automotive Icon. The sizes of the cross-section, silhouettes and milestone 10 get checked again once Harry has judged the style test.
 
 ---
 
@@ -187,8 +173,8 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 
 ### Milestone 0: pre-production (in progress)
 
-- **Done:** vision, three-patrol arc, attack design, periscope look test.
-- **Left:** this paper approved and merged; the done line agreed; a few technical setup choices (section 7).
+- **Done:** vision, three-patrol arc, attack design, periscope look test, done line, direction for the boat, map and port.
+- **Left:** this paper approved and merged; the art style test; a few technical setup choices (section 7).
 
 ### Milestone 1: the ugly approach (core loop, part 1)
 
@@ -276,7 +262,7 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 
 | # | Milestone | Size | Main risk | Depends on |
 | --- | --- | --- | --- | --- |
-| 4 | **The boat layer, first version:** cross-section, crew assignments, watches, fatigue and fear, maintenance | Large | It turns into a spreadsheet with a picture | Boat design session; art direction decision |
+| 4 | **The boat layer, first version:** conn, wardroom and engine room first; watchbill, drills, fatigue and fear, maintenance | Large | It turns into a spreadsheet with a picture | Boat design session; art style test |
 | 5 | **The patrol map, first version:** grid, search, contacts, positioning sets up the attack, aircraft, message traffic | Medium | It eats time without adding decisions | Map design session |
 | 6 | **Patrol 1 start to finish:** 4 to 5 attacks, Mark 14, text events, saves, tutorial. First timed outside playthrough | Large | Content work; balancing a whole patrol | 4 and 5 |
 | 7 | **Port and deeper crew:** port choices, wounds and death, qualification boards, the engineer, wardroom | Medium | Many small systems that don't touch the attack | Port design session |
@@ -285,7 +271,7 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 | 10 | **Look and sound:** ship silhouettes, explosion and sinking, music, alarms, red light, typewritten traffic | Large | Art can swallow any amount of time; needs a limit set in advance | Art direction decision |
 | 11 | **Finish:** naming and emblem, ending screen, cribbage, settings, two-browser testing, outside full playthroughs, fix all known bugs | Medium | "One more thing" | Everything |
 
-That's 11 milestones after this one. Honest guess: it will grow. The 4 to 6 most likely to split are 4, 6, 8 and 10.
+That's 11 milestones after this one. Honest guess: it will grow. The most likely to split are 4, 6, 8 and 10.
 
 ---
 
@@ -312,18 +298,30 @@ These are **starting proposals** for Harry to change. Results get reported again
 | Hit rate per torpedo, Patrol 2 and 3 | 40 to 55% | Torpedoes fixed, but the enemy is better |
 | Difference in hit rate, rested skilled team against tired green team | At least 15 points | The crew has to matter, and it has to be noticeable |
 | Chance of being detected per look, daylight calm sea, close range | To be set in milestone 1 | The key number for "don't polish the cannonball" |
-| Chance of losing the boat in one patrol, for a careful player | Under 10% | It has to feel risky, but losing hours of play is harsh |
+| Chance of losing the boat in one patrol, for a careful player | Under 10% | It has to feel risky without being a constant reload |
 | Chance of losing the boat in one patrol, for a reckless player | Over 40% | Risk has to be real |
+| Key people killed in one full game, for a careful player | 1 to 3 | Harry wants death to be rare and high consequence |
+| Fear freezes in one full game | 1 to 3, always with a warning sign first | Rare explosions, not day-to-day drag |
+| Choices per port visit | About 5, each an either-or | Harry's call |
+| Time per map turn (one day) | 20 to 30 seconds on average | Keeps the map under a third of a patrol |
 
-Q5 asks Harry what happens when the boat is lost. That decision changes several of these numbers.
+Losing the boat returns the player to the save before that attack, so a loss costs one attack, not a patrol.
 
 ---
 
 ## 9. Questions for Harry
 
-1. **Done line.** Read the proposed done line in section 3. What would you change? After seeing the scope check, do you still want all three patrols in version 1?
-2. **What's missing or wrong** in the scope tables in section 2? In particular, is anything listed as version 1 that you'd move to the later list, or the other way round?
-3. **Hand-built or rule-built attacks?** Option one: each of the 13 to 15 attacks is hand-made to match a real action (more historical, much more work). Option two: most attacks are generated from rules for each patrol's period and region, with a few hand-made key moments such as the Namkwan raid and the Woleai rescue (much less work, less control). Proposal: option two.
-4. **Art direction:** code-drawn, image assets, or mixed (section 5)?
-5. **Losing the boat:** does it end the whole game (permadeath, the way it was), or can the player reload a save? This is a realism against fun question with a big effect on tension.
-6. **Pace:** how many hours a week do you expect to spend on this? That turns the milestone sizes into rough dates.
+**Answered (30 Dec 2026)**
+
+- **Done line:** agreed, with all three patrols.
+- **Losing the boat:** reload the last save. The game saves between attacks.
+- **What was missing:** the rooms and what each is for, now in DESIGN.md. Voice acting is out for good.
+- **Art direction:** denser pixel art, being settled separately.
+
+**Still open**
+
+1. **Hand-built or rule-built attacks?** Hand-making all 13 to 15 attacks to match real actions is more historical and much more work. Generating most of them from rules for each patrol's period and region, with a few hand-made key moments such as the Namkwan raid and the Woleai rescue, is much less work with less control. Proposal: the second.
+2. **Pace:** how many hours a week does Harry expect to spend? That turns the sizes into rough dates.
+3. **Officer titles** (section 5).
+4. **Named key sailors** (section 5).
+5. **When an attack happens within a day** (section 5).
