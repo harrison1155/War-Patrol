@@ -39,15 +39,15 @@ class Pic:
     def dot(s,x,y,c): s.a[int(y),int(x)]=c
 
 # base faces: widths are half widths in pixels
-F0=dict(cw=23,jw=.83,chw=7.4,chin=94,ey=55,ny=73,my=81,nw=6.6,mw=9,eye='normal',ex=11,brow=3,ba=0,frown=0,ears=1.,hollow=0.)
+F0=dict(cw=23.2,chin=92,ny=71.1,my=78.9,jw=.83,chw=7.4,ey=55,nw=6.6,mw=9,eye='normal',ex=11,brow=3,ba=0,frown=0,ears=1.,hollow=0.)
 FACES=dict(
- square=dict(F0,eye='heavy',cw=23.4,jw=.885,chw=9,chin=94.4,brow=3.4,ba=.6),
- lean=dict(F0,cw=21.6,jw=.79,chw=6.4,chin=95,ny=73.6,my=81.6,nw=6,mw=8.6,ex=10.6,brow=2.6,hollow=.5),
- round=dict(F0,cw=24.6,jw=.88,chw=8.8,chin=93,nw=7.4,ny=72.6,my=80,eye='heavy',ex=11.4),
- young=dict(F0,cw=22.4,jw=.81,chw=6.8,chin=91.8,ny=71,my=78.8,nw=5.8,mw=8.4,eye='wide',brow=2.4,ba=-.3),
- long=dict(F0,cw=22,jw=.83,chw=7.4,chin=97,ny=75.4,my=83.6,nw=6.6,mw=9,eye='heavy',brow=2.6,ba=-.6,ears=1.1,hollow=.4),
- broad=dict(F0,cw=24.2,jw=.83,chw=7.8,chin=94.4,nw=7.6,mw=10.2,ex=11.4,ba=.2),
- boxer=dict(F0,cw=23.8,jw=.90,chw=9.6,chin=94.6,nw=7.8,mw=9.8,eye='narrow',brow=3.6,ba=1.))
+ square=dict(F0,cw=23.8,chin=92.4,ny=71.3,my=79.1,eye='heavy',jw=.885,chw=9,brow=3.4,ba=.6),
+ lean=dict(F0,cw=22.8,chin=91.4,ny=70.8,my=78.5,jw=.79,chw=6.4,nw=6,mw=8.6,ex=10.6,brow=2.6,hollow=.5),
+ round=dict(F0,cw=24.8,chin=91.4,ny=70.8,my=78.5,jw=.88,chw=8.8,nw=7.4,eye='heavy',ex=11.4),
+ young=dict(F0,cw=22.8,chin=90.4,ny=70.4,my=77.8,jw=.81,chw=6.8,nw=5.8,mw=8.4,eye='wide',brow=2.4,ba=-.3),
+ long=dict(F0,cw=23,chin=93,ny=71.5,my=79.5,jw=.83,chw=7.4,nw=6.6,mw=9,eye='heavy',brow=2.6,ba=-.6,ears=1.1,hollow=.4),
+ broad=dict(F0,cw=24.4,chin=92.4,ny=71.3,my=79.1,jw=.83,chw=7.8,nw=7.6,mw=10.2,ex=11.4,ba=.2),
+ boxer=dict(F0,cw=24,chin=92.4,ny=71.3,my=79.1,jw=.90,chw=9.6,nw=7.8,mw=9.8,eye='narrow',brow=3.6,ba=1.))
 EYES=dict(narrow=2,normal=3,heavy=2,wide=3)
 
 def man(o):
@@ -68,11 +68,11 @@ def man(o):
     for x,y,a in ((26,126,1),(84,128,-1),(40,134,.5)): L=L-1.0*np.exp(-((XX-x-(YY-y)*.25*a)/1.6)**2)*(YY>y-10)
     p.fill(body,C,L,.2); p.edge(body)
     cw,ch=f['cw'],f['chw']; jw=f['cw']*f['jw']
-    fc=m(sym([(0,20),(12,21.4),(cw-3,28),(cw,39),(cw,50),(cw-.2,ey+7),((cw+jw)/2+1.2,ny-1.4),(jw,my),(jw-2.6,my+4.2),((jw+ch)/2-.2,cy-3.8),(ch-.6,cy-.9),(0,cy)]))
+    fc=m(sym([(0,22),(12,23.2),(cw-3,29.4),(cw,39),(cw,50),(cw-.2,ey+7),((cw+jw)/2+1.2,ny-1.4),(jw,my),(jw-2.6,my+4.2),((jw+ch)/2-.2,cy-3.8),(ch-.6,cy-.9),(0,cy)]))
     # neck
     nk=m([(cx-18.4,80),(cx-18.4,99),(cx-15,107),(cx,117),(cx+15,107),(cx+18.4,99),(cx+18.4,80)],False)
     if tee: nk=m([(cx-18.4,80),(cx-18.6,101),(cx-15,108),(cx-7,112.6),(cx+7,112.6),(cx+15,108),(cx+18.6,101),(cx+18.4,80)],False)
-    LN=3.1-.9*np.clip((XX-cx)/9,0,1)-2.3*np.clip(1.15-nd.distance_transform_edt(~fc)/8,0,1)*np.clip((XX-cx+26)/22,.55,1)-.5*blob(cx,110,3,6)+.5*blob(cx-11,104,3,6)
+    LN=3.1-.9*np.clip((XX-cx)/9,0,1)-2.3*np.clip(1.15-nd.distance_transform_edt(~np.roll(fc,3,0))/8,0,1)*np.clip((XX-cx+26)/22,.55,1)-.5*blob(cx,110,3,6)+.5*blob(cx-11,104,3,6)
     p.fill(nk,S,LN,.12); p.set(grow(nk)&~nk&(YY<104)&(YY>84),S[0])
     if tee:
         co=grow(nk,3)&~nk&(YY>99)&body; p.fill(co,C,3.6-1.*(XX>cx+4),.1); p.edge(co,C[1],body&~nk)
@@ -89,6 +89,7 @@ def man(o):
             for s,c in ((-1,'d9dbd6'),(1,'9b9d9c')):
                 x=int(cx+s*15-3); c=hx(c)[0]; k=np.zeros((H,W),bool); k[110:115,x:x+2]=1; k[110:115,x+4:x+6]=1; k[111,x:x+6]=1; k[113,x:x+6]=1; p.edge(k,C[0]); p.set(k,c)
         if o.get('pocket',1): p.line([(20,128),(38,128)],C[1],body); p.line([(20,129),(38,129)],C[4],body); p.line([(74,128),(93,128)],C[0],body)
+    p.a[90:133]=p.a[93:136].copy(); p.a[133:]=p.a[127:130].copy()   # shoulders sit 3 px higher, so necks stay short
     # ---- ears
     e=f['ears']; bare=hat is None
     for s in (-1,1):
@@ -149,7 +150,7 @@ def man(o):
             yb=-6+int(round(-ba*(i-1)/3.6))+(1 if i>5 else 0)+(1 if i==8 else 0); th=int(round(np.interp(i,[-5,-3,3,8],[t-1.2,t,t-.2,1.2])))
             for z in range(th): q(i,yb-z+1,b[(0 if s>0 else 1) if (i*2+z)%4 else (1 if s>0 else 2)])
     # ---- hair
-    hs=o.get('hair','crew'); top={'crew':18.6,'part':16,'recede':19,'bald':0,'curly':14}[hs]
+    hs=o.get('hair','crew'); top={'crew':20.4,'part':18.2,'recede':20.8,'bald':0,'curly':16.4}[hs]
     if hs!='bald':
         ou=[(0,top),(13,top+1.6),(cw-1.6,top+8),(cw+1.6,top+19),(cw+1.4,ey-6),(cw+.6,ey+4),(cw-2,ey+5)]
         line_={'crew':[(cw-3,ey-4),(cw-4,40),(cw-7,33),(8,31),(0,31)],'recede':[(cw-3,ey-3),(cw-4,40),(cw-6,31),(12,25),(7,30),(0,30.6)],'curly':[(cw-3,ey-3),(cw-4.6,41),(cw-9,35),(8,33),(0,34)]}.get(hs)
