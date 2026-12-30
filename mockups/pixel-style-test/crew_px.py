@@ -39,15 +39,15 @@ class Pic:
     def dot(s,x,y,c): s.a[int(y),int(x)]=c
 
 # base faces: widths are half widths in pixels
-F0=dict(cw=24,jw=21,chw=10,chin=95,ey=55,ny=73,my=81,nw=6,mw=8,eye='normal',ex=10.5,brow=2.4,ba=0,frown=0,ears=1.)
+F0=dict(cw=24,jw=21,chw=10,chin=95,ey=55,ny=73,my=81,nw=6,mw=8,eye='normal',ex=10.5,brow=2.4,ba=0,frown=0,ears=1.,jc=1.5)
 FACES=dict(
- square=dict(F0,cw=23.4,jw=20.6,chw=11.5,eye='normal',brow=3,ba=.6),
- lean=dict(F0,cw=22,jw=17,chw=7.5,chin=97,ny=74.,my=82,nw=5,mw=7,brow=2.2),
- round=dict(F0,cw=25,jw=22.5,chw=13,chin=94,nw=7,ny=72.5,my=80,eye='heavy',brow=2.6,ex=10.8),
- young=dict(F0,cw=22.6,jw=18.4,chw=8.5,chin=92.6,ny=71,my=78.6,nw=5,mw=6.4,eye='wide',brow=1.8,ba=-.4),
- long=dict(F0,cw=22.4,jw=18.5,chw=9.5,chin=99,ny=76,my=84,nw=5.6,mw=7.4,eye='heavy',brow=2.2,ba=-.7,ears=1.15),
- broad=dict(F0,cw=25,jw=20.5,chw=10.5,chin=95.4,ny=73.4,my=81.2,nw=7.4,mw=9,brow=2.6,eye='normal',ex=11,ba=.2),
- boxer=dict(F0,cw=24.4,jw=23,chw=13.5,chin=95,ny=73,my=81.4,nw=7.4,mw=8.6,eye='narrow',brow=3.2,ba=1.,ex=10.2))
+ square=dict(F0,cw=23.6,jw=20.4,chw=8,chin=95.5,eye='normal',brow=3,ba=.6,jc=2.5),
+ lean=dict(F0,cw=22.4,jw=18.6,chw=7.2,chin=97,ny=74.,my=82,nw=5,mw=7,brow=2.2,jc=.5),
+ round=dict(F0,cw=24.8,jw=21.8,chw=8.4,chin=94.6,nw=7,ny=72.5,my=80,eye='heavy',brow=2.6,ex=10.8,jc=2),
+ young=dict(F0,cw=22.8,jw=19,chw=7.2,chin=93.8,ny=71,my=78.6,nw=5,mw=6.4,eye='wide',brow=1.8,ba=-.4,jc=.5),
+ long=dict(F0,cw=22.4,jw=18.2,chw=7,chin=99,ny=76,my=84,nw=5.6,mw=7.4,eye='heavy',brow=2.2,ba=-.7,ears=1.15,jc=1),
+ broad=dict(F0,cw=24.8,jw=20.2,chw=7,chin=96,ny=73.4,my=81.2,nw=7,mw=8.6,brow=2.6,eye='normal',ex=11,ba=.2,jc=1),
+ boxer=dict(F0,cw=24.2,jw=21.8,chw=9,chin=96,ny=73,my=81.4,nw=7.2,mw=8.6,eye='narrow',brow=3.2,ba=1.,ex=10.2,jc=3))
 EYES=dict(narrow=1,normal=2,heavy=2,wide=3)
 
 def man(o):
@@ -81,7 +81,7 @@ def man(o):
             k=m([(cx+s*18.5,97),(cx+s*22.5,103),(cx+s*22,112),(cx+s*13,125.4),(cx+s*8,121),(cx+s*1,117.6),(cx+s*9,111),(cx+s*15,104)],False)
             p.fill(k,C,(4.1 if s<0 else 2.9)+fall(k,3)*.5+.5*blob(cx+s*19,106,4,6),.14); p.edge(k)
             sh=grow(k,2)&~grow(k)&body&(YY>112); p.set(sh,C[1])
-        p.line([(cx,120),(cx,136)],INK); p.line([(cx-1,121),(cx-1,136)],C[4]); 
+        p.line([(cx,120),(cx,136)],INK); p.line([(cx-1,121),(cx-1,136)],C[4]);
         for y in (126,134): p.dot(cx-3,y,C[1]); p.dot(cx-3,y-1,C[5])
         if o.get('bars'):
             for s,c in ((-1,'d9dbd6'),(1,'9b9d9c')):
@@ -94,17 +94,19 @@ def man(o):
         p.fill(k,S,(4.2 if s<0 else 3.1)+fall(k,2)*.5,.1); p.edge(k,INK if 0 else S[0]); q=m([(cx+s*(f['cw']+.6),ey-3),(cx+s*(f['cw']+3.4*e),ey-4),(cx+s*(f['cw']+3.6*e),ey+1),(cx+s*(f['cw']+1.6),ey+6)]); p.set(q,S[2] if s<0 else S[1])
     # ---- head
     cw,jw,ch=f['cw'],f['jw'],f['chw']
-    fc=m(sym([(0,20),(12,21.4),(cw-3,28),(cw,39),(cw,50),(cw,62),(cw-.6,71),(jw,82),((jw+ch)/2+1.5,cy-6),(ch,cy-1.6),(0,cy)]))
+    fc=m(sym([(0,20),(12,21.4),(cw-3,28),(cw,39),(cw,50),(cw,ey+6),(cw-1.2,ny-5),(jw+.8,my-4),(jw-.6,my+f['jc']),(jw-4.4,my+f['jc']+4.6),(ch+3,cy-3.2),(ch-.6,cy-.6),(0,cy)]))
     L=4.0-.75*np.clip((XX-cx)/11,-.5,1)-1.7*np.clip((XX-cx-cw+9)/8,0,1)-.7*np.clip((cx-cw+4-XX)/4,0,1)
-    L-= .9*np.clip((YY-cy+7)/7,0,1)
-    L+= .75*blob(lx-1,ey+10,5,3.4)+.45*blob(rx+1,ey+10,4.6,3)+.5*blob(cx-7,39,8,4)
-    L-= (.35+.7*age)*(blob(cx-cw+7,ny+5,4,8)+blob(cx+cw-7,ny+5,4,8))           # hollow cheeks
+    d=nd.distance_transform_edt(fc|(YY<ey)); low=np.clip((YY-ny+6)/8,0,1); ax=np.abs(XX-cx)
+    L-= low*(1.0*np.clip(1-d/4.5,0,1)+.35*(XX>cx)*np.clip(1-d/9,0,1))                 # jaw turns under, evenly along its edge
+    L+= .60*blob(lx-2,ey+9,6,2.8)+.40*blob(rx+2,ey+9,5.4,2.6)+.5*blob(cx-7,39,8,4)       # cheekbones
+    tilt=(YY-ny)-(ax-cw+6)*-1.1; L-= (.55+.75*age)*np.exp(-(tilt/3.6)**2)*np.clip((ax-f['nw']-4)/5,0,1)*np.clip((YY-ey-9)/5,0,1)*np.clip((my+3-YY)/4,0,1)   # hollow under the cheekbone
+    L+= .75*blob(cx-1.5,cy-5.4,4.6,2.6)-.55*blob(cx,my+4.4,5.4,1.4)-.45*(blob(cx-9,cy-5,2.4,4)+blob(cx+8.6,cy-5,2.6,4))   # ball of the chin
     L-= 1.0*blob(lx,ey-1.6,6.5,3)+1.1*blob(rx,ey-1.6,6.5,3)                       # eye sockets
     L-= (.4+.7*age)*(blob(lx+1,ey+5,5,1.8)+blob(rx-1,ey+5,5,1.8))
     if hat in ('cap','white','watch'): L-=1.4*np.clip(((50 if hat=='cap' else 50.5 if hat=='white' else 52.)-YY)/2.4,0,1)
-    p.fill(fc,S,L,.13); p.set(grow(fc)&~fc&(YY>58),S[0])
+    p.fill(fc,S,L,.045); p.set(grow(fc)&~fc&(YY>58),S[0])
     # stubble zone
-    bz=fc&(YY>ny+1-6*np.clip((np.abs(XX-cx)-cw+6)/6,0,1))&(np.abs(XX-cx)>0)
+    bz=fc&(YY>np.interp(np.abs(XX-cx),[0,nw_:=f['nw'],nw_+5,cw-7,cw-3,cw],[ny+2.6,ny+2.6,my-2.4,my-4.6,ny-6,ey+6]))
     if o.get('beard')=='stubble' or (o.get('beard') in (None,'moustache') and age>.25):
         q=.30 if o.get('beard')=='stubble' else .15; ck_=(XX.astype(int)+YY.astype(int))%2==0; core=nd.binary_erosion(bz,iterations=2)
         for k,z in ((core,q),(bz&~core&ck_,q)): p.a[k]=p.a[k]*(1-z)+np.array((62,58,66.))*z
@@ -122,7 +124,7 @@ def man(o):
     if age>.4: n([(-1,ey-6),(-1,ey-4)],S[2])
     # mouth
     mw=f['mw']; fr=o.get('mouth',f['frown'])
-    n([(-mw+1.5,my-1),(-2,my-2),(0,my-1.4),(2,my-2),(mw-2,my-1)],S[2]); n([(-mw,my+fr),(-mw+2,my),(mw-2,my),(mw-.6,my+fr)],S[0]); 
+    n([(-mw+1.5,my-1),(-2,my-2),(0,my-1.4),(2,my-2),(mw-2,my-1)],S[2]); n([(-mw,my+fr),(-mw+2,my),(mw-2,my),(mw-.6,my+fr)],S[0]);
     lp=[c*np.array((1,.86,.84)) for c in S]; n([(-mw+3,my+1),(mw-3,my+1)],lp[3]); n([(-mw+4,my+2),(mw-5,my+2)],lp[4]); n([(-mw+4,my+4),(mw-4,my+4)],S[2]); n([(-2,my+5),(3,my+5)],S[3])
     # eyes and brows
     ic=hx(o.get('iris','5b6b6e'))[0]; ws=np.array((222,212,198.)) if o.get('skin')!='brown' else np.array((214,202,188.)); op=EYES[f['eye']]
@@ -177,13 +179,13 @@ def man(o):
         keep=p.a; p.a=np.roll(p.a,3,0)
         K=CLOTH['khaki']; kb=CLOTH['black']
         cr=m([(cx-31,38),(cx-37,31),(cx-37,23),(cx-29,15.6),(cx-14,10.6),(cx,9),(cx+14,10.6),(cx+29,15.6),(cx+37,23),(cx+37,31),(cx+31,38),(cx,30)])
-        L=3.6+1.1*blob(cx-14,16,16,5)-1.*np.clip((XX-cx-4)/18,0,1)-1.1*np.clip((YY-25)/6,0,1)+fall(cr,3)*.5; p.fill(cr,K,L,.16); p.edge(cr); 
+        L=3.6+1.1*blob(cx-14,16,16,5)-1.*np.clip((XX-cx-4)/18,0,1)-1.1*np.clip((YY-25)/6,0,1)+fall(cr,3)*.5; p.fill(cr,K,L,.16); p.edge(cr);
         p.line([(cx-34,27),(cx-20,22.6),(cx,21),(cx+20,22.6),(cx+34,27)],K[1],cr)
         for a,b_ in (((cx-22,21),(cx-26,16)),((cx+16,20),(cx+21,14)),((cx-8,20),(cx-10,14))): p.line([a,b_],K[2],cr)
         bd=m([(cx-26,42),(cx-27,33),(cx-14,27.6),(cx,26),(cx+14,27.6),(cx+27,33),(cx+26,42),(cx,37)]); p.fill(bd,kb,1.7+1.*blob(cx-15,32,6,4),.12); p.edge(bd)
         vs=m([(cx-25.6,41.6),(cx-13,37),(cx,35.6),(cx+13,37),(cx+25.6,41.6),(cx+23,46.6),(cx+12,49.4),(cx,50.2),(cx-12,49.4),(cx-23,46.6)]); p.fill(vs,kb,.9+3.4*blob(cx-12,42,8,2.2)+1.6*blob(cx+10,41,6,1.4),.12); p.edge(vs)
         st=m([(cx-26,42.4),(cx-13,37.4),(cx,36),(cx+13,37.4),(cx+26,42.4),(cx+26,40),(cx+13,34.8),(cx,33.4),(cx-13,34.8),(cx-26,40)],False); G=hx('5c4320','94702f','cda24a','f0d68a'); p.fill(st,G,2.1+1.1*blob(cx-10,36,9,3)-.9*(XX>cx+8),.1); p.edge(st)
-        for y in (0,): 
+        for y in (0,):
             sh=m([(cx-3.4,24),(cx+3.4,24),(cx+3,29),(cx,32),(cx-3,29)],False); wg=m([(cx-8,18.6),(cx-3,21),(cx,18.6),(cx+3,21),(cx+8,18.6),(cx+4,24),(cx-4,24)],False)
             an=np.zeros((H,W),bool)
             for a,b_ in (((cx-7,30),(cx+6,22)),((cx+6,30),(cx-7,22))):
