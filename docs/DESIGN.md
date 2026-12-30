@@ -241,6 +241,15 @@ Department heads ask most of the questions. The player chooses the follow-ups, t
 - Officer roles (weak source, replace): [Subsim forum discussion](https://www.subsim.com/radioroom/archive/index.php/t-168925.html).
 - Still needed: a source for the risk of transmitting.
 
+## Art direction (Harry, 30 Dec 2026)
+
+Pixel art, denser, more detailed and more serious than Automotive Icon. Harry judged it with a throwaway test in `mockups/pixel-style-test/` ([viewable link](https://claude.ai/artifact/EFiTo8fPAeKw8pjGBE2tPk), private to Harry).
+
+- **Periscope view: approved.** Harry: the periscope and ship pixellation "looks great", and so do the water and sky. The view is drawn 300 art pixels across, with muted colors. Reticle, chart lines and text stay sharp on top.
+- **Crew portraits: approved style.** Flat 2D painted portraits, like the advisors in Hearts of Iron or Europa Universalis IV. Harry rejected a first version that looked like a rendered 3D head. The approved portrait is 156 by 208 art pixels, with the same pixel size as the periscope.
+- **Finding, by Claude's eye only:** in high power by day, the four test ships can be told apart out to about 5,000 yards. At 8,000 yards only merchant or warship is clear. In low power, 3,000 yards gives a contact, not an identification.
+- **Open:** who gets a portrait. Claude's proposal: only the officers and key sailors the player gets attached to, because each face takes hand-shaping.
+
 ## Later list
 
 See section 4 of [MILESTONES.md](MILESTONES.md). Nothing on it is agreed yet.
