@@ -191,10 +191,9 @@ The wardroom as hospital is historical: on 11 Sep 1942 an appendectomy was done 
 
 ### The people
 
-- **Officers are named.** Harry's department heads are the XO, Engineer, Weapons Officer and Navigator. Junior officers sit below them and fill the watchbill.
-- **Crew are grouped by role** (engineering, weapons, navigation) under each department head.
-- **Open, titles:** on many WWII fleet boats the XO was also the navigator, and the weapons job was called torpedo and gunnery officer. The evidence found so far is a forum discussion, so it needs a better source. **Proposal:** XO and navigator, engineer, torpedo and gunnery officer, communications officer. That keeps four, and gives the radio room an owner.
-- **Open, key sailors:** the vision asks for attachment to key sailors. **Proposal:** name three or four, such as the chief of the boat, the lead sonarman and the pharmacist's mate.
+- **Officers are named.** The department heads are the **XO and Navigator**, the **Engineer**, the **Torpedo and Gunnery Officer** and the **Communications Officer**, who owns the radio room. Junior officers sit below them and fill the watchbill. (Harry's call. The titles are meant to match the period, but the source so far is a forum discussion, so find a better one.)
+- **Three or four key sailors are named** (Harry's call), such as the chief of the boat, the lead sonarman and the pharmacist's mate.
+- **The rest of the crew are grouped by role** under each department head.
 
 ### Exhaustion, fear and readiness
 
@@ -225,7 +224,7 @@ Department heads ask most of the questions. The player chooses the follow-ups, t
 - **Positioning sets up the attack:** where the player meets a contact sets the attack's starting geometry.
 - **Risks:** patrol boats and aircraft, on historically and geographically realistic patterns. Weather events. Fuel is tracked but isn't the main concern.
 - **Time:** no more than a third of a patrol is spent on the map.
-- **Open, the hour of an attack.** **Proposal:** a contact interrupts the day at a set hour. The player then chooses to attack now or trail it for a better hour, such as dusk, at the risk of losing it. This also makes day against night a map decision.
+- **The hour of an attack (Harry's call):** a contact interrupts the day at a set hour. The player then chooses to attack now or trail it for a better hour, such as dusk, at the risk of losing it. This also makes day against night a map decision.
 
 ## Port design (outline, Harry's answers of 30 Dec 2026)
 

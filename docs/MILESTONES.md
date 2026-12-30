@@ -15,7 +15,7 @@ The vision and the designs for the attack, boat, patrol map and port live in [DE
 What makes it big:
 
 - **Two deep layers.** The attack is the hardest thing in the game to build and to tune. The boat layer is also meant to be deep (XCOM 2's mobile base is a whole game's worth of management on its own). Most games in this space pick one: Cold Waters is almost all attack, and UBOAT is mostly boat.
-- **Length.** About 4.5 hours with 13 to 15 attacks. Each attack needs a setting (time of day, sea, targets, escorts, water depth) that feels different from the last. If every attack is built by hand, that is 13 to 15 small levels to make and test. (See open question Q3 for the way around this.)
+- **Length.** About 4.5 hours with 13 to 15 attacks. Each attack needs a setting (time of day, sea, targets, escorts, water depth) that feels different from the last. If every attack is built by hand, that is 13 to 15 small levels to make and test. (Most attacks are built from rules to avoid this: Harry's call, section 9.)
 - **Three patrols with different rules.** Patrol 1 has failing torpedoes, Patrol 2 adds aircraft, radar-era night attacks and rescues, and Patrol 3 adds shallow water, mines and a harbor raid. Each is effectively a new feature on top of the attack.
 - **Many crew systems.** Wounds, death, exhaustion, fear, readiness, qualification boards, the engineer, the wardroom. Each is small to medium on its own. Together they are large, and each one only earns its place if it changes an attack.
 - **Browser limits.** Believable escort behaviour without smart AI, layered sound (sonar, screws, depth charges, alarms, music) and a lot of art are the three hardest things to do well in a browser. None is a blocker, but each needs to be kept simple on purpose.
@@ -26,7 +26,7 @@ What makes it big:
 
 1. Build the attack first, ugly, and don't build anything else until Harry says it's fun (milestones 1 to 3).
 2. Every other system has to answer one question before it gets built: **what new decision does it give the player, and how does it change an attack?** If the answer is "none", it goes on the later list.
-3. Make attacks from rules and data where possible, not by hand (Q3).
+3. Make attacks from rules and data where possible, not by hand (Harry's call, section 9).
 4. Every new request gets asked: done line, or later list?
 
 ---
@@ -149,14 +149,11 @@ Harry answered the boat, map and port questions on 30 Dec 2026. The answers are 
 
 **The boat (before milestone 4)**
 
-- Officer titles: Harry's four department heads, or titles closer to 1942 (proposal in DESIGN.md).
-- Whether a few key sailors get names as well as the officers.
 - One decision for the radio room that changes an attack. Proposal: whether to transmit.
 - Numbers for exhaustion, fear and readiness.
 
 **The patrol map (before milestone 5)**
 
-- How a one-day turn hands over to an attack at a particular hour (proposal in DESIGN.md).
 - Real patrol boat and aircraft patterns for each region, with sources.
 
 **Port (before milestone 7)**
@@ -318,10 +315,10 @@ Losing the boat returns the player to the save before that attack, so a loss cos
 - **What was missing:** the rooms and what each is for, now in DESIGN.md. Voice acting is out for good.
 - **Art direction:** denser pixel art, being settled separately.
 
-**Still open**
+- **Hand-built or rule-built attacks:** rules for most, built from each patrol's period and region. The famous moments, such as the Namkwan raid and the Woleai rescue, are made by hand.
+- **Officer titles:** XO and Navigator, Engineer, Torpedo and Gunnery Officer, Communications Officer.
+- **Named key sailors:** three or four, as well as the officers.
+- **When an attack happens within a day:** a contact interrupts the day at a set hour. Attack now, or trail it for a better hour and risk losing it.
+- **Pace:** no dates. This is a passion project at Harry's own pace, so the done line and the later list are what keep it finishable.
 
-1. **Hand-built or rule-built attacks?** Hand-making all 13 to 15 attacks to match real actions is more historical and much more work. Generating most of them from rules for each patrol's period and region, with a few hand-made key moments such as the Namkwan raid and the Woleai rescue, is much less work with less control. Proposal: the second.
-2. **Pace:** how many hours a week does Harry expect to spend? That turns the sizes into rough dates.
-3. **Officer titles** (section 5).
-4. **Named key sailors** (section 5).
-5. **When an attack happens within a day** (section 5).
+Nothing here is waiting on Harry before milestone 1. Section 5 lists what later milestones still need.
