@@ -30,7 +30,7 @@ globalThis.NUMBERS = {
     weavePeriod: 600,        // seconds for one full sweep, side to side and back
     speed: 16, chaseSpeed: 18, turnRate: 3,
     length: 75, beam: 9, mastHeight: 21,
-    dodgeInside: 700, dodgeChance: 0.035, dodgeTurn: 55, // he turns away from wakes he sees coming: yards, per second, degrees
+    dodgeInside: 800, dodgeChance: 0.05, dodgeTurn: 55, // he turns away from wakes he sees coming: yards, per second, degrees
   },
 
   boat: {

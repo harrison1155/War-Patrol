@@ -329,7 +329,7 @@ Losing the boat returns the player to the save before that attack, so a loss cos
 | Looks far too much | 5% | 1% | 3% |
 | Good, but stays too long after firing | 53% | 34% | 19% |
 
-- **Snapshots at the escort** sink him 26% of the time (218 fired). That may be generous.
+- **Snapshots at the escort** sink him 15% of the time (218 fired). Fired at him coming straight in, the odds are about 38% at 800 yards and 14% from 1,200 yards out.
 - **Hits by torpedo run, single salvos:** under 1,000 yards 88%, 1,000s 82%, 2,000s 76%, 3,000s 45%, 4,000s 24%.
 - **Escort guns** fire in 19% of a good captain's attacks and wreck the scope in 2%.
 
