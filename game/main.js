@@ -78,7 +78,7 @@
     const per = ui.high ? N.scope.markDegrees : 1, tall = (high - N.scope.eyeHeight) / Math.tan(per * D);
     for (const b of $('who').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === L.who);
     $('newLeg').hidden = esc || !S.looks.length; $('newLeg').disabled = S.pendingZig != null; $('newLeg').setAttribute('aria-pressed', L.zig || S.pendingZig != null); $('newLeg').textContent = S.pendingZig != null ? 'New leg: you called a zig' : L.zig ? 'New leg: he has zigged' : 'He has zigged: start a new leg';
-    $('card').textContent = `Marks from the level wire to ${esc ? "the escort's mast top (63 feet)" : "the target's mast tops (90 feet)"}, in ${ui.high ? 'high' : 'low'} power, and the range in yards:`;
+    $('card').textContent = `The wires stay still and the sea moves. Count marks from the horizon to ${esc ? "the escort's mast top (63 feet)" : "the target's mast tops (90 feet)"}, in ${ui.high ? 'high' : 'low'} power, and the range in yards:`;
     facts($('marks'), (ui.high ? [1, 2, 3, 4, 6] : [.25, .5, 1, 2, 3]).map(n => [n, yd(tall / n)]));
     $('mark').disabled = !S.scope.up || !ui.visible; $('down').disabled = !S.scope.up; $('power').firstChild.textContent = ui.high ? 'Low power ' : 'High power '; $('plotIt').disabled = !L.mark;
     ui.note = S.blind ? 'The scope is wrecked.' : S.scope.up ? 'Raising the scope' : L.mark ? 'Scope is down. Set his range and angle from memory.' : 'Scope is down.';

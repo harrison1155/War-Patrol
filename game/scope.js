@@ -26,7 +26,7 @@ globalThis.Scope = (() => {
     c.save(); c.beginPath(); c.arc(cx, cy, R, 0, 7); c.clip();
     if (!ui.visible) { c.fillStyle = '#0c1211'; c.fillRect(cx - R, cy - R, 2 * R, 2 * R); c.restore(); c.fillStyle = '#7f8b88'; c.font = '500 18px Barlow, sans-serif'; c.textAlign = 'center'; c.fillText(ui.note || '', cx, cy); return; }
     far = N.sky[S.sky].haze; const rough = N.sea[S.sea].bob;
-    const bob = (Math.sin(time * 1.1) + .5 * Math.sin(time * 1.9 + 1) * (rough > 1)) * .05 * rough * px * (ui.high ? 1 : 1.6), hor = cy + bob + (ui.high ? R * .12 : 0);
+    const bob = (Math.sin(time * 1.1) + .5 * Math.sin(time * 1.9 + 1) * (rough > 1)) * .05 * rough * px * (ui.high ? 1 : 1.6), hor = cy + bob ;
     const g = c.createLinearGradient(0, cy - R, 0, hor); g.addColorStop(0, S.sky === 'clear' ? '#7f9fae' : '#9aa5a6'); g.addColorStop(1, css(SKY)); c.fillStyle = g; c.fillRect(cx - R, cy - R, 2 * R, hor - cy + R + 1);
     const s = c.createLinearGradient(0, hor, 0, cy + R); s.addColorStop(0, '#87999a'); s.addColorStop(.12, css(SEA)); s.addColorStop(1, '#2d4244'); c.fillStyle = s; c.fillRect(cx - R, hor, 2 * R, cy + R - hor);
     for (let i = 0; i < 26; i++) { // swell lines slide past as you turn
@@ -39,10 +39,10 @@ globalThis.Scope = (() => {
     if (S.tgt.hits || S.esc.hits) blast(c, S, ui, cx, hor, px);
     if (S.splash && S.t - S.splash.t < 6) gunfire(c, S, ui, cx, hor, px);
     // Wires and marks
-    c.strokeStyle = '#0b1010cc'; c.fillStyle = '#0b1010'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(cx, cy - R); c.lineTo(cx, cy + R); c.moveTo(cx - R, hor); c.lineTo(cx + R, hor); c.stroke();
+    c.strokeStyle = '#0b1010cc'; c.fillStyle = '#0b1010'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(cx, cy - R); c.lineTo(cx, cy + R); c.moveTo(cx - R, cy); c.lineTo(cx + R, cy); c.stroke(); // etched in the lens: the sea moves, the wires don't
     c.font = '600 14px Barlow, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
     const md = ui.high ? N.scope.markDegrees : 1; c.beginPath();
-    for (let i = 1; i <= 14; i++) { const y = hor - i * md * px, big = i % 4 === 0, l = big ? 14 : 7; if (y < cy - R * .92) break; c.moveTo(cx - l, y); c.lineTo(cx + l, y); if (big) c.fillText(i, cx + 18, y); }
+    for (let i = -14; i <= 14; i++) { if (!i) continue; const y = cy - i * md * px, big = i % 4 === 0, l = big ? 14 : 7; if (Math.abs(y - cy) > R * (i < 0 ? .66 : .92)) continue; c.moveTo(cx - l, y); c.lineTo(cx + l, y); if (big) c.fillText(Math.abs(i), cx + 18, y); }
     c.stroke(); c.restore();
     // Bearing tape along the bottom
     c.save(); c.beginPath(); c.rect(cx - R * .62, cy + R * .72, R * 1.24, 34); c.clip(); c.fillStyle = '#070a0acc'; c.fillRect(cx - R * .62, cy + R * .72, R * 1.24, 34);
