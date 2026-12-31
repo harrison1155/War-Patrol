@@ -1,7 +1,7 @@
 // Simulated captains play thousands of attacks so balance uses numbers, not feel.
 // Run:  node tools/playtest.js [attacks per captain]
 require('../game/data/numbers.js'); require('../game/data/words.js'); require('../game/sim.js');
-const { create, step, running, scopeUp, scopeDown, mark, plotLook, project, shotPlan, intercept, fire, dive, dist, bearing, aobOf, diff, go, KT, gauss, quality, summary } = Sim;
+const { shape, seeEscort, create, step, running, scopeUp, scopeDown, mark, plotLook, project, shotPlan, intercept, fire, dive, dist, bearing, aobOf, diff, go, KT, gauss, quality, summary } = Sim;
 const COUNT = +process.argv[2] || 2000, N = NUMBERS;
 
 // Each captain's habits. rangeErr is a fraction, angleErr degrees.
@@ -10,6 +10,8 @@ const CAPTAINS = {
   'Good, six fish':    { every: 2, look: 16, close: 1, minLevel: 3, maxRun: 2600, count: 6, spread: 'wide', rangeErr: .14, angleErr: 11 },
   'Three, then more':  { every: 2, look: 16, close: 1, minLevel: 3, maxRun: 2600, count: 3, spread: 'medium', rangeErr: .14, angleErr: 11 },
   'Stays too long':    { every: 2, look: 16, close: 1, minLevel: 3, maxRun: 2600, count: 3, spread: 'medium', rangeErr: .14, angleErr: 11, greedy: true },
+  'Never calls a zig': { every: 2, look: 16, close: 1, minLevel: 1, maxRun: 2600, count: 4, spread: 'medium', rangeErr: .14, angleErr: 11, missesZigs: true },
+  'Shoots back':       { every: 2, look: 16, close: 1, minLevel: 3, maxRun: 2600, count: 3, spread: 'medium', rangeErr: .14, angleErr: 11, snap: true },
   'New player':        { every: 2, look: 30, close: 1, minLevel: 2, maxRun: 3500, count: 4, spread: 'medium', rangeErr: .28, angleErr: 20 },
   'Fires too early':   { every: 2, look: 16, close: 2, minLevel: 1, maxRun: 4400, count: 4, spread: 'medium', rangeErr: .14, angleErr: 11 },
   'Looks too much':    { every: 1, look: 55, close: 1, minLevel: 4, maxRun: 1500, count: 4, spread: 'medium', rangeErr: .10, angleErr: 8, extra: 2 },
@@ -22,7 +24,9 @@ function look(S, c) {
   run(S, c.look * .6); if (S.phase === 'over') return;
   const m = mark(S, bearing(S.own, S.tgt)), r = dist(S.own, S.tgt) * Math.exp(gauss(S) * c.rangeErr), a = aobOf(S.tgt, S.own) + gauss(S) * c.angleErr;
   run(S, c.look * .4); if (S.phase === 'over') return;
-  scopeDown(S); plotLook(S, m, r, a);
+  // Calls a zig when the angle is well off what the track expected.
+  const course = m.brg + 180 - a, zig = !!S.sol && S.pendingZig == null && Math.abs(diff(S.sol.course, course)) > (c.zigEye || 26);
+  scopeDown(S); plotLook(S, m, r, a, { zig: zig && !c.missesZigs });
 }
 // Pick the course and speed that lead to the best shot in the next few turns.
 function plan(S, c) {
@@ -56,7 +60,7 @@ function attack(seed, c) {
     run(S, 150);
   }
   run(S, 400);
-  return summary(S);
+  return { ...summary(S), shotBack: !!S.shotBack };
 }
 // After firing: stand off to the side, wait for the run, then finish him or leave.
 function after(S, c) {
@@ -64,6 +68,10 @@ function after(S, c) {
   while (running(S).length && S.phase !== 'over' && S.deep == null) step(S, 1);
   if (S.phase === 'over' || S.deep != null) return;
   const r = dist(S.own, S.esc);
+  if (c.snap && !S.esc.sinkAt && S.tubes && !S.snapped && !S.blind) { // wait for him, look, shoot down his throat
+    if (r > 1500 && S.waited !== 200) { S.waited = (S.waited || 0) + 1; S.orders.course = bearing(S.own, S.esc); S.orders.speed = 2; run(S, 2); return; }
+    S.snapped = true; if (scopeUp(S)) { run(S, 7); if (S.phase === 'over' || S.deep != null) return; seeEscort(S); scopeDown(S); if (fire(S, 3, 'tight', 'escort')) S.shotBack = true; return; }
+  }
   if (S.tgt.sinkAt) { if (c.greedy || r > 1200) { scopeUp(S); run(S, 8); Sim.confirm(S, 'seen'); run(S, 13); } if (S.phase !== 'over') dive(S); return; }
   if (!S.tubes || S.tries >= 2 || (S.alarm != null && r < (c.greedy ? 0 : 1000))) { dive(S); return; }
   S.tries = (S.tries || 0) + 1; look(S, c); if (S.phase === 'over' || S.deep != null) return;
@@ -77,7 +85,8 @@ if (require.main === module) {
     const avg = k => (R.reduce((s, r) => s + r[k], 0) / COUNT).toFixed(1);
     console.log(`\n${name}: hit${n(r => r.hits > 0)} | sunk${n(r => r.result === 'sunk')} | caught by escort${n(r => r.ended === 'forced')} | fired${n(r => r.salvos)}`);
     console.log(`  averages: ${avg('looks')} looks, ${avg('scopeSeconds')}s scope up, ${avg('minutes')} game minutes, ${avg('fired')} torpedoes, battery left ${avg('battery')}%`);
-    console.log(`  seen by: ${tally('spottedBy')} | why: ${tally('why')}`);
+    const back = R.filter(r => r.shotBack); if (back.length) console.log(`  snapshots: ${back.length}, escort sunk in${pct(back.filter(r => r.escort === 'sunk').length, back.length)}, caught after one${pct(back.filter(r => r.ended === 'forced').length, back.length)}`);
+    console.log(`  fired on${n(r => r.guns)} | scope wrecked${n(r => r.guns === 'scope wrecked')} | seen by: ${tally('spottedBy')} | why: ${tally('why')}`);
   }
 }
 module.exports = { attack, CAPTAINS };

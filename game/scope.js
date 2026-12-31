@@ -1,7 +1,7 @@
 // The periscope: ships are simple boxes placed in true perspective, so the
 // angle on the bow and the size you see are honest.
 globalThis.Scope = (() => {
-  const { D, diff, norm, bearing, dist, brg3 } = Sim, N = NUMBERS, EYE = 2;
+  const { D, diff, norm, bearing, dist, brg3 } = Sim, N = NUMBERS, EYE = N.scope.eyeHeight;
   // Shapes in yards: [ahead, starboard] outlines, with bottom and top heights.
   const box = (a0, a1, half, z0, z1, tone) => ({ pts: [[a1, -half], [a1, half], [a0, half], [a0, -half]], z0, z1, tone });
   const SHIPS = {
@@ -16,6 +16,7 @@ globalThis.Scope = (() => {
       masts: [[4, N.escort.mastHeight]], cranes: [],
     },
   };
+  let far = 14000; // how fast ships fade with range today
   const SKY = [176, 190, 192], SEA = [74, 96, 98];
   const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k)), css = a => `rgb(${a})`;
 
@@ -24,17 +25,19 @@ globalThis.Scope = (() => {
     ui.R = R; const fov = ui.high ? N.scope.highDegrees : N.scope.lowDegrees, px = 2 * R / fov; ui.px = px;
     c.save(); c.beginPath(); c.arc(cx, cy, R, 0, 7); c.clip();
     if (!ui.visible) { c.fillStyle = '#0c1211'; c.fillRect(cx - R, cy - R, 2 * R, 2 * R); c.restore(); c.fillStyle = '#7f8b88'; c.font = '500 18px Barlow, sans-serif'; c.textAlign = 'center'; c.fillText(ui.note || '', cx, cy); return; }
-    const bob = Math.sin(time * 1.1) * .05 * px * (ui.high ? 1 : 1.6), hor = cy + bob + (ui.high ? R * .12 : 0);
-    const g = c.createLinearGradient(0, cy - R, 0, hor); g.addColorStop(0, '#8fa3a8'); g.addColorStop(1, css(SKY)); c.fillStyle = g; c.fillRect(cx - R, cy - R, 2 * R, hor - cy + R + 1);
+    far = N.sky[S.sky].haze; const rough = N.sea[S.sea].bob;
+    const bob = (Math.sin(time * 1.1) + .5 * Math.sin(time * 1.9 + 1) * (rough > 1)) * .05 * rough * px * (ui.high ? 1 : 1.6), hor = cy + bob + (ui.high ? R * .12 : 0);
+    const g = c.createLinearGradient(0, cy - R, 0, hor); g.addColorStop(0, S.sky === 'clear' ? '#7f9fae' : '#9aa5a6'); g.addColorStop(1, css(SKY)); c.fillStyle = g; c.fillRect(cx - R, cy - R, 2 * R, hor - cy + R + 1);
     const s = c.createLinearGradient(0, hor, 0, cy + R); s.addColorStop(0, '#87999a'); s.addColorStop(.12, css(SEA)); s.addColorStop(1, '#2d4244'); c.fillStyle = s; c.fillRect(cx - R, hor, 2 * R, cy + R - hor);
     for (let i = 0; i < 26; i++) { // swell lines slide past as you turn
       const y = hor + 6 + (i / 26) ** 1.7 * (cy + R - hor), sp = 60 + i * 9, off = (-(ui.brg * px * .9) + i * 137 + time * (4 + i)) % (sp * 4);
-      c.strokeStyle = `rgba(200,215,212,${.10 + i * .004})`; c.lineWidth = 1 + i / 16; c.beginPath();
+      c.strokeStyle = `rgba(200,215,212,${.10 + i * .004})`; c.lineWidth = (1 + i / 16) * (.6 + rough * .4); c.beginPath();
       for (let x = cx - R + off - sp * 4; x < cx + R; x += sp * 4) { c.moveTo(x, y); c.lineTo(x + sp, y); } c.stroke();
     }
     const ships = [[S.tgt, SHIPS.freighter], [S.esc, SHIPS.escort]].sort((a, b) => dist(S.own, b[0]) - dist(S.own, a[0]));
     for (const [o, shape] of ships) ship(c, S.own, o, shape, ui.brg, cx, hor, px, time, S.t);
-    if (S.tgt.hits) blast(c, S, ui, cx, hor, px);
+    if (S.tgt.hits || S.esc.hits) blast(c, S, ui, cx, hor, px);
+    if (S.splash && S.t - S.splash.t < 6) gunfire(c, S, ui, cx, hor, px);
     // Wires and marks
     c.strokeStyle = '#0b1010cc'; c.fillStyle = '#0b1010'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(cx, cy - R); c.lineTo(cx, cy + R); c.moveTo(cx - R, hor); c.lineTo(cx + R, hor); c.stroke();
     c.font = '600 14px Barlow, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
@@ -56,7 +59,7 @@ globalThis.Scope = (() => {
   function ship(c, eye, o, shape, brg, cx, hor, px, time, now) {
     const down = o.sinkAt ? 1.5 + (now - o.sinkAt) * .32 : o.hits ? 1.5 : 0, trim = o.sinkAt ? Math.min(.16, (now - o.sinkAt) * .0025) : o.hits ? .01 : 0; if (down > 32) return;
     const d = dist(eye, o); if (d < 1 || Math.abs(diff(brg, bearing(eye, o))) > 40) return;
-    const sn = Math.sin(o.course * D), cs = Math.cos(o.course * D), haze = 1 - Math.exp(-d / 14000);
+    const sn = Math.sin(o.course * D), cs = Math.cos(o.course * D), haze = 1 - Math.exp(-d / far);
     const at = (a, s, z) => {
       const x = o.x + sn * a + cs * s - eye.x, y = o.y + cs * a - sn * s - eye.y, r = Math.hypot(x, y);
       const top = Math.max(0, z ? z - down + a * trim : 0); // settling by the stern
@@ -89,9 +92,17 @@ globalThis.Scope = (() => {
   }
   function blast(c, S, ui, cx, hor, px) {
     for (const k of S.torps) if (k.state === 'hit') {
-      const age = S.t - k.hitT; if (age > 14) continue; const at = Sim.go(S.tgt, S.tgt.course, k.spot), d = dist(S.own, at), u = 1 / d / D * px, x = cx + diff(ui.brg, bearing(S.own, at)) * px, up = Math.min(1, age / 1.6) * 45 * Math.max(0, 1 - Math.max(0, age - 4) / 10);
+      const age = S.t - k.hitT; if (age > 14) continue; const at = Sim.go(k.struck === 'escort' ? S.esc : S.tgt, (k.struck === 'escort' ? S.esc : S.tgt).course, k.spot), d = dist(S.own, at), u = 1 / d / D * px, x = cx + diff(ui.brg, bearing(S.own, at)) * px, up = Math.min(1, age / 1.6) * 45 * Math.max(0, 1 - Math.max(0, age - 4) / 10);
       c.fillStyle = `rgba(235,240,238,${Math.max(0, .92 - age / 14)})`; c.beginPath(); c.moveTo(x - 9 * u, hor + 2); c.lineTo(x - 5 * u, hor - up * u); c.lineTo(x + 5 * u, hor - up * u * .92); c.lineTo(x + 9 * u, hor + 2); c.fill();
     }
+  }
+  // His gun flashes, then a splash goes up somewhere near the scope.
+  function gunfire(c, S, ui, cx, hor, px) {
+    const age = S.t - S.splash.t, b = bearing(S.own, S.esc), ex = cx + diff(ui.brg, b) * px, u = 1 / dist(S.own, S.esc) / D * px;
+    if (age < .35) { c.fillStyle = '#ffd98a'; c.beginPath(); c.arc(ex, hor - 7 * u, Math.max(3, 3.5 * u), 0, 7); c.fill(); }
+    if (age < 1) return;
+    const x = cx + diff(ui.brg, b + S.splash.off * 3) * px, a = age - 1, tall = (1.6 + S.splash.near * 2.4) * px * Math.sin(Math.min(1, a / 1.3) * 1.57) * Math.max(0, 1 - a / 5), wide = .35 * px;
+    c.fillStyle = `rgba(232,238,236,${Math.max(0, .9 - a / 5.5)})`; c.beginPath(); c.moveTo(x - wide, hor + wide); c.lineTo(x - wide * .5, hor - tall); c.lineTo(x, hor - tall * 1.12); c.lineTo(x + wide * .5, hor - tall * .95); c.lineTo(x + wide, hor + wide); c.fill();
   }
   return { draw };
 })();

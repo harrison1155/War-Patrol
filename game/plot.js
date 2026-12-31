@@ -25,9 +25,17 @@ globalThis.Plot = (() => {
     const pts = [S.own, go(S.own, S.orders.course, arrowYards(Math.max(S.orders.speed, 2)))];
     if (S.sol) { const p = project(S.sol, S.t); pts.push(p, project(S.sol, S.t + 540)); }
     else { const s = S.sonar.at(-1); if (s) pts.push(go(s, s.tgt, 9000)); }
-    const e = S.escortMarks.at(-1); if (e && S.t - e.t < 400) pts.push(e);
+    const e = escortNow(S); if (e && S.t - e.t < 400) pts.push(e);
     return pts;
   }
+  // The escort as last known: your newest call on him, or a newer sighting.
+  function escortNow(S) {
+    const l = S.escSol, m = S.escortMarks.at(-1);
+    if (l && (!m || m.t <= l.t + 20)) { const p = S.t - l.t < 360 ? project(l, S.t) : l; return { ...p, t: l.t, sol: l }; }
+    return m ? { x: m.x, y: m.y, t: m.t } : null;
+  }
+  const cross = (c, b, r, col, w) => { line(c, { x: b.x - r, y: b.y - r }, { x: b.x + r, y: b.y + r }, col, w); line(c, { x: b.x + r, y: b.y - r }, { x: b.x - r, y: b.y + r }, col, w); };
+  const zigMark = (c, p, col, label) => { c.beginPath(); c.moveTo(p.x, p.y - 7); c.lineTo(p.x + 7, p.y); c.lineTo(p.x, p.y + 7); c.lineTo(p.x - 7, p.y); c.closePath(); c.fillStyle = '#cfcdbf'; c.fill(); c.strokeStyle = col; c.lineWidth = 2.2; c.stroke(); if (label) text(c, label, p.x - 12, p.y + 14, col, '600 13px Barlow, sans-serif', 'right'); };
   function line(c, a, b, color, w = 1.5, dash = []) { c.strokeStyle = color; c.lineWidth = w; c.setLineDash(dash); c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); c.setLineDash([]); }
   function poly(c, pts, color, w, dash = []) { if (pts.length < 2) return; c.strokeStyle = color; c.lineWidth = w; c.setLineDash(dash); c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); c.stroke(); c.setLineDash([]); }
   function text(c, s, x, y, color = INK, font = '500 14px Barlow, sans-serif', align = 'left') {
@@ -79,25 +87,34 @@ globalThis.Plot = (() => {
         if (!age) { const d = Math.min(Math.hypot(e.x - a.x, e.y - a.y), Math.min(w, h) * along), q = { x: a.x + Math.sin(b * D) * d, y: a.y - Math.cos(b * D) * d }; if (q.x > 50 && q.x < w - 50 && q.y > 10 && q.y < h - 10) text(c, name, q.x, q.y, col, '500 13px Barlow, sans-serif', 'center'); }
       }
     });
+    // While you aim at the escort, the target steps back.
+    const snap = ui.fan && ui.aim === 'escort'; c.globalAlpha = snap ? .28 : 1;
     // Looks
     if (ui.show.calls) S.looks.forEach((l, i) => {
       const old = S.looks.length - 1 - i, a = P(l.own), b = P(l);
       line(c, a, b, CALL + (old ? '30' : '80'), 1.2);
-      line(c, { x: b.x - 6, y: b.y - 6 }, { x: b.x + 6, y: b.y + 6 }, CALL + (old > 2 ? '88' : ''), 2.4); line(c, { x: b.x + 6, y: b.y - 6 }, { x: b.x - 6, y: b.y + 6 }, CALL + (old > 2 ? '88' : ''), 2.4);
-      if (ui.menu === i) { c.strokeStyle = CALL; c.lineWidth = 2; c.beginPath(); c.arc(b.x, b.y, 13, 0, 7); c.stroke(); }
+      cross(c, b, 6, CALL + (old > 2 ? '88' : ''), 2.4);
+      if (ui.menu?.who === 'target' && ui.menu.i === i) { c.strokeStyle = CALL; c.lineWidth = 2; c.beginPath(); c.arc(b.x, b.y, 13, 0, 7); c.stroke(); }
       if (old < 4) text(c, (old ? '' : 'your call ') + stamp(S, l.t), b.x + 11, b.y - 10, CALL + (old ? 'aa' : ''), '700 14px "Courier Prime", monospace');
-    });
-    if (ui.show.escort) S.escortMarks.slice(-3).forEach((e, i, all) => {
-      const p = P(e), al = i === all.length - 1 ? '' : '66'; c.strokeStyle = GOLD + al; c.lineWidth = 2; c.beginPath(); c.moveTo(p.x, p.y - 8); c.lineTo(p.x + 7, p.y + 6); c.lineTo(p.x - 7, p.y + 6); c.closePath(); c.stroke();
-      text(c, 'escort ' + stamp(S, e.t), p.x + 11, p.y, GOLD + al, '400 14px "Courier Prime", monospace');
     });
     // The plot team's track for him
     if (S.sol && ui.show.track) {
+      poly(c, S.sol.line.map(P), RED + '99', 1.6); for (const z of S.sol.line) if (z.zig) zigMark(c, P(z), RED, 'zig ' + stamp(S, z.t));
       const p = project(S.sol, S.t), s = P(p), end = P(project(S.sol, S.t + N.turnSeconds * TURNS));
       line(c, P(S.sol), end, RED, 1.8, [9, 5]); ticks(c, v, p, S.sol.course, S.sol.speed, RED);
       const q = Sim.quality(S).level, rad = [0, 1100, 750, 450, 250][q] * v.k; // a smudge, not a measurement
       c.fillStyle = '#a83a2618'; c.beginPath(); c.arc(s.x, s.y, rad, 0, 7); c.fill();
-      hull(c, s, S.sol.course, 26, 10, '#cfcdbf', RED); text(c, 'plot says he is here now', s.x + 14, s.y + 16, RED, '600 13px Barlow, sans-serif');
+      hull(c, s, S.sol.course, 26, 10, '#cfcdbf', RED); text(c, 'Target, by your plot', s.x + 14, s.y + 16, RED, '600 13px Barlow, sans-serif');
+    }
+    c.globalAlpha = 1;
+    // The escort: quiet until he's after you, or you're aiming at him
+    const e = ui.show.escort && !S.esc.sinkAt && escortNow(S);
+    if (e) {
+      const p = P(e), loud = snap || S.alarm != null, al = loud ? '' : S.t - e.t > 360 ? '66' : 'aa', w = loud ? 2.6 : 1.6;
+      if (e.sol && S.t - e.t < 360) { line(c, P(e.sol), P(project(e.sol, S.t + N.turnSeconds)), GOLD + al, w, [5, 5]); hull(c, p, e.sol.course, loud ? 24 : 18, loud ? 9 : 7, '#cfcdbf', GOLD + al); }
+      else { c.strokeStyle = GOLD + al; c.lineWidth = w; c.beginPath(); c.moveTo(p.x, p.y - 8); c.lineTo(p.x + 7, p.y + 6); c.lineTo(p.x - 7, p.y + 6); c.closePath(); c.stroke(); }
+      const l = S.escLooks.at(-1); if (l && e.sol) { const q = P(l); cross(c, q, 4, CALL + (loud ? '' : '99'), 1.8); if (ui.menu?.who === 'escort') { c.strokeStyle = CALL; c.lineWidth = 2; c.beginPath(); c.arc(q.x, q.y, 12, 0, 7); c.stroke(); } }
+      text(c, 'Escort ' + stamp(S, e.t), p.x + 13, p.y - 4, GOLD + (loud ? '' : 'cc'), `${loud ? 700 : 400} 14px "Courier Prime", monospace`);
     }
     // Us
     poly(c, S.trail.own.map(t => P({ x: t[1], y: t[2] })).concat(me), INK, 2);
@@ -109,9 +126,10 @@ globalThis.Plot = (() => {
     }
     hull(c, me, S.own.course, 26, 8, surfaced ? INK : '#cfcdbf', INK);
     // Planned fan, or torpedoes in the water
-    if (ui.fan && S.sol) {
-      const p = project(S.sol, S.t), k = Sim.shotPlan(S);
-      if (k.run) for (const off of fan(ui.count, ui.spread)) { const a = intercept(S.own, go(p, S.sol.course, off), S.sol.course, S.sol.speed); line(c, me, P(go(S.own, a.course, Math.min(a.run, N.torpedo.maxRun))), k.ok ? INK : '#2c2f3055', 1.6, [2, 4]); }
+    const sol = ui.fan && Sim.aimOn(S, ui.aim);
+    if (sol) {
+      const p = project(sol, S.t), k = Sim.shotPlan(S, ui.aim);
+      if (k.run) for (const off of fan(ui.count, ui.spread, ui.aim)) { const a = intercept(S.own, go(p, Sim.aside(ui.aim, sol, S.own, p), off), sol.course, sol.speed); line(c, me, P(go(S.own, a.course, Math.min(a.run, N.torpedo.maxRun))), k.ok ? INK : '#2c2f3055', 1.6, [2, 4]); }
     }
     for (const k of S.torps) if (k.x != null) { line(c, P({ x: k.x0, y: k.y0 }), P(k), '#2c2f3077', 1.3); const q = P(k); if (k.state !== 'spent') { c.fillStyle = INK; c.beginPath(); c.arc(q.x, q.y, 4, 0, 7); c.fill(); } }
     // Scale
@@ -132,19 +150,22 @@ globalThis.Plot = (() => {
       line(c, { x: a.x - 5, y: a.y - 5 }, { x: a.x + 5, y: a.y + 5 }, CALL, 2); line(c, { x: a.x + 5, y: a.y - 5 }, { x: a.x - 5, y: a.y + 5 }, CALL, 2);
       text(c, stamp(S, l.t), a.x + 9, a.y - 8, CALL, '400 13px "Courier Prime", monospace');
     }
-    poly(c, S.looks.map(P), CALL, 1.8, [7, 5]);
+    if (S.sol) { poly(c, S.sol.line.map(P), CALL, 1.8, [7, 5]); for (const z of S.sol.line) if (z.zig) zigMark(c, P(z), CALL, 'you: ' + stamp(S, z.t)); }
+    for (const z of S.tgt.zigs) { const p = z >= near[0]?.[0] && S.path.find(q => q[0] >= z); if (p) zigMark(c, P({ x: p[1], y: p[2] }), RED, 'zig ' + stamp(S, z)); }
+    for (const l of S.escLooks) cross(c, P(l), 4, GOLD, 2);
     for (const k of S.torps) if (k.x != null) { line(c, P({ x: k.x0, y: k.y0 }), P(k), '#2c2f3099', 1.2); if (k.state === 'hit') { const q = P(k); c.fillStyle = '#d8b13c'; c.strokeStyle = RED; c.lineWidth = 2; c.beginPath(); c.arc(q.x, q.y, 7, 0, 7); c.fill(); c.stroke(); } }
     const [a, b, e] = [S.own, S.tgt, S.esc]; hull(c, P(a), a.course, 22, 7, INK, INK); hull(c, P(b), b.course, 24, 9, RED, RED); hull(c, P(e), e.course, 16, 6, GOLD, GOLD);
-    S.shots.forEach((s, i) => { const q = P(s.real); text(c, i ? `salvo ${i + 1}` : 'he was here when you fired', q.x + 10, q.y + 12, RED, '500 13px Barlow, sans-serif'); c.strokeStyle = RED; c.lineWidth = 2; c.beginPath(); c.arc(q.x, q.y, 6, 0, 7); c.stroke(); });
+    S.shots.filter(s => s.who === 'target').forEach((s, i) => { const q = P(s.real); text(c, i ? `salvo ${i + 1}` : 'he was here when you fired', q.x + 10, q.y + 12, RED, '500 13px Barlow, sans-serif'); c.strokeStyle = RED; c.lineWidth = 2; c.beginPath(); c.arc(q.x, q.y, 6, 0, 7); c.stroke(); });
   }
   // The spread, to scale, against the ship it has to hit.
-  function spreadView(cv, count, spread, cover) {
-    const { c, w, h } = size(cv), L = N.freighter.length, k = (w - 40) / 330, mid = w / 2, y = 34, f = fan(count, spread);
+  function spreadView(cv, count, spread, cover, who) {
+    const { c, w, h } = size(cv), esc = who === 'escort', L = Sim.shape(who).length, k = (w - 40) / (esc ? 170 : 330), mid = w / 2, y = 34, f = fan(count, spread, who);
     c.fillStyle = '#cfcdbf'; c.fillRect(0, 0, w, h);
-    hull(c, { x: mid, y }, 90, L * k, 20, '#a83a2633', RED); text(c, 'bow', mid + L * k / 2 + 6, y, RED, '500 13px Barlow, sans-serif'); text(c, `${L} yards long`, mid, y - 22, RED, '500 13px Barlow, sans-serif', 'center');
+    if (esc) { hull(c, { x: mid, y }, 180, 44, N.escort.beam * k, '#80611a33', GOLD); text(c, `bow on, only ${N.escort.beam} yards wide`, 8, y - 22, GOLD, '500 13px Barlow, sans-serif'); }
+    else { hull(c, { x: mid, y }, 90, L * k, 20, '#a83a2633', RED); text(c, 'bow', mid + L * k / 2 + 6, y, RED, '500 13px Barlow, sans-serif'); text(c, `${L} yards long`, mid, y - 22, RED, '500 13px Barlow, sans-serif', 'center'); }
     for (const o of f) { const x = mid + o * k; line(c, { x, y: h - 24 }, { x, y: y - 6 }, INK, 2); c.fillStyle = INK; c.beginPath(); c.moveTo(x, y - 12); c.lineTo(x - 4, y - 4); c.lineTo(x + 4, y - 4); c.fill(); }
     if (cover.width) { const a = mid - cover.width / 2 * k, b = mid + cover.width / 2 * k; line(c, { x: a, y: h - 20 }, { x: b, y: h - 20 }, INK, 1.5); }
-    text(c, count > 1 ? `${Math.round(cover.width)} yards of spread` : 'one torpedo at his middle', mid, h - 9, INK, '600 13px Barlow, sans-serif', 'center');
+    text(c, count > 1 ? `${Math.round(cover.width)} yards of spread` : esc ? 'one torpedo at his bow' : 'one torpedo at his middle', mid, h - 9, INK, '600 13px Barlow, sans-serif', 'center');
   }
   return { draw, replay, spreadView, CALL, BLUE, RED, GOLD, fitTo, interesting, toWorld, toScreen, arrowYards, stamp, size, hull, yd, TURNS };
 })();

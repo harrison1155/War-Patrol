@@ -28,7 +28,7 @@ globalThis.Sim = (() => {
   function create(seed) {
     const S = {
       seed, rng: seed | 0, t: 0, phase: 'live', // live, then over
-      msgs: [], looks: [], escortMarks: [], sonar: [], sol: null, torps: [], shots: [], removed: [], path: [], tubes: N.torpedo.tubes, deep: null,
+      msgs: [], looks: [], escLooks: [], escSol: null, pendingZig: null, hints: [], salvo: 0, escortMarks: [], sonar: [], sol: null, torps: [], shots: [], removed: [], path: [], tubes: N.torpedo.tubes, deep: null,
       scope: { up: false, seconds: 0, total: 0 }, alarm: null, outcome: null, sonarOff: false,
       trail: { own: [], tgt: [], esc: [] }, said: {},
     };
@@ -45,8 +45,9 @@ globalThis.Sim = (() => {
       course: norm(base + zig * side), nextZig: rand(S) * every, zigs: [],
     };
     S.esc = { ...go(S.tgt, base, N.escort.ahead), course: base, speed: N.escort.speed, phase: rand(S) };
+    S.sea = Object.keys(N.sea)[Math.floor(rand(S) * 3)]; S.sky = Object.keys(N.sky)[Math.floor(rand(S) * 3)];
     record(S);
-    say(S, 'xo', W.sighted, { brg: brg3(b) });
+    say(S, 'xo', W.sighted, { brg: brg3(b), sea: S.sea, sky: S.sky });
     listen(S);
     return S;
   }
@@ -66,12 +67,16 @@ globalThis.Sim = (() => {
         g.flee = norm(away + 25 * Math.sign(diff(away, g.course) || 1));
         g.fledAt = S.t; say(S, 'xo', W.freighterTurns);
       }
-    } else if (S.t >= g.nextZig) { g.side *= -1; g.nextZig += g.every; g.zigs.push(S.t); }
+    } else if (S.t >= g.nextZig) { g.side *= -1; g.nextZig += g.every; g.zigs.push(S.t);
+      const Z = N.zigs; if (S.hints && rand(S) < Z.sonarChance) S.hints.push(S.t + span(S, Z.sonarDelay));
+    }
     steer(g, g.flee ?? norm(g.base + g.zig * g.side), F.turnRate, dt);
     move(g, dt);
   }
   function stepEscort(S, dt) {
     const e = S.esc, E = N.escort, H = N.hunt;
+    if (e.sinkAt) { e.speed = Math.max(0, e.speed - 0.3 * dt); return move(e, dt); }
+    if (e.dodge) { steer(e, e.dodge.to, E.turnRate, dt); if (S.t > e.dodge.until) e.dodge = null; return move(e, dt); }
     if (S.alarm != null) { // go to where he thinks you are, then circle outward, listening
       let goal = S.datum; e.speed = E.chaseSpeed;
       if (S.searching == null && dist(e, goal) < H.arrive) S.searching = S.t;
@@ -109,26 +114,32 @@ globalThis.Sim = (() => {
   function risk(S) {
     const P = N.spotted, re = dist(S.own, S.esc), rf = dist(S.own, S.tgt);
     let r = 0;
+    const blind = S.esc.sinkAt ? 0 : 1; // a sinking escort isn't looking for you
     if (S.deep != null) return 0;
-    if (S.own.down < 1) r += P.surfaceBase * (Math.exp((P.surfaceAt - re) / P.surfaceFade) + P.freighterShare * Math.exp((P.surfaceAt - rf) / P.surfaceFade));
+    if (S.own.down < 1) r += P.surfaceBase * (blind * Math.exp((P.surfaceAt - re) / P.surfaceFade) + P.freighterShare * Math.exp((P.surfaceAt - rf) / P.surfaceFade));
     else if (S.scope.up) {
-      r = P.base * (Math.exp(-re / P.fade) + P.freighterShare * Math.exp(-rf / P.fade));
+      r = P.base * (blind * Math.exp(-re / P.fade) + P.freighterShare * Math.exp(-rf / P.fade));
       r *= P.feather.find(f => S.own.speed <= f[0] + 0.25)[1];
-      if (S.scope.seconds > N.scope.safeSeconds) r *= P.longLook;
+      r *= climb(S.scope.seconds) * N.sea[S.sea].hide * N.sky[S.sky].hide;
       if (S.alarm != null) r *= P.alertFactor;
     }
     return r;
   }
+  // Harry's call: a steady climb that gets steeper after 30 seconds.
+  function climb(t) {
+    const P = N.spotted, safe = N.scope.safeSeconds;
+    return Math.min(P.climbMax, t < safe ? 1 + (P.climbBy30 - 1) * t / safe : P.climbBy30 + (t - safe) * P.climbAfter);
+  }
   // Chance each second that somebody sees a wake. Every extra torpedo adds to it.
   function wakeRisk(S) {
     const P = N.spotted; let r = 0;
-    for (const k of S.torps) if (k.state === 'running') r += P.wake * (Math.exp(-dist(k, S.esc) / P.wakeFade) + P.wakeFreighterShare * Math.exp(-dist(k, S.tgt) / P.wakeFade));
+    for (const k of S.torps) if (k.state === 'running') r += P.wake * ((S.esc.sinkAt ? 0 : 1) * Math.exp(-dist(k, S.esc) / P.wakeFade) + P.wakeFreighterShare * Math.exp(-dist(k, S.tgt) / P.wakeFade));
     return r;
   }
   // Somebody knows you're here. `where` is the spot he'll head for.
   function raiseAlarm(S, how, where, contact) {
     const first = S.alarm == null;
-    if (first) { S.alarm = S.t; S.alarmHow = how; say(S, 'xo', { surface: W.spottedSurface, scope: W.spottedScope, wake: W.spottedWake, hit: W.spottedHit }[how]); } else if (how === 'sonar') say(S, 'sonar', W.heardUs);
+    if (first) { S.alarm = S.t; S.alarmHow = how; S.alarmInfo = { knots: S.own.speed, seconds: S.scope.seconds, range: dist(S.own, S.esc) }; say(S, 'xo', { surface: W.spottedSurface, scope: W.spottedScope, wake: W.spottedWake, hit: W.spottedHit }[how]); } else if (how === 'sonar') say(S, 'sonar', W.heardUs);
     else if (how === 'scope' && S.t - (S.contact ?? -99) > 15) say(S, 'xo', W.spottedAgain);
     S.datum = { x: where.x, y: where.y }; S.searching = null;
     if (contact) S.contact = S.t;
@@ -137,13 +148,18 @@ globalThis.Sim = (() => {
     const H = N.hunt, chance = r => rand(S) < 1 - Math.exp(-r * dt);
     if (chance(risk(S))) raiseAlarm(S, S.own.down < 1 ? 'surface' : 'scope', S.own, true);
     if (S.alarm == null) { const w = wakeRisk(S); if (w && chance(w)) raiseAlarm(S, 'wake', S.shots.at(-1).own, false); return; }
-    if (S.deep != null) return;
-    const r = dist(S.own, S.esc);
+    if (S.deep != null || S.esc.sinkAt) return;
+    const r = dist(S.own, S.esc), G = N.guns;
+    if (S.scope.up && r < G.range && S.contact != null && S.t - S.contact < G.contactFor && S.t - S.salvo > G.every) {
+      if (!S.said.guns) { S.said.guns = 1; say(S, 'xo', W.guns); }
+      S.salvo = S.t; S.newSalvo = true; S.splash = { t: S.t, off: gauss(S) * 1.6, near: rand(S) };
+      if (rand(S) < G.hitChance * Math.exp(-r / G.fade)) { S.blind = S.t; scopeDown(S); say(S, 'xo', W.scopeGone); }
+    }
     if (S.searching != null && r < H.hear + H.hearPerKnot * Math.max(0, S.own.speed - 2) && chance(H.hearChance)) raiseAlarm(S, 'sonar', S.own, true);
     if (r < H.dropRange && S.t - S.alarm > H.graceSeconds && S.contact != null && S.t - S.contact < H.contactFor) { say(S, 'xo', W.forced); S.forced = true; dive(S); }
   }
 
-  const hits = S => S.torps.filter(k => k.state === 'hit').length;
+  const hits = S => S.torps.filter(k => k.state === 'hit' && k.struck === 'target').length;
   // Torpedoes that could still hit something.
   const running = S => S.torps.filter(k => k.state === 'tube' || (k.state === 'running' && !(k.cross != null && S.t - k.crossT > 8) && S.t < k.due + 45));
   function end(S, how) {
@@ -152,7 +168,7 @@ globalThis.Sim = (() => {
     for (const s of S.shots) explain(S, s);
     if (!S.shots.length) { S.outcome = how; S.why = { brokeoff: 'brokeOff', deep: 'deepAlarm', forced: 'forced', escaped: 'passed' }[how]; S.whyText = W.why[S.why]; return; }
     S.outcome = S.tgt.sinkAt ? 'sunk' : hits(S) ? 'damaged' : 'miss';
-    S.shot = hits(S) ? S.shots.find(s => s.hits) : S.shots.at(-1); S.why = S.shot.why; S.whyText = S.shot.whyText;
+    S.shot = hits(S) ? S.shots.find(s => s.hits && s.who === 'target') || S.shots[0] : S.shots.findLast(s => s.who === 'target') || S.shots.at(-1); S.why = S.shot.why; S.whyText = S.shot.whyText;
   }
   // Going deep ends the player's part. Anything still running is heard, not seen.
   function dive(S) {
@@ -173,9 +189,14 @@ globalThis.Sim = (() => {
       if (was < N.scope.safeSeconds && S.scope.seconds >= N.scope.safeSeconds) say(S, 'xo', W.longLook);
     }
     const live = running(S).length;
-    if (live) { S.path.push([S.t, S.tgt.x, S.tgt.y, S.tgt.course]); stepTorpedoes(S, dt); }
+    if (live) { S.path.push([S.t, S.tgt.x, S.tgt.y, S.tgt.course, S.esc.x, S.esc.y, S.esc.course]); stepTorpedoes(S, dt); dodge(S, dt); }
     detect(S, dt); if (S.phase === 'over') return;
     if (passed(15)) record(S);
+    // Sonar sometimes notices a zig, and sometimes imagines one.
+    if (S.deep == null && S.own.speed <= N.sonar.maxOwnSpeed && !g0(S)) {
+      if (passed(60) && rand(S) < N.zigs.falsePerMinute) S.hints.push(S.t);
+      if (S.hints.length && S.t >= S.hints[0]) { S.hints.shift(); if (S.sol && S.pendingZig == null) { S.hinted = S.t; say(S, 'sonar', W.zigSonar); } }
+    }
     if (S.alarm != null && S.deep == null) { if (passed(N.sonar.huntedEvery)) screws(S); if (passed(N.sonar.every)) listen(S, false); } else if (S.deep == null && passed(N.sonar.every)) listen(S, passed(N.sonar.speakEvery));
     // Is it over?
     const g = S.tgt, still = !running(S).length;
@@ -192,7 +213,9 @@ globalThis.Sim = (() => {
       if (a > X.passedAngle && r > X.passedRange) { say(S, 'xo', W.passed); return end(S, 'escaped'); }
     }
   }
+  const g0 = S => S.tgt.hits > 0 || S.alarm != null; // no zig hints once he's hit or running
   function screws(S) {
+    if (S.esc.sinkAt) return;
     if (S.own.speed > N.sonar.maxOwnSpeed + 0.25) return;
     const r = dist(S.own, S.esc); say(S, 'sonar', r > 2500 ? W.screwsFaint : r > 1000 ? W.screwsLoud : W.screwsClose, { brg: brg3(bearing(S.own, S.esc) + gauss(S) * N.sonar.error) });
   }
@@ -221,16 +244,17 @@ globalThis.Sim = (() => {
 
   // ---- periscope ----
   function scopeUp(S) {
-    if (S.own.down < 1 || S.scope.up || S.deep != null) return false;
+    if (S.own.down < 1 || S.scope.up || S.deep != null || S.blind) return false;
     S.scope = { up: true, seconds: 0, total: S.scope.total, n: (S.scope.n || 0) + 1 };
     if (S.own.speed > 3.5) say(S, 'dive', W.feather);
     return true;
   }
   function scopeDown(S) { S.scope.up = false; S.scope.seconds = 0; }
+  const truth = (S, o) => ({ range: dist(S.own, o), aob: aobOf(o, S.own), x: o.x, y: o.y });
   // "Mark!" freezes the bearing on the crosshair and where we were.
   const mark = (S, brg) => ({
     t: S.t, x: S.own.x, y: S.own.y, brg: norm(brg + gauss(S) * N.scope.bearingError),
-    truth: { range: dist(S.own, S.tgt), aob: aobOf(S.tgt, S.own), x: S.tgt.x, y: S.tgt.y }, // for the after-action screen only
+    truths: { target: truth(S, S.tgt), escort: truth(S, S.esc) }, // for the after-action screen only
   });
   function angleHint(S) {
     const a = clamp(aobOf(S.tgt, S.own) + gauss(S) * N.plotTeam.angleHintError, -179, 179), m = Math.abs(a);
@@ -238,6 +262,7 @@ globalThis.Sim = (() => {
     say(S, 'xo', W.angle[k], { side: a > 0 ? 'starboard' : 'port' });
     const later = bearing(go(S.own, S.own.course, S.own.speed * KT * 60), go(S.tgt, S.tgt.course, S.tgt.speed * KT * 60));
     const drift = diff(bearing(S.own, S.tgt), later);
+    if (S.sol && !g0(S) && S.pendingZig == null && Math.abs(diff(S.sol.course, S.tgt.course) + gauss(S) * N.zigs.xoError) > N.zigs.xoNotices) { S.hinted = S.t; say(S, 'xo', W.zigXo); }
     if (S.looks.length) say(S, 'xo', Math.abs(drift) < 0.35 ? W.steady : W.drawing, { dir: drift > 0 ? 'right' : 'left' });
   }
   function seeEscort(S) {
@@ -248,46 +273,75 @@ globalThis.Sim = (() => {
 
   const project = (sol, t) => go(sol, sol.course, sol.speed * KT * (t - sol.t));
 
-  // A finished look: the captain's bearing, range and angle on the bow go on the plot.
-  function plotLook(S, m, range, aob) {
-    const obs = { ...go(m, m.brg, range), t: m.t, brg: m.brg, range, aob, course: norm(m.brg + 180 - aob), own: { x: m.x, y: m.y }, truth: m.truth };
-    S.looks.push(obs); S.sol = track(S.looks); S.sonarOff = false;
+  // A finished look: the captain's bearing, range and angle on the bow go on the
+  // plot, for the target or the escort. `zig` starts a new leg with this call.
+  function plotLook(S, m, range, aob, { who = 'target', zig = false } = {}) {
+    const obs = { ...go(m, m.brg, range), t: m.t, brg: m.brg, range, aob, course: norm(m.brg + 180 - aob), own: { x: m.x, y: m.y }, truth: m.truths[who] };
+    if (who === 'escort') {
+      S.escLooks.push(obs); S.escSol = track(S.escLooks, 'escort');
+      say(S, 'plot', S.escLooks.length < 2 ? W.escortPlotted : W.escortFit, { speed: Math.round(S.escSol.speed) });
+      return obs;
+    }
+    if (S.looks.length && (zig || S.pendingZig != null)) obs.zig = true;
+    obs.declared = S.pendingZig; S.pendingZig = null;
+    S.looks.push(obs); rework(S);
     const fit = S.sol.fit;
-    say(S, 'plot', fit === 'first' ? W.firstLook : W[fit]);
+    say(S, 'plot', fit === 'first' ? W.firstLook : W[fit], { time: stamp(S, S.sol.turn ?? S.t) });
+    if (fit === 'zig') rhythm(S);
     if (fit !== 'first') say(S, 'plot', W.speed, { speed: (Math.round(S.sol.speed * 2) / 2).toFixed(1) });
     return obs;
   }
+  function rework(S) { S.sol = track(S.looks); S.sonarOff = false; }
+  function rhythm(S) { const z = calledZigs(S); if (z.length > 1) say(S, 'plot', W.rhythm, { n: Math.round((z.at(-1) - z.at(-2)) / 60) }); }
+  const calledZigs = S => S.looks.filter(l => l.zig).map(l => l.turn);
+  // Only the captain calls a zig. With no look yet, the plot waits for one.
+  function callZig(S) { if (!S.sol || S.pendingZig != null) return; S.pendingZig = S.t; S.sonarOff = false; say(S, 'plot', W.zigCalled, { time: stamp(S, S.t) }); }
+  function setZig(S, i, on) {
+    const l = S.looks[i]; if (!l || i === 0) return;
+    l.zig = on; rework(S); say(S, 'plot', on ? W.zig : W.zigUndone, { time: stamp(S, l.turn ?? l.t) }); if (on) rhythm(S);
+  }
   // Rub out a call and rework the track as if it had never been made.
-  function removeLook(S, i) {
-    const [l] = S.looks.splice(i, 1); if (!l) return;
-    S.removed.push(l); S.sol = track(S.looks); S.sonarOff = false;
+  function removeLook(S, i, who = 'target') {
+    const list = who === 'escort' ? S.escLooks : S.looks, [l] = list.splice(i, 1); if (!l) return;
+    if (who === 'escort') S.escSol = track(list, 'escort');
+    else { S.removed.push(l); if (l.zig && list[i]) list[i].zig = i > 0; else if (l.zig && i > 0) S.pendingZig = l.turn; if (list[0]) list[0].zig = false; rework(S); }
     say(S, 'plot', W.removed, { time: stamp(S, l.t) });
   }
   const stamp = (S, t) => { const m = S.clock + Math.floor(t / 60); return String(Math.floor(m / 60) % 24).padStart(2, '0') + String(m % 60).padStart(2, '0'); };
 
   // The track comes from the captain's calls and nothing else.
-  function track(looks) {
-    const T = N.plotTeam; let sol = null;
+  function track(looks, who = 'target') {
+    const T = N.plotTeam, line = []; let sol = null, legCalls = 1;
     looks.forEach((l, i) => {
-      let fit = 'first', course = l.course, r = l.range;
+      let fit = 'first', course = l.course, r = l.range, turn = sol?.turn;
       if (sol) {
-        const p = project(sol, l.t), dc = diff(sol.course, l.course), pr = dist(l.own, p);
-        const db = Math.abs(diff(bearing(l.own, p), l.brg)), rr = Math.abs(Math.log(l.range / pr));
-        if (Math.abs(dc) > T.zigCall) fit = 'zig';
-        else {
-          fit = db < 3 && rr < 0.18 && Math.abs(dc) < 12 ? 'agrees' : db < 7 && rr < 0.35 ? 'near' : 'disagrees';
-          course = norm(sol.course + dc * T.courseBlend);
+        if (l.zig) { legCalls = 1; fit = 'zig'; turn = l.turn = turnTime(sol, l); line.push({ ...project(sol, turn), t: turn, zig: true }); }
+        const p = l.zig ? go(project(sol, turn), course, sol.speed * KT * (l.t - turn)) : project(sol, l.t);
+        const dc = diff(sol.course, l.course), pr = dist(l.own, p), db = Math.abs(diff(bearing(l.own, p), l.brg)), rr = Math.abs(Math.log(l.range / pr));
+        if (!l.zig) {
+          fit = Math.abs(dc) > T.zigCall ? 'maybeZig' : db < 3 && rr < 0.18 && Math.abs(dc) < 12 ? 'agrees' : db < 7 && rr < 0.35 ? 'near' : 'disagrees';
+          course = norm(sol.course + dc * Math.max(T.courseBlend, 1 / ++legCalls)); // average over this leg
         }
         if (rr < 0.6) r = pr * Math.exp(Math.log(l.range / pr) * (i > 1 ? T.rangeBlend : 0.7));
       }
-      sol = { ...go(l.own, l.brg, r), t: l.t, course, speed: teamSpeed(looks.slice(0, i + 1)), fit };
+      sol = { ...go(l.own, l.brg, r), t: l.t, course, speed: teamSpeed(looks.slice(0, i + 1), who), fit, turn };
+      line.push({ x: sol.x, y: sol.y, t: l.t });
     });
+    if (sol) sol.line = line;
     return sol;
+  }
+  // When did he turn? Where the old leg and the new one meet best.
+  function turnTime(sol, l) {
+    const v = sol.speed * KT, T = l.t - sol.t, u = c => [Math.sin(c * D) * v, Math.cos(c * D) * v], [ax, ay] = u(sol.course), [bx, by] = u(l.course);
+    const dx = l.x - sol.x - bx * T, dy = l.y - sol.y - by * T, wx = ax - bx, wy = ay - by, w = wx * wx + wy * wy;
+    const s = w > 1e-6 ? (dx * wx + dy * wy) / w : T / 2;
+    return sol.t + clamp(s, T * 0.05, T * 0.95);
   }
   // Speed from repeated looks: how far he moved between them, trusting movement
   // across the line of sight (good bearings) more than along it (rough ranges).
-  function teamSpeed(looks) {
-    const T = N.plotTeam; let a = T.guessSpeed / T.guessSpread ** 2, b = 1 / T.guessSpread ** 2;
+  function teamSpeed(looks, who) {
+    const T = N.plotTeam, g = who === 'escort' ? T.escortSpeed : T.guessSpeed, sp = who === 'escort' ? T.escortSpread : T.guessSpread;
+    let a = g / sp ** 2, b = 1 / sp ** 2;
     for (let i = 1; i < looks.length; i++) {
       const p = looks[i - 1], q = looks[i], dt = q.t - p.t; if (dt < 40) continue;
       const dx = q.x - p.x, dy = q.y - p.y, R = (p.range + q.range) / 2, los = bearing(q.own, q) * D;
@@ -297,16 +351,18 @@ globalThis.Sim = (() => {
         a += h * d / sd ** 2; b += h * h / sd ** 2;
       }
     }
-    return clamp(a / b, 2, 16);
+    return clamp(a / b, 2, who === 'escort' ? 20 : 16);
   }
   function quality(S) {
     const Q = W.quality, n = S.looks.length;
     if (!S.sol) return { level: 0, text: Q.none };
     const age = S.t - S.sol.t;
+    if (S.pendingZig != null) return { level: 1, text: Q.pending };
     if (n === 1) return { level: 1, text: Q.one };
     if (S.sonarOff) return { level: 1, text: Q.sonarOff };
     if (age > 2.2 * N.turnSeconds) return { level: 1, text: Q.stale };
     if (S.sol.fit === 'zig') return { level: 2, text: Q.zigged };
+    if (S.sol.fit === 'maybeZig') return { level: 1, text: Q.maybeZig };
     if (S.sol.fit === 'disagrees') return { level: 2, text: Q.disagree };
     if (S.sol.fit === 'agrees' && n > 2) return { level: 4, text: Q.good };
     return { level: 3, text: Q.fair };
@@ -322,11 +378,21 @@ globalThis.Sim = (() => {
     const hit = { x: p.x + vx * t, y: p.y + vy * t };
     return { time: t, run: V * t, course: bearing(from, hit), at: hit };
   }
-  function shotPlan(S) {
-    if (!S.sol) return { ok: false, reason: 'No solution yet. Take a look first.' };
-    const T = N.torpedo, p = project(S.sol, S.t), k = intercept(S.own, p, S.sol.course, S.sol.speed);
+  // What we'd shoot on. For the escort that's a fresh call, or else a sighting
+  // and the guess that he's coming straight at us.
+  function aimOn(S, who = 'target') {
+    if (who === 'target') return S.sol;
+    const E = N.snapshot, l = S.escLooks.at(-1), m = S.escortMarks.at(-1), fresh = o => o && S.t - o.t < E.soundAsOf;
+    if (fresh(l) && !(fresh(m) && m.t > l.t + 20)) return S.escSol;
+    return fresh(m) ? { x: m.x, y: m.y, t: m.t, course: bearing(m, S.own), speed: E.speed, fit: 'sighting' } : null;
+  }
+  const shape = who => N[who === 'escort' ? 'escort' : 'freighter'];
+  function shotPlan(S, who = 'target') {
+    const sol = aimOn(S, who);
+    if (!sol) return { ok: false, reason: who === 'escort' ? 'Nothing fresh on the escort. Get the scope on him first.' : 'No solution yet. Take a look first.' };
+    const T = N.torpedo, p = project(sol, S.t), k = intercept(S.own, p, sol.course, sol.speed);
     k.gyro = diff(S.own.course, k.course);
-    k.track = Math.abs(diff(S.sol.course, norm(k.course + 180)));
+    k.track = Math.abs(diff(sol.course, norm(k.course + 180)));
     k.ok = true;
     if (!S.tubes) Object.assign(k, { ok: false, reason: 'The bow tubes are empty.' });
     else if (S.own.down < 1) Object.assign(k, { ok: false, reason: 'Get down to periscope depth first.' });
@@ -336,16 +402,19 @@ globalThis.Sim = (() => {
     return k;
   }
   // Aim points strung along his track, middle first or evenly spaced.
-  function fan(count, spread) {
-    const w = N.torpedo.spreads[spread] * N.freighter.length;
+  function fan(count, spread, who) {
+    const w = N.torpedo.spreads[spread] * shape(who).length;
     return Array.from({ length: count }, (_, i) => count === 1 ? 0 : (i / (count - 1) - 0.5) * w);
   }
   // How wrong the solution can be with this spread still catching him.
-  function coverage(S, count, spread) {
-    const p = project(S.sol, S.t), L = N.freighter.length, w = count > 1 ? N.torpedo.spreads[spread] * L : 0;
-    const est = { ...p, course: S.sol.course, speed: S.sol.speed };
-    const aims = fan(count, spread).map(off => intercept(S.own, go(p, est.course, off), est.course, est.speed).course);
-    const caught = real => aims.some(a => wouldHit(S.own, a, real));
+  // Where each torpedo is aimed: strung along his track, or for an escort coming
+  // at us, side by side across his bow.
+  const aside = (who, sol, own, p) => who === 'escort' ? bearing(own, p) + 90 : sol.course;
+  function coverage(S, count, spread, who = 'target') {
+    const sol = aimOn(S, who), p = project(sol, S.t), L = shape(who).length, w = count > 1 ? N.torpedo.spreads[spread] * L : 0;
+    const est = { ...p, course: sol.course, speed: sol.speed };
+    const aims = fan(count, spread, who).map(off => intercept(S.own, go(p, aside(who, sol, S.own, p), off), est.course, est.speed).course);
+    const caught = real => aims.some(a => wouldHit(S.own, a, real, who));
     const upTo = (make, step, max) => { let e = 0; while (e < max && caught(make(e + step)) && caught(make(-e - step))) e += step; return e; };
     return {
       width: w, gap: count > 1 && w / (count - 1) > L * 1.02,
@@ -353,9 +422,9 @@ globalThis.Sim = (() => {
     };
   }
   // Does a straight torpedo pass through a steadily moving hull?
-  function wouldHit(from, course, ship) {
+  function wouldHit(from, course, ship, who) {
     const V = N.torpedo.speed * KT, q = local(ship, from), a = (course - ship.course) * D;
-    const legs = [[q.along, V * Math.cos(a) - ship.speed * KT, N.freighter.length / 2], [q.across, V * Math.sin(a), N.freighter.beam / 2]];
+    const legs = [[q.along, V * Math.cos(a) - ship.speed * KT, shape(who).length / 2], [q.across, V * Math.sin(a), shape(who).beam / 2]];
     let t0 = 0, t1 = N.torpedo.maxRun / V;
     for (const [x, v, half] of legs) {
       if (Math.abs(v) < 1e-9) { if (Math.abs(x) > half) return false; continue; }
@@ -373,27 +442,28 @@ globalThis.Sim = (() => {
     }
     return 9999;
   }
-  function fire(S, count, spread) {
-    const plan = shotPlan(S); if (!plan.ok || S.deep != null) return false;
+  function fire(S, count, spread, who = 'target') {
+    const plan = shotPlan(S, who), sol = aimOn(S, who); if (!plan.ok || S.deep != null) return false;
     count = Math.min(count, S.tubes);
-    const g = S.tgt, est = project(S.sol, S.t);
+    const g = who === 'escort' ? S.esc : S.tgt, est = project(sol, S.t);
     S.shots.push({
-      t: S.t, count, spread, plan, level: quality(S).level,
-      est: { ...est, course: S.sol.course, speed: S.sol.speed, range: dist(S.own, est), aob: aobOf({ ...est, course: S.sol.course }, S.own) },
+      who, sol: { ...sol }, t: S.t, count, spread, plan, level: quality(S).level,
+      est: { ...est, course: sol.course, speed: sol.speed, range: dist(S.own, est), aob: aobOf({ ...est, course: sol.course }, S.own) },
       real: { x: g.x, y: g.y, course: g.course, speed: g.speed, range: dist(S.own, g), aob: aobOf(g, S.own) },
       own: { x: S.own.x, y: S.own.y, course: S.own.course },
     });
     const first = N.torpedo.tubes - S.tubes;
-    fan(count, spread).forEach((off, i) => S.torps.push({ n: first + i + 1, shot: S.shots.length - 1, off, at: S.t + i * N.torpedo.interval, due: S.t + i * N.torpedo.interval + plan.time, state: 'tube' }));
+    fan(count, spread, who).forEach((off, i) => S.torps.push({ who, n: first + i + 1, shot: S.shots.length - 1, off, at: S.t + i * N.torpedo.interval, due: S.t + i * N.torpedo.interval + plan.time, state: 'tube' }));
     S.tubes -= count;
     return true;
   }
   function stepTorpedoes(S, dt) {
-    const T = N.torpedo, g = S.tgt, V = T.speed * KT;
+    const T = N.torpedo, V = T.speed * KT;
     for (const k of S.torps) {
+      const g = k.who === 'escort' ? S.esc : S.tgt, sol = k.who === 'target' && S.sol || S.shots[k.shot].sol;
       if (k.state === 'tube' && S.t >= k.at) {
-        let p = project(S.sol, S.t); p = go(p, S.sol.course, k.off);
-        const a = intercept(S.own, p, S.sol.course, S.sol.speed), gyro = Math.abs(diff(S.own.course, a.course));
+        let p = project(sol, S.t); p = go(p, aside(k.who, sol, S.own, p), k.off);
+        const a = intercept(S.own, p, sol.course, sol.speed), gyro = Math.abs(diff(S.own.course, a.course));
         Object.assign(k, { state: 'running', x: S.own.x, y: S.own.y, x0: S.own.x, y0: S.own.y, run: 0, due: S.t + a.time, course: norm(a.course + gauss(S) * (T.courseError + T.gyroError * gyro)) });
         say(S, 'tubes', W.fired, { n: k.n });
       } else if (k.state === 'running') {
@@ -403,16 +473,25 @@ globalThis.Sim = (() => {
           const q = local(g, k);
           if (k.side0 == null) k.side0 = Math.sign(q.across);
           if (k.cross == null && Math.sign(q.across) !== k.side0) { k.cross = q.along; k.crossT = S.t; k.crossAt = { x: g.x, y: g.y }; }
-          if (k.run >= T.minRun * 0.6 && Math.abs(q.along) < N.freighter.length / 2 && Math.abs(q.across) < N.freighter.beam / 2) {
-            strike(S, k);
-          } else if (k.run > T.maxRun) k.state = 'spent';
+          const struck = k.run < T.minRun * 0.6 ? null : inside(S.tgt, 'target', k) ? 'target' : !S.esc.sinkAt && inside(S.esc, 'escort', k) ? 'escort' : null;
+          if (struck) strike(S, k, struck); else if (k.run > T.maxRun) k.state = 'spent';
         }
         if (k.state === 'running' && !k.passed && S.t > k.due + 6) { k.passed = true; say(S, 'xo', W.timePassed, { n: k.n }); }
       }
     }
   }
-  function strike(S, k) {
-    const g = S.tgt; k.state = 'hit'; k.hitT = S.t; k.spot = local(g, k).along; S.newHit = true; g.hits = (g.hits || 0) + 1; say(S, S.scope.up ? 'xo' : 'sonar', W.explosion);
+  const inside = (g, who, k) => { const q = local(g, k), h = shape(who); return Math.abs(q.along) < h.length / 2 && Math.abs(q.across) < h.beam / 2; };
+  // The escort is small and quick. If he sees a wake coming, he turns away from it.
+  function dodge(S, dt) {
+    const e = S.esc, E = N.escort; if (e.sinkAt || e.dodge) return;
+    for (const k of S.torps) if (k.state === 'running' && k.who === 'escort' && dist(k, e) < E.dodgeInside && rand(S) < 1 - Math.exp(-E.dodgeChance * dt)) {
+      e.dodge = { to: norm(e.course + E.dodgeTurn * (rand(S) < .5 ? -1 : 1)), until: S.t + 25 }; S.shots[k.shot].dodged = true; say(S, 'xo', W.dodging); return;
+    }
+  }
+  function strike(S, k, struck) {
+    k.struck = struck; k.hitT = S.t; S.newHit = true;
+    if (struck === 'escort') { k.state = 'hit'; k.spot = local(S.esc, k).along; S.esc.hits = (S.esc.hits || 0) + 1; S.esc.sinkAt = S.t; S.contact = null; say(S, S.scope.up ? 'xo' : 'sonar', W.escortSunk); return; }
+    const g = S.tgt; k.state = 'hit'; k.spot = local(g, k).along; g.hits = (g.hits || 0) + 1; say(S, S.scope.up ? 'xo' : 'sonar', W.explosion);
     if (g.hits === 1) say(S, S.scope.up ? 'xo' : 'sonar', S.scope.up ? W.crippledSeen : W.crippledHeard);
     if (g.hits >= N.damage.hitsToSink) g.sinkAt ??= S.t;
     if (S.alarm == null) { const o = S.shots[k.shot].own, E = N.hunt.firingPointError; raiseAlarm(S, 'hit', { x: o.x + gauss(S) * E, y: o.y + gauss(S) * E }, false); }
@@ -426,40 +505,47 @@ globalThis.Sim = (() => {
   // Why did a salvo hit or miss? Re-run one perfect torpedo down the middle,
   // putting right one mistake at a time, and see which correction helps most.
   function explain(S, s) {
-    const { est, real, own } = s, w = W.why, abs = Math.abs, half = N.freighter.length / 2, mine = S.torps.filter(k => S.shots[k.shot] === s);
-    s.hits = mine.filter(k => k.state === 'hit').length;
+    const { est, real, own } = s, w = W.why, abs = Math.abs, half = shape(s.who).length / 2, mine = S.torps.filter(k => S.shots[k.shot] === s);
+    s.hits = mine.filter(k => k.state === 'hit' && k.struck === s.who).length;
     const path = S.path.filter(p => p[0] >= s.t), straight = t => ({ ...go(real, real.course, real.speed * KT * t), course: real.course });
     let i = 0;
-    const really = t => { while (i > 0 && path[i][0] > s.t + t) i--; while (i < path.length - 1 && path[i][0] < s.t + t) i++; const p = path[i]; return p ? { x: p[1], y: p[2], course: p[3] } : straight(t); };
+    const really = t => { while (i > 0 && path[i][0] > s.t + t) i--; while (i < path.length - 1 && path[i][0] < s.t + t) i++; const p = path[i], j = s.who === 'escort' ? 4 : 1; return p ? { x: p[j], y: p[j + 1], course: p[j + 2] } : straight(t); };
     const miss = (e, ship) => { i = 0; return crossing(own, intercept(own, e, e.course, e.speed).course, ship); };
     const base = miss(est, really); s.centre = base;
-    if (s.hits) { s.why = abs(base) < half ? 'hit' : 'hitLucky'; s.whyText = w[s.why]; return; }
+    if (s.hits) { s.why = s.who === 'escort' ? 'escortHit' : abs(base) < half ? 'hit' : 'hitLucky'; s.whyText = w[s.why]; return; }
     const fixes = {
       range: miss({ ...est, ...go(own, bearing(own, est), real.range) }, really),
       course: miss({ ...est, course: real.course }, really), speed: miss({ ...est, speed: real.speed }, really), zig: miss(est, straight),
     };
     const until = s.t + s.plan.time + 45, during = t => t > s.t - 15 && t < until;
-    const turned = during(S.tgt.fledAt) ? 'fled' : S.tgt.zigs.some(during) ? 'zig' : null;
+    // He may already have been turning when you fired.
+    const swung = path.some(p => p[0] < until && abs(diff(real.course, p[3])) > 8);
+    const turned = s.who === 'escort' ? null : during(S.tgt.fledAt) ? 'fled' : S.tgt.zigs.some(during) ? 'zig' : swung ? (S.tgt.fledAt < until ? 'fled' : 'zig') : null;
     if (!turned) delete fixes.zig;
     let best = Object.keys(fixes).sort((a, b) => abs(fixes[a]) - abs(fixes[b]))[0];
     if (abs(base) < half + 25 || abs(fixes[best]) > abs(base) * 0.9) best = 'gap';
+    if (best === 'speed' && abs(est.speed - real.speed) < 0.5 || best === 'course' && abs(diff(est.course, real.course)) < 3 || best === 'range' && abs(est.range - real.range) < 100) best = turned ? 'zig' : 'gap'; // too small a mistake to blame
     if (mine.every(k => k.state === 'spent' && k.cross == null)) best = 'short';
     const narrow = s.plan.track < N.torpedo.poorTrack || s.plan.track > 180 - N.torpedo.poorTrack;
     if (turned && abs(fixes.zig) < half) best = 'zig'; else if (narrow && best !== 'zig') best = 'headOn';
+    // Did he turn before you fired without you putting it on the plot?
+    const last = S.tgt.zigs.filter(z => z > (S.looks[0]?.t ?? 1e9) && z < s.t - 15).at(-1), called = Math.max(-1e9, ...S.looks.filter(l => l.zig && l.t <= s.t).map(l => l.t));
+    if (s.who === 'target' && last != null && called < last && abs(diff(est.course, real.course)) > 15 && best !== 'zig') best = 'missedZig';
+    if (s.who === 'escort') best = s.hits ? 'escortHit' : s.dodged ? 'escortDodged' : 'escortMissed';
     const n = { range: Math.round(abs(est.range - real.range) / 50) * 50, course: Math.round(abs(diff(est.course, real.course))), speed: abs(est.speed - real.speed).toFixed(1) };
     s.why = best === 'zig' ? turned : best === 'speed' ? (est.speed < real.speed ? 'speedLow' : 'speedHigh') : best;
-    s.whyText = w[s.why].replace('{n}', n[best]).replace('{side}', base > 0 ? 'ahead of' : 'behind');
+    s.whyText = w[s.why].replace('{n}', n[best]).replace('{time}', stamp(S, last ?? 0)).replace('{side}', base > 0 ? 'ahead of' : 'behind');
   }
 
   function summary(S) {
     const s = S.shot;
     return {
       seed: S.seed, result: S.outcome, ended: S.ended, why: S.why, minutes: Math.round(S.t / 60), looks: S.looks.length + S.removed.length, removed: S.removed.length, scopeSeconds: Math.round(S.scope.total),
-      spotted: S.alarm != null, spottedBy: S.alarmHow || '', salvos: S.shots.length, fired: S.torps.filter(k => k.state !== 'tube').length, hits: hits(S), confirmed: S.confirmed || '',
+      spotted: S.alarm != null, spottedBy: S.alarmHow || '', salvos: S.shots.length, fired: S.torps.filter(k => k.state !== 'tube').length, hits: hits(S), escort: S.esc.sinkAt ? 'sunk' : S.shots.some(k => k.who === 'escort') ? 'missed' : '', guns: S.blind ? 'scope wrecked' : S.said.guns ? 'fired on' : '', zigs: S.tgt.zigs.length, zigsCalled: calledZigs(S).length, sea: S.sea, sky: S.sky, confirmed: S.confirmed || '',
       spread: s?.spread, run: s ? Math.round(s.plan.run) : null, solution: s?.level ?? null,
       rangeError: s ? Math.round(s.est.range - s.real.range) : null, courseError: s ? Math.round(diff(s.real.course, s.est.course)) : null,
       speedError: s ? +(s.est.speed - s.real.speed).toFixed(1) : null, battery: Math.round(S.own.battery),
     };
   }
-  return { KT, D, norm, diff, clamp, go, dist, bearing, aobOf, brg3, create, step, running, hits, stamp, track, removeLook, coverage, confirm, scopeUp, scopeDown, mark, angleHint, seeEscort, plotLook, project, quality, intercept, shotPlan, fan, fire, dive, risk, wakeRisk, summary, gauss, rand };
+  return { KT, D, norm, diff, clamp, go, dist, bearing, aobOf, brg3, create, step, running, hits, stamp, track, removeLook, callZig, setZig, calledZigs, aimOn, shape, aside, climb, coverage, confirm, scopeUp, scopeDown, mark, angleHint, seeEscort, plotLook, project, quality, intercept, shotPlan, fan, fire, dive, risk, wakeRisk, summary, gauss, rand };
 })();

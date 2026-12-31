@@ -6,7 +6,7 @@
   let S, ui, seen = 0, last = 0, clock = 0, log = [];
   try { log = JSON.parse(localStorage.getItem(KEY)) || []; } catch { log = []; }
 
-  const fresh = () => ({ show: ui?.show || { calls: true, track: true, sonar: true, escort: true }, menu: null, paused: false, lastSync: 0, drag: null, pan: null, fast: 0, fan: false, count: 4, spread: 'medium', auto: true, brg: 0, high: false, visible: false, scopeOpen: false, look: null, played: 0, watching: false, beeped: 99, ended: false });
+  const fresh = () => ({ show: ui?.show || { calls: true, track: true, sonar: true, escort: true }, menu: null, paused: false, lastSync: 0, drag: null, pan: null, fast: 0, fan: false, aim: 'target', count: 4, spread: 'medium', auto: true, brg: 0, high: false, visible: false, scopeOpen: false, look: null, played: 0, watching: false, beeped: 99, ended: false });
   function start(seed) {
     S = Sim.create(seed ?? (Math.random() * 2 ** 31) | 0); ui = fresh(); seen = 0; $('log').replaceChildren(); $('range').value = 760; $('angle').value = 0;
     sync(true);
@@ -37,13 +37,15 @@
     const depth = deep ? 'Deep' : o.down >= 1 ? 'Periscope' : o.down <= 0 ? 'Surface' : S.orders.depth === 'scope' ? 'Diving' : 'Surfacing';
     facts($('boat'), [['Course', brg3(o.course)], ['Knots', o.speed.toFixed(1)], ['Battery', Math.round(o.battery) + '%'], ['Depth', depth]]);
     const q = quality(S); $('solution').textContent = 'Your solution: ' + q.text;
-    if (!S.tubes || deep) ui.fan = false;
+    if (!S.tubes || deep) ui.fan = false; if (!ui.fan) ui.aim = 'target';
     $('orders').hidden = ui.scopeOpen || ui.fan || deep; $('estimate').hidden = !ui.scopeOpen; $('firing').hidden = !ui.fan || ui.scopeOpen; $('listening').hidden = !deep;
     const max = S.orders.depth === 'surface' ? N.boat.surfaceMax : N.boat.submergedMax; S.orders.speed = Math.min(S.orders.speed, max); $('speed').max = max;
     const d = ui.drag || S.orders; if (document.activeElement !== $('course') || ui.drag) $('course').value = d.course; $('speed').value = d.speed;
     $('courseOut').textContent = brg3(d.course); $('speedOut').textContent = `${d.speed} knots`;
     $('depth').textContent = S.orders.depth === 'scope' ? 'Surface' : 'Dive'; $('depth').disabled = busy;
-    $('look').disabled = busy || surfaced(); $('shoot').disabled = busy || !S.sol || !S.tubes; $('shoot').textContent = S.tubes ? 'Set up shot' : 'Tubes empty';
+    $('look').disabled = busy || surfaced() || !!S.blind; $('look').textContent = S.blind ? 'Scope wrecked' : 'Up scope';
+    $('callZig').disabled = !S.sol || S.pendingZig != null; $('callZig').textContent = S.pendingZig != null ? 'Zig called' : 'Call a zig'; $('callZig').className = S.hinted && S.t - S.hinted < 90 && S.pendingZig == null ? 'hinted' : '';
+    const canSnap = S.tubes > 0 && !S.esc.sinkAt && !!Sim.aimOn(S, 'escort'); $('snap').disabled = busy || !canSnap || surfaced(); $('snapScope').hidden = !(S.scope.up && canSnap); $('shoot').disabled = busy || !S.sol || !S.tubes; $('shoot').textContent = S.tubes ? 'Set up shot' : 'Tubes empty';
     $('next').disabled = live || alarm; $('next').textContent = busy ? 'Back to real time' : alarm ? 'No speed-up while hunted' : live ? 'No speed-up, torpedoes running' : 'Speed through 3 minutes';
     $('deep').textContent = alarm || S.shots.length ? 'Go deep' : 'Break off the attack'; $('deep').className = alarm ? 'wide danger' : 'wide quiet';
     $('scopeView').hidden = !ui.scopeOpen; $('layers').hidden = ui.scopeOpen; $('paused').hidden = !ui.paused; $('pause').textContent = ui.paused ? 'Resume' : 'Pause';
@@ -64,41 +66,46 @@
     if (left <= 10 && left > 0 && left !== ui.beeped) beep(880, .06); ui.beeped = left;
   }
   function syncMenu() {
-    const l = S.looks[ui.menu], el = $('callMenu'); el.hidden = !l || ui.scopeOpen; if (!l) { ui.menu = null; return; }
+    const m = ui.menu, l = m && (m.who === 'escort' ? S.escLooks : S.looks)[m.i], el = $('callMenu'); el.hidden = !l || ui.scopeOpen; if (!l) { ui.menu = null; return; }
     const p = Plot.toScreen(view, l); el.style.left = clamp(p.x + 18, 8, view.w - 240) + 'px'; el.style.top = clamp(p.y - 20, 8, view.h - 190) + 'px';
-    $('callText').textContent = `Your ${Plot.stamp(S, l.t)} call: bearing ${brg3(l.brg)}, ${yd(l.range)} yards, ${side(l.aob).toLowerCase()}.`;
+    $('zigCall').hidden = m.who === 'escort' || m.i === 0; $('zigCall').textContent = l.zig ? 'Not a zig after all' : 'He zigged before this call';
+    $('callText').textContent = `Your ${Plot.stamp(S, l.t)} call on the ${m.who}: bearing ${brg3(l.brg)}, ${yd(l.range)} yards, ${side(l.aob).toLowerCase()}.`;
   }
   function syncLook() {
-    const L = ui.look, r = rangeOf(+$('range').value), a = +$('angle').value;
+    const esc = ui.look.who === 'escort', high = (esc ? N.escort : N.freighter).mastHeight, L = ui.look, r = rangeOf(+$('range').value), a = +$('angle').value;
     $('rangeOut').textContent = yd(r) + ' yards'; $('angleOut').textContent = side(a);
     $('marked').textContent = L.mark ? `Bearing ${brg3(L.mark.brg)} marked.` : S.scope.up ? 'Put the upright wire on the middle of him and mark the bearing.' : 'No bearing marked, so there is nothing to plot.';
-    const per = ui.high ? N.scope.markDegrees : 1, tall = N.freighter.mastHeight / Math.tan(per * D);
-    $('card').textContent = `Count how many marks tall his masts stand (90 feet). In ${ui.high ? 'high' : 'low'} power, that many marks means this many yards:`;
+    const per = ui.high ? N.scope.markDegrees : 1, tall = (high - N.scope.eyeHeight) / Math.tan(per * D);
+    for (const b of $('who').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === L.who);
+    $('newLeg').hidden = esc || !S.looks.length; $('newLeg').disabled = S.pendingZig != null; $('newLeg').setAttribute('aria-pressed', L.zig || S.pendingZig != null); $('newLeg').textContent = S.pendingZig != null ? 'New leg: you called a zig' : L.zig ? 'New leg: he has zigged' : 'He has zigged: start a new leg';
+    $('card').textContent = `Marks from the level wire to ${esc ? "the escort's mast top (63 feet)" : "the target's mast tops (90 feet)"}, in ${ui.high ? 'high' : 'low'} power, and the range in yards:`;
     facts($('marks'), (ui.high ? [1, 2, 3, 4, 6] : [.25, .5, 1, 2, 3]).map(n => [n, yd(tall / n)]));
     $('mark').disabled = !S.scope.up || !ui.visible; $('down').disabled = !S.scope.up; $('power').firstChild.textContent = ui.high ? 'Low power ' : 'High power '; $('plotIt').disabled = !L.mark;
-    ui.note = S.scope.up ? 'Raising the scope' : L.mark ? 'Scope is down. Set his range and angle from memory.' : 'Scope is down.';
+    ui.note = S.blind ? 'The scope is wrecked.' : S.scope.up ? 'Raising the scope' : L.mark ? 'Scope is down. Set his range and angle from memory.' : 'Scope is down.';
     const cv = $('aob'), c = cv.getContext('2d'); c.clearRect(0, 0, 150, 150); c.strokeStyle = '#2c2f3055'; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(75, 75); c.lineTo(75, 140); c.stroke(); c.setLineDash([]);
     Plot.hull(c, { x: 75, y: 68 }, 180 - a, 84, 24, '#a83a26', '#2c2f30'); c.fillStyle = '#2c2f30'; c.font = '600 15px Barlow, sans-serif'; c.textAlign = 'center'; c.fillText('you', 75, 145);
   }
   function syncShot() {
-    const k = shotPlan(S); if (!k.run) return;
+    const esc = ui.aim === 'escort', k = shotPlan(S, ui.aim);
+    if (!k.run) { if (esc) { ui.fan = false; sync(); } return; } // the sighting went stale
+    $('shotHead').textContent = esc ? 'Snapshot at the escort' : 'Set up the shot'; $('spreadHead').textContent = esc ? 'Spread across his bow' : 'Spread along his track'; $('fire').textContent = esc ? 'Fire at the escort' : 'Fire';
     facts($('shotFacts'), [['Torpedo run', yd(k.run) + ' yards'], ['Time', mmss(k.time)], ['Hits him at', Math.round(k.track) + '°'], ['Off our bow', Math.round(Math.abs(k.gyro)) + '° ' + (k.gyro < 0 ? 'left' : 'right')]]);
-    const cover = Sim.coverage(S, ui.count, ui.spread); Plot.spreadView($('spreadView'), ui.count, ui.spread, cover);
-    $('covers').textContent = (cover.speed || cover.angle ? `Still hits if you're wrong by up to ${cover.speed.toFixed(1)} knots, or ${Math.round(cover.angle)}° on the bow, with the rest right.` : 'No room for error.') + (cover.gap ? " But the gaps are wider than he is, so he could slip between two torpedoes." : '') + (k.time ? ` He has ${mmss(k.time)} to change course.` : '');
+    const cover = Sim.coverage(S, ui.count, ui.spread, ui.aim); Plot.spreadView($('spreadView'), ui.count, ui.spread, cover, ui.aim);
+    $('covers').textContent = esc ? `Low odds: he's narrow, and he'll turn if he sees the wakes. Aimed on ${Sim.aimOn(S, 'escort').fit === 'sighting' ? "a quick sighting, as if he's coming straight at you" : 'your last call'}.` : (cover.speed || cover.angle ? `Still hits if you're wrong by up to ${cover.speed.toFixed(1)} knots, or ${Math.round(cover.angle)}° on the bow, with the rest right.` : 'No room for error.') + (cover.gap ? " But the gaps are wider than he is, so he could slip between two torpedoes." : '') + (k.time ? ` He has ${mmss(k.time)} to change course.` : '');
     for (const b of $('count').querySelectorAll('button')) b.disabled = +b.dataset.v > S.tubes;
-    $('fireWhy').textContent = k.ok ? k.track < N.torpedo.poorTrack || k.track > 180 - N.torpedo.poorTrack ? "He's nearly end-on to this shot. That's a very narrow target." : 'Square on (90°) is best, and small angles off the bow run truer.' : k.reason; $('fire').disabled = !k.ok;
+    $('fireWhy').textContent = k.ok ? esc ? 'If you miss, he will be on top of you.' : k.track < N.torpedo.poorTrack || k.track > 180 - N.torpedo.poorTrack ? "He's nearly end-on to this shot. That's a very narrow target." : 'Square on (90°) is best, and small angles off the bow run truer.' : k.reason; $('fire').disabled = !k.ok;
     for (const b of $('count').querySelectorAll('button')) b.setAttribute('aria-pressed', +b.dataset.v === ui.count); for (const b of $('spread').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === ui.spread);
   }
 
   // ---- looks ----
   function openScope() {
     if (!Sim.scopeUp(S)) return;
-    const s = S.sonar.at(-1); ui.scopeOpen = true; ui.visible = false; ui.high = false; ui.look = { mark: null, inView: 0, escView: 0, hinted: false, escort: false };
+    const s = S.sonar.at(-1); ui.scopeOpen = true; ui.visible = false; ui.high = false; ui.look = { who: 'target', zig: false, mark: null, inView: 0, escView: 0, hinted: false, escort: false };
     ui.brg = S.sol ? bearing(S.own, project(S.sol, S.t)) : s ? s.tgt : S.own.course; document.activeElement?.blur(); sync();
   }
   function closeScope() { ui.scopeOpen = false; ui.visible = false; ui.look = null; Sim.scopeDown(S); sync(); }
   function downScope() { Sim.scopeDown(S); ui.visible = false; if (!ui.look.mark) closeScope(); else sync(); }
-  function markNow() { if (S.scope.up && ui.visible) { ui.look.mark = Sim.mark(S, ui.brg); beep(660, .09); sync(); } }
+  function markNow() { if (S.scope.up && ui.visible) { ui.look.mark = Sim.mark(S, ui.brg); const off = o => Math.abs(diff(ui.brg, bearing(S.own, o))); ui.look.who = !S.esc.sinkAt && off(S.esc) < off(S.tgt) ? 'escort' : 'target'; beep(660, .09); sync(); } }
   function watchShips(dt) {
     const L = ui.look, half = (ui.high ? N.scope.highDegrees : N.scope.lowDegrees) / 2, off = o => Math.abs(diff(ui.brg, bearing(S.own, o)));
     if (off(S.tgt) < half) L.inView += ui.high ? dt : dt * .4; if (off(S.esc) < half) L.escView += dt;
@@ -117,8 +124,10 @@
     } else if (on) for (let n = dt; n > 0; n -= .1) Sim.step(S, Math.min(.1, n));
     if (S.scope.up && !ui.visible && S.scope.seconds > N.scope.raiseSeconds) { ui.visible = true; ui.lastSync = 0; }
     if (S.deep != null && ui.scopeOpen) closeScope();
+    if (S.blind && ui.scopeOpen && ui.visible) { ui.visible = false; beep(90, .7, .4, 'sawtooth'); if (!ui.look.mark) closeScope(); }
     if (ui.scopeOpen && S.scope.up && ui.visible) { turnScope(dt); watchShips(dt); }
     if (S.alarm != null && !alarmed) beep(420, .5, .1, 'square');
+    if (S.newSalvo) { S.newSalvo = false; beep(70, .35, .25, 'square'); }
     if (S.newHit) { S.newHit = false; beep(52, 1.4, .5, 'triangle'); beep(38, 1.8, .4, 'sawtooth'); }
     if (S.phase === 'over' && !ui.ended) { ui.ended = true; sync(); finish(); }
     if (on && (clock - ui.lastSync > .15 || seen < S.msgs.length)) sync();
@@ -143,14 +152,17 @@
   }
   function finish() {
     ui.scopeOpen = false; sync(); const r = Sim.summary(S); r.playMinutes = +(ui.played / 60).toFixed(1); log.push(r); try { localStorage.setItem(KEY, JSON.stringify(log.slice(-200))); } catch { /* kept for this visit only */ }
-    $('result').textContent = HEAD[S.outcome];
+    $('result').textContent = S.esc.sinkAt && S.outcome !== 'sunk' && S.outcome !== 'damaged' ? 'Escort sunk, freighter got away' : HEAD[S.outcome];
     const how = { forced: 'The escort reached you before you got clear.', deep: S.alarm != null ? 'You went deep with the escort hunting you.' : 'You went deep unseen.', empty: 'You emptied the bow tubes.', escaped: 'He got out of reach.', sunk: 'You stayed to see the end of it.' }[S.ended];
     const sure = S.outcome === 'sunk' ? { seen: ' You saw him go down.', heard: ' Sonar heard him break up.' }[S.confirmed] || " You left before you could confirm it, so you'd have to report it as probable." : '';
-    const by = { scope: ' The scope gave you away.', wake: ' The torpedo wakes gave you away.', hit: ' The explosion told him you were there.', surface: ' You were seen on the surface.' }[S.alarmHow] || '';
-    $('why').textContent = S.shots.length ? `${S.whyText} ${how}${sure}${by}` : S.whyText + by;
+    const A = S.alarmInfo, by = { scope: A && ` The scope gave you away: ${A.knots.toFixed(0)} knots, ${A.seconds < 3 ? 'just as the scope went up' : `scope up ${Math.round(A.seconds)} seconds`}, escort at ${yd(A.range)} yards, ${S.sea} sea.`, wake: ' The torpedo wakes gave you away.', hit: ' The explosion told him you were there.', surface: ' You were seen on the surface.' }[S.alarmHow] || '';
+    const guns = S.blind ? ' His guns wrecked the scope.' : '', foe = S.esc.sinkAt && S.shot?.who !== 'escort' ? ' You sank the escort.' : '';
+    $('why').textContent = (S.shots.length ? `${S.whyText} ${how}${sure}${by}` : S.whyText + by) + guns + foe;
     const T = [];
-    for (const [i, s] of S.shots.entries()) T.push(table(`${S.shots.length > 1 ? `Salvo ${i + 1}` : 'When you fired'}: ${s.count} torpedo${s.count > 1 ? 'es' : ''}, ${s.hits} hit${s.hits === 1 ? '' : 's'}. ${S.shots.length > 1 ? s.whyText : ''}`, ['', 'Your plot', 'The truth'], [['Range', yd(s.est.range), yd(s.real.range)], ['Angle on the bow', side(s.est.aob), side(s.real.aob)], ['Speed', s.est.speed.toFixed(1) + ' knots', s.real.speed.toFixed(1) + ' knots']]));
+    for (const [i, s] of S.shots.entries()) T.push(table(`${S.shots.length > 1 ? `Salvo ${i + 1}` : 'When you fired'}${s.who === 'escort' ? ' at the escort' : ''}: ${s.count} torpedo${s.count > 1 ? 'es' : ''}, ${s.hits} hit${s.hits === 1 ? '' : 's'}. ${S.shots.length > 1 ? s.whyText : ''}`, ['', 'Your plot', 'The truth'], [['Range', yd(s.est.range), yd(s.real.range)], ['Angle on the bow', side(s.est.aob), side(s.real.aob)], ['Speed', s.est.speed.toFixed(1) + ' knots', s.real.speed.toFixed(1) + ' knots']]));
     if (S.looks.length + S.removed.length) T.push(table('Your looks', ['Time', 'Range you called', 'True range', 'Angle you called', 'True angle'], [...S.looks, ...S.removed].sort((a, b) => a.t - b.t).map(l => [Plot.stamp(S, l.t) + (S.removed.includes(l) ? ' (removed)' : ''), yd(l.range), yd(l.truth.range), side(l.aob), side(l.truth.aob)])));
+    const Z = S.tgt.zigs.filter(z => z > (S.looks[0]?.t ?? 1e9)), mine = Sim.calledZigs(S);
+    if (Z.length || mine.length) T.push(table('Zigs', ['', 'Times'], [['He zigged', Z.map(z => Plot.stamp(S, z)).join(', ') || 'Never'], ['You called', mine.map(z => Plot.stamp(S, z)).join(', ') || 'None']]));
     $('truth').replaceChildren(...T);
     const n = log.length, hit = log.filter(x => x.hits > 0).length, avg = log.reduce((t, x) => t + (x.playMinutes || 0), 0) / n;
     $('tally').textContent = `This attack: ${r.looks} looks, scope up ${r.scopeSeconds} seconds, ${r.playMinutes} minutes to play. So far: ${hit} of ${n} attacks hit, ${avg.toFixed(1)} minutes each on average.`;
@@ -162,31 +174,37 @@
   $('course').oninput = e => order(+e.target.value, S.orders.speed); $('speed').oninput = e => order(S.orders.course, +e.target.value);
   for (const b of document.querySelectorAll('[data-c]')) b.onclick = () => order(S.orders.course + +b.dataset.c, S.orders.speed);
   $('depth').onclick = () => { S.orders.depth = S.orders.depth === 'scope' ? 'surface' : 'scope'; sync(); };
-  $('look').onclick = openScope; $('shoot').onclick = () => { ui.fan = true; sync(); }; $('noFire').onclick = () => { ui.fan = false; sync(); };
+  $('look').onclick = openScope; $('shoot').onclick = () => { ui.fan = true; ui.aim = 'target'; sync(); };
+  const snap = () => { if (!S.tubes || S.esc.sinkAt || !Sim.aimOn(S, 'escort')) return; if (ui.scopeOpen) closeScope(); ui.keep = [ui.count, ui.spread]; ui.aim = 'escort'; ui.fan = true; ui.count = N.snapshot.count; ui.spread = N.snapshot.spread; sync(); };
+  $('snap').onclick = $('snapScope').onclick = snap; $('callZig').onclick = () => { Sim.callZig(S); sync(); };
+  const unsnap = () => { if (ui.aim === 'escort' && ui.keep) [ui.count, ui.spread] = ui.keep; ui.fan = false; ui.aim = 'target'; };
+  $('noFire').onclick = () => { unsnap(); sync(); };
   $('next').onclick = () => { ui.fast = ui.fast > 0 ? 0 : N.turnSeconds; ui.fan = false; sync(); };
   $('deep').onclick = $('deepNow').onclick = () => { ui.fast = 0; Sim.dive(S); sync(); };
   $('pause').onclick = $('resume').onclick = () => { ui.paused = !ui.paused; ui.drag = null; for (const id of ['orders', 'estimate', 'firing']) $(id).inert = ui.paused; sync(); };
-  $('rub').onclick = () => { Sim.removeLook(S, ui.menu); ui.menu = null; sync(); }; $('keep').onclick = () => { ui.menu = null; sync(); };
-  for (const [k, t, col, st] of [['calls', 'Your calls', Plot.CALL, 'solid'], ['track', 'Track from your calls', Plot.RED, 'dashed'], ['sonar', 'Sonar bearings', Plot.BLUE, 'dotted'], ['escort', 'Escort sightings', Plot.GOLD, 'solid']]) {
+  $('rub').onclick = () => { Sim.removeLook(S, ui.menu.i, ui.menu.who); ui.menu = null; sync(); }; $('zigCall').onclick = () => { Sim.setZig(S, ui.menu.i, !S.looks[ui.menu.i].zig); ui.menu = null; sync(); }; $('keep').onclick = () => { ui.menu = null; sync(); };
+  for (const [k, t, col, st] of [['calls', 'Your calls', Plot.CALL, 'solid'], ['track', 'Target track, from your calls', Plot.RED, 'dashed'], ['sonar', 'Sonar bearings', Plot.BLUE, 'dotted'], ['escort', 'Escort', Plot.GOLD, 'solid']]) {
     const b = document.createElement('button'), i = document.createElement('i'); i.style.borderTopColor = col; i.style.borderTopStyle = st; b.append(i, t); b.setAttribute('aria-pressed', true); b.onclick = () => { ui.show[k] = !ui.show[k]; b.setAttribute('aria-pressed', ui.show[k]); }; $('layers').append(b);
   }
   $('mark').onclick = markNow; $('down').onclick = downScope; $('power').onclick = () => { ui.high = !ui.high; sync(); };
   $('range').oninput = $('angle').oninput = () => sync();
-  $('plotIt').onclick = () => { if (!ui.look?.mark) return; Sim.plotLook(S, ui.look.mark, rangeOf(+$('range').value), +$('angle').value); closeScope(); ui.auto = true; };
+  for (const b of $('who').querySelectorAll('button')) b.onclick = () => { ui.look.who = b.dataset.v; sync(); }; $('newLeg').onclick = () => { ui.look.zig = !ui.look.zig; sync(); };
+  $('plotIt').onclick = () => { if (!ui.look?.mark) return; Sim.plotLook(S, ui.look.mark, rangeOf(+$('range').value), +$('angle').value, { who: ui.look.who, zig: ui.look.zig }); closeScope(); ui.auto = true; };
   $('discard').onclick = closeScope;
-  $('fire').onclick = () => { if (Sim.fire(S, ui.count, ui.spread)) { ui.fan = false; beep(180, .25, .15); sync(); } };
+  $('fire').onclick = () => { if (Sim.fire(S, ui.count, ui.spread, ui.aim)) { unsnap(); beep(180, .25, .15); sync(); } };
   const pick = (box, items, set) => box.append(...items.map(([v, t]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = t; b.onclick = () => { set(v); sync(); }; return b; }));
   pick($('count'), Array.from({ length: N.torpedo.tubes }, (_, i) => [i + 1, i + 1]), v => ui.count = v);
   pick($('spread'), Object.entries(N.torpedo.spreads).map(([k]) => [k, k[0].toUpperCase() + k.slice(1)]), v => ui.spread = v);
 
   const plot = $('plot'), at = e => { const r = e.currentTarget.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const pull = p => { const w = Plot.toWorld(view, p), r = dist(S.own, w); const max = S.orders.depth === 'surface' ? N.boat.surfaceMax : N.boat.submergedMax; ui.drag = { course: Math.round(bearing(S.own, w)) % 360, speed: clamp(Math.round(r / Plot.arrowYards(1) * 2) / 2, 0, max) }; sync(); };
-  const callAt = p => { let best = -1, d = 22; S.looks.forEach((l, i) => { const q = Plot.toScreen(view, l), r = Math.hypot(p.x - q.x, p.y - q.y); if (r < d) { d = r; best = i; } }); return best; };
-  plot.oncontextmenu = e => { e.preventDefault(); const i = callAt(at(e)); ui.menu = i < 0 ? null : i; sync(); };
+  const callAt = p => { let best = null, d = 22; S.looks.forEach((l, i) => { const q = Plot.toScreen(view, l), r = Math.hypot(p.x - q.x, p.y - q.y); if (r < d) { d = r; best = { who: 'target', i }; } });
+    const l = S.escLooks.at(-1); if (l && ui.show.escort) { const q = Plot.toScreen(view, l), r = Math.hypot(p.x - q.x, p.y - q.y); if (r < d) best = { who: 'escort', i: S.escLooks.length - 1 }; } return best; };
+  plot.oncontextmenu = e => { e.preventDefault(); ui.menu = callAt(at(e)); sync(); };
   plot.onpointerdown = e => {
     if (e.button === 2) return; ui.menu = null;
     const p = at(e), me = Plot.toScreen(view, S.own), tip = Plot.toScreen(view, Sim.go(S.own, S.orders.course, Plot.arrowYards(S.orders.speed))), near = q => Math.hypot(p.x - q.x, p.y - q.y) < 26;
-    plot.setPointerCapture(e.pointerId); if ((near(tip) || near(me)) && S.deep == null) pull(near(tip) ? tip : p); else { if (e.pointerType !== 'mouse' && callAt(p) >= 0) { ui.menu = callAt(p); sync(); return; } ui.pan = { p, x: view.x, y: view.y }; }
+    plot.setPointerCapture(e.pointerId); if ((near(tip) || near(me)) && S.deep == null) pull(near(tip) ? tip : p); else { if (e.pointerType !== 'mouse' && callAt(p)) { ui.menu = callAt(p); sync(); return; } ui.pan = { p, x: view.x, y: view.y }; }
   };
   plot.onpointermove = e => { const p = at(e); if (ui.drag) pull(p); else if (ui.pan) { ui.auto = false; view.x = ui.pan.x - (p.x - ui.pan.p.x) / view.k; view.y = ui.pan.y + (p.y - ui.pan.p.y) / view.k; } };
   plot.onpointerup = plot.onpointercancel = () => { if (ui.drag) { const d = ui.drag; ui.drag = null; order(d.course, d.speed); } ui.pan = null; };
@@ -200,10 +218,10 @@
   const spin = e => { if (e.buttons || e.type === 'pointerdown') { const r = $('aob').getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height * .45; $('angle').value = Math.round(diff(0, 180 - Math.atan2(x, -y) / D)); sync(); } };
   $('aob').onpointerdown = e => { $('aob').setPointerCapture(e.pointerId); spin(e); }; $('aob').onpointermove = spin;
   addEventListener('keydown', e => {
-    if (!ui.scopeOpen) return; if (e.target.type === 'range') { if (e.code !== 'Space' && e.key.toLowerCase() !== 'z' && e.key.toLowerCase() !== 'x') return; }
+    if (!ui.scopeOpen) return; if (e.target.type === 'range') { if (e.code !== 'Space' && e.key.toLowerCase() !== 'z' && !['x', 's'].includes(e.key.toLowerCase())) return; }
     if (e.key.startsWith('Arrow')) { held[e.key] = true; e.preventDefault(); }
     else if (e.code === 'Space') { e.preventDefault(); if (e.target.tagName === 'BUTTON') e.target.blur(); if (!e.repeat) markNow(); }
-    else if (e.repeat) return; else if (e.key.toLowerCase() === 'z') $('power').click(); else if (e.key.toLowerCase() === 'x' && S.scope.up) downScope();
+    else if (e.repeat) return; else if (e.key.toLowerCase() === 'z') $('power').click(); else if (e.key.toLowerCase() === 's' && !$('snapScope').hidden) snap(); else if (e.key.toLowerCase() === 'x' && S.scope.up) downScope();
   });
   addEventListener('keyup', e => { delete held[e.key]; }); addEventListener('blur', () => { for (const k in held) delete held[k]; });
 
@@ -217,9 +235,9 @@
 
   // Keep an attack going if the page is updated under the player.
   const hot = globalThis.claude?.hot, begin = data => {
-    start(); if (data?.S?.phase === 'live') { S = data.S; S.scope.up = false; ui.played = data.played || 0; seen = 0; $('log').replaceChildren(); sync(true); } else $('intro').showModal();
+    start(); if (data?.S?.phase === 'live' && data.v === 3) { S = data.S; S.scope.up = false; ui.played = data.played || 0; seen = 0; $('log').replaceChildren(); sync(true); } else $('intro').showModal();
     Plot.fitTo(view, Plot.interesting(S)); requestAnimationFrame(frame);
   };
-  hot?.snapshot(() => ({ S, played: ui?.played })); hot?.ready ? hot.ready(begin) : begin(hot?.data);
+  hot?.snapshot(() => ({ v: 3, S, played: ui?.played })); hot?.ready ? hot.ready(begin) : begin(hot?.data);
   globalThis.Game = { get S() { return S; }, get ui() { return ui; }, start, view };
 }

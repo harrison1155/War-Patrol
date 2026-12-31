@@ -165,7 +165,7 @@ A throwaway mockup of the periscope view and the plot is in `mockups/attack-look
 
 Harry's verdict (17 Dec 2026): a good start, and the real-time periscope works. **In version 1** (Harry's call): authentic ship silhouettes based on real ship types, and proper explosion and sinking animations. Build them after the core loop is fun.
 
-### Milestone 1 as built (round two, 31 Dec 2026)
+### Milestone 1 as built (round three, 31 Dec 2026)
 
 [Playable link](https://claude.ai/artifact/DJQ8MqVVhkTGV1BBUx9JxU), private to Harry. Harry played round one and called it "the bones of something interesting". Lining up your calls with the truth is "awesome core gameplay", so protect it.
 
@@ -179,8 +179,18 @@ Harry's verdict (17 Dec 2026): a good start, and the real-time periscope works. 
 - **Every torpedo's wake adds a little risk** of being seen.
 - **After firing you can steer, look and fire again** while the escort hunts.
 
+**Added in round three, all Harry's calls**
+
+- **Two contacts, named Target and Escort.** Each has its own calls, track and speed. The target is the focus of the plot. The escort is drawn faintly, with only his latest call, until he hunts you or you aim at him.
+- **Only the captain calls a zig.** Sonar and the XO hint, and can be wrong. A called zig is marked on the track with its time and starts a new leg. Earlier calls still count towards his speed, but not his new course. If you never call it, the plot averages his old and new courses together.
+- **Scope risk climbs steadily, and faster after 30 seconds.** It also depends on your speed, the distance, the sea and the sky. With the escort at 2,000 yards on a clear, calm day, the chance of being seen is about 6% after 10 seconds, 18% after 30, and 44% after 60.
+- **The escort's guns.** He fires at the scope inside 2,000 yards if he has seen it. A hit wrecks the scope and you are blind. Depth charges come next, in milestone 2.
+- **A snapshot at the escort, to survive.** Three torpedoes, tight, aimed on your last sighting as if he's coming straight at you. He may see the wakes and turn away.
+
 **Claude's working choices, for Harry to change**
 
+- One hit sinks the escort. Sea and sky are drawn at random for each attack; a rough sea hides the scope but makes the marks harder to read.
+- He turns 36 to 60 degrees at each zig, more than in round two, so that missing one matters.
 - One hit cripples the freighter and two sink him. Six bow torpedoes, no reloading.
 - The escort goes to where he last saw you, or where the wakes began, then slows down and circles outward, listening. Moving away from the firing point works.
 - The attack ends when you go deep, the escort reaches you, or he sinks. Depth charges are milestone 2.

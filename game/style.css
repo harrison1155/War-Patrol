@@ -61,6 +61,7 @@ header{align-items:center}#pause{min-height:36px;font-size:16px;padding:0 10px}#
 #covers{font-size:15px}
 #marks{grid-template-columns:repeat(5,minmax(0,1fr))}#marks div{padding:3px 6px}#marks dd{font-size:15px}
 #call{min-height:46px;font:17px/1.35 "Courier Prime",monospace;text-align:center;max-width:60ch}
+.row:has(>[hidden]:only-child){display:none}#newLeg[aria-pressed=true]{background:var(--ink);color:var(--steel)}.hinted{border-color:var(--go);color:var(--go)}
 #fireWhy{min-height:24px;font-weight:500}
 #log{font:15px/1.4 "Courier Prime",Courier,monospace;border-top:1px solid var(--line);padding-top:10px;gap:7px}
 #log p:not(:nth-child(-n+3)){color:var(--dim)}

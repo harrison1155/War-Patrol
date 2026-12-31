@@ -175,7 +175,7 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 
 ### Milestone 1: the ugly approach (core loop, part 1)
 
-**Status: round two built 31 Dec 2026 from Harry's feedback, waiting for his next playtest.** What changed is in DESIGN.md, "Milestone 1 as built". Steering and follow-up shots after firing were moved up from milestone 2; depth charges were not. [Playable link](https://claude.ai/artifact/DJQ8MqVVhkTGV1BBUx9JxU) (private to Harry). None of the "done when" checks can be ticked until Harry has played it. Simulated results are in section 8.
+**Status: round three built 31 Dec 2026 from Harry's feedback, waiting for his next playtest.** What changed is in DESIGN.md, "Milestone 1 as built". Steering and follow-up shots after firing were moved up from milestone 2; depth charges were not. [Playable link](https://claude.ai/artifact/DJQ8MqVVhkTGV1BBUx9JxU) (private to Harry). None of the "done when" checks can be ticked until Harry has played it. Simulated results are in section 8.
 
 **Goal:** find out whether the approach and the shot are fun with nothing but boxes, lines and text.
 
@@ -316,19 +316,22 @@ These are **starting proposals** for Harry to change. Results get reported again
 
 Losing the boat returns the player to the save before that attack, so a loss costs one attack, not a patrol.
 
-**Milestone 1 round two, simulated (31 Dec 2026).** 1,000 attacks for each kind of captain, from `node tools/playtest.js 1000`. These are computer players with set habits, not people. They show the rules reward the right things, not that the game is fun.
+**Milestone 1 round three, simulated (31 Dec 2026).** 1,000 attacks for each kind of captain, from `node tools/playtest.js 1000`. These are computer players with set habits, not people. They show the rules reward the right things, not that the game is fun.
 
 | Captain | Hit | Sunk | Reached by the escort |
 | --- | --- | --- | --- |
-| Good, fires four (target: about half hit) | 54% | 39% | 4% |
-| Good, fires three and saves three | 56% | 30% | 4% |
-| New player, rougher estimates | 33% | 17% | 4% |
-| Fires too early | 30% | 12% | 1% |
-| Looks somewhat too much | 20% | 14% | 4% |
-| Looks far too much | 3% | 1% | 3% |
-| Good, but stays too long after firing | 58% | 36% | 23% |
+| Good, fires four (target: about half hit) | 52% | 37% | 5% |
+| Good, fires three and saves three | 52% | 28% | 4% |
+| Same estimates, never calls a zig | 42% | 20% | 4% |
+| New player, rougher estimates | 33% | 17% | 5% |
+| Fires too early | 28% | 12% | 1% |
+| Looks somewhat too much | 21% | 14% | 4% |
+| Looks far too much | 5% | 1% | 3% |
+| Good, but stays too long after firing | 53% | 34% | 19% |
 
-The number of torpedoes is now a real choice. From 500 attacks each: firing one sinks him 16% of the time and the wake is seen in 13% of attacks. Firing six sinks him 39% of the time, with the wake seen in 28%.
+- **Snapshots at the escort** sink him 26% of the time (218 fired). That may be generous.
+- **Hits by torpedo run, single salvos:** under 1,000 yards 88%, 1,000s 82%, 2,000s 76%, 3,000s 45%, 4,000s 24%.
+- **Escort guns** fire in 19% of a good captain's attacks and wreck the scope in 2%.
 
 ---
 
