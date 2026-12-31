@@ -160,7 +160,7 @@ Harry answered the boat, map and port questions on 30 Dec 2026. The answers are 
 
 - The list of about five either-or choices per visit, and what the player gets when a good officer is promoted off the boat.
 
-**Art direction** is being settled separately. Harry's direction is pixel art that is denser, more detailed and more serious than Automotive Icon. The sizes of the cross-section, silhouettes and milestone 10 get checked again once Harry has judged the style test.
+**Art direction** is in DESIGN.md. Harry approved the periscope look on 30 Dec 2026 and the crew portraits as a good start, with more variation to come later. No boat room has been drawn yet, so the sizes of the cross-section, silhouettes and milestone 10 still need checking again.
 
 ---
 
@@ -170,8 +170,8 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 
 ### Milestone 0: pre-production (in progress)
 
-- **Done:** this paper, vision, three-patrol arc, attack design, periscope look test, done line, direction for the boat, map and port.
-- **Left:** the art style test; a few technical setup choices (section 7).
+- **Done:** this paper, vision, three-patrol arc, attack design, periscope look test, pixel style test, done line, direction for the boat, map and port.
+- **Left:** a few technical setup choices (section 7).
 
 ### Milestone 1: the ugly approach (core loop, part 1)
 
@@ -339,7 +339,7 @@ The number of torpedoes is now a real choice. From 500 attacks each: firing one 
 - **Done line:** agreed, with all three patrols.
 - **Losing the boat:** reload the last save. The game saves between attacks.
 - **What was missing:** the rooms and what each is for, now in DESIGN.md. Voice acting is out for good.
-- **Art direction:** denser pixel art, being settled separately.
+- **Art direction:** periscope style approved; crew portraits approved as a good start, with more variation later (see DESIGN.md). Still open: the look of the boat's rooms. Twenty test portraits exist, built from swappable parts, so the full set is now small.
 - **Hand-built or rule-built attacks:** rules for most, built from each patrol's period and region. The famous moments, such as the Namkwan raid and the Woleai rescue, are made by hand.
 - **Officer titles:** XO and Navigator, Engineer, Torpedo and Gunnery Officer, Communications Officer.
 - **Named key sailors:** three or four, as well as the officers.
