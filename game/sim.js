@@ -342,14 +342,26 @@ globalThis.Sim = (() => {
   }
   // How wrong the solution can be with this spread still catching him.
   function coverage(S, count, spread) {
-    const p = project(S.sol, S.t), L = N.freighter.length, w = count > 1 ? N.torpedo.spreads[spread] * L : 0, reach = (w + L) / 2;
-    const est = { ...p, course: S.sol.course, speed: S.sol.speed }, aim = intercept(S.own, est, est.course, est.speed);
-    const miss = real => Math.abs(crossing(S.own, aim.course, t => ({ ...go(real, real.course, real.speed * KT * t), course: real.course })));
-    const upTo = (make, step, max) => { let e = 0; while (e < max && miss(make(e + step)) < reach && miss(make(-e - step)) < reach) e += step; return e; };
+    const p = project(S.sol, S.t), L = N.freighter.length, w = count > 1 ? N.torpedo.spreads[spread] * L : 0;
+    const est = { ...p, course: S.sol.course, speed: S.sol.speed };
+    const aims = fan(count, spread).map(off => intercept(S.own, go(p, est.course, off), est.course, est.speed).course);
+    const caught = real => aims.some(a => wouldHit(S.own, a, real));
+    const upTo = (make, step, max) => { let e = 0; while (e < max && caught(make(e + step)) && caught(make(-e - step))) e += step; return e; };
     return {
       width: w, gap: count > 1 && w / (count - 1) > L * 1.02,
       speed: upTo(e => ({ ...est, speed: est.speed + e }), 0.1, 8), angle: upTo(e => ({ ...est, course: est.course + e }), 0.5, 45),
     };
+  }
+  // Does a straight torpedo pass through a steadily moving hull?
+  function wouldHit(from, course, ship) {
+    const V = N.torpedo.speed * KT, q = local(ship, from), a = (course - ship.course) * D;
+    const legs = [[q.along, V * Math.cos(a) - ship.speed * KT, N.freighter.length / 2], [q.across, V * Math.sin(a), N.freighter.beam / 2]];
+    let t0 = 0, t1 = N.torpedo.maxRun / V;
+    for (const [x, v, half] of legs) {
+      if (Math.abs(v) < 1e-9) { if (Math.abs(x) > half) return false; continue; }
+      const u = (-half - x) / v, z = (half - x) / v; t0 = Math.max(t0, Math.min(u, z)); t1 = Math.min(t1, Math.max(u, z));
+    }
+    return t0 <= t1;
   }
   // Where a straight torpedo crosses a ship's centreline: yards ahead of amidships.
   function crossing(from, course, shipAt) {

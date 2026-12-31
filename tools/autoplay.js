@@ -13,7 +13,7 @@ globalThis.autoplay = async seed => {
     if (!Game.ui.scopeOpen) break;
     $('mark').click(); $('down').click(); const S = Game.S, r = dist(S.own, S.tgt) * Math.exp(g() * .12);
     set('range', 1000 * Math.log(r / 500) / Math.log(28)); set('angle', Math.round(aobOf(S.tgt, S.own) + g() * 10)); $('plotIt').click(); await wait(.3);
-    if (S.looks.length === 2 && notes.push('removed a call')) { Game.ui.menu = 0; $('rub').click(); }
+    if (S.looks.length === 3 && !S.removed.length && notes.push('removed a call')) { Game.ui.menu = 0; $('rub').click(); }
     const k = shotPlan(S);
     if (k.ok && S.looks.length > 1 && (k.run < 2200 || S.alarm != null)) {
       $('shoot').click(); await wait(.4); $('count').querySelector('[data-v="3"]').click(); await wait(.2);
