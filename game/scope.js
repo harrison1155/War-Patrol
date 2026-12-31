@@ -33,8 +33,8 @@ globalThis.Scope = (() => {
       for (let x = cx - R + off - sp * 4; x < cx + R; x += sp * 4) { c.moveTo(x, y); c.lineTo(x + sp, y); } c.stroke();
     }
     const ships = [[S.tgt, SHIPS.freighter], [S.esc, SHIPS.escort]].sort((a, b) => dist(S.own, b[0]) - dist(S.own, a[0]));
-    for (const [o, shape] of ships) ship(c, S.own, o, shape, ui.brg, cx, hor, px, time);
-    if (S.hitAt != null) blast(c, S, ui, cx, hor, px);
+    for (const [o, shape] of ships) ship(c, S.own, o, shape, ui.brg, cx, hor, px, time, S.t);
+    if (S.tgt.hits) blast(c, S, ui, cx, hor, px);
     // Wires and marks
     c.strokeStyle = '#0b1010cc'; c.fillStyle = '#0b1010'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(cx, cy - R); c.lineTo(cx, cy + R); c.moveTo(cx - R, hor); c.lineTo(cx + R, hor); c.stroke();
     c.font = '600 14px Barlow, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
@@ -53,12 +53,14 @@ globalThis.Scope = (() => {
     const sec = S.scope.seconds, hot = sec > N.scope.safeSeconds; c.fillStyle = hot ? '#e2654f' : '#e6e8e1'; c.font = '700 34px "Barlow Condensed", sans-serif'; c.textAlign = 'left'; c.fillText(Math.floor(sec) + 's', Math.max(12, cx - R), Math.max(28, cy - R + 20));
   }
 
-  function ship(c, eye, o, shape, brg, cx, hor, px, time) {
+  function ship(c, eye, o, shape, brg, cx, hor, px, time, now) {
+    const down = o.sinkAt ? 1.5 + (now - o.sinkAt) * .32 : o.hits ? 1.5 : 0, trim = o.sinkAt ? Math.min(.16, (now - o.sinkAt) * .0025) : o.hits ? .01 : 0; if (down > 32) return;
     const d = dist(eye, o); if (d < 1 || Math.abs(diff(brg, bearing(eye, o))) > 40) return;
     const sn = Math.sin(o.course * D), cs = Math.cos(o.course * D), haze = 1 - Math.exp(-d / 14000);
     const at = (a, s, z) => {
       const x = o.x + sn * a + cs * s - eye.x, y = o.y + cs * a - sn * s - eye.y, r = Math.hypot(x, y);
-      return { x: cx + diff(brg, norm(Math.atan2(x, y) / D)) * px, y: hor - Math.atan((z - EYE) / r) / D * px, r };
+      const top = Math.max(0, z ? z - down + a * trim : 0); // settling by the stern
+      return { x: cx + diff(brg, norm(Math.atan2(x, y) / D)) * px, y: hor - Math.atan((top - EYE) / r) / D * px, r };
     };
     const prism = m => {
       const n = m.pts.length, faces = [];
@@ -82,12 +84,12 @@ globalThis.Scope = (() => {
     parts.sort((a, b) => b.r - a.r).forEach(p => p.go());
     for (const [a, z] of shape.cranes) { const b = at(a, 0, 9), l = at(a - 14, 0, z + 5), r = at(a + 14, 0, z + 5); c.strokeStyle = dark; c.lineWidth = Math.max(.8, .4 / d / D * px); c.beginPath(); c.moveTo(l.x, l.y); c.lineTo(b.x, b.y); c.lineTo(r.x, r.y); c.stroke(); }
     // Bow wave: the giveaway for which end is which
-    const f = at(shape.hull.pts[0][0] + 2, 0, 0), sz = 2.6 * o.speed / 10 / d / D * px, st = at(shape.hull.pts[0][0] - 24, 0, 0); c.fillStyle = css(mix([236, 240, 238], SKY, haze * .7));
+    if (o.speed < 1) return; const f = at(shape.hull.pts[0][0] + 2, 0, 0), sz = 2.6 * o.speed / 10 / d / D * px, st = at(shape.hull.pts[0][0] - 24, 0, 0); c.fillStyle = css(mix([236, 240, 238], SKY, haze * .7));
     c.beginPath(); c.moveTo(f.x, f.y + 1); c.lineTo(f.x + (st.x - f.x) * .25, f.y - sz * (1 + .15 * Math.sin(time * 5))); c.lineTo(st.x, st.y + 1); c.lineTo(f.x + (f.x - st.x) * .1 + sz, f.y + 1); c.lineTo(f.x - sz, f.y + 1); c.fill();
   }
   function blast(c, S, ui, cx, hor, px) {
     for (const k of S.torps) if (k.state === 'hit') {
-      const age = S.t - k.hitT; if (age > 14) continue; const d = dist(S.own, k), u = 1 / d / D * px, x = cx + diff(ui.brg, bearing(S.own, k)) * px, up = Math.min(1, age / 1.6) * 45 * Math.max(0, 1 - Math.max(0, age - 4) / 10);
+      const age = S.t - k.hitT; if (age > 14) continue; const at = Sim.go(S.tgt, S.tgt.course, k.spot), d = dist(S.own, at), u = 1 / d / D * px, x = cx + diff(ui.brg, bearing(S.own, at)) * px, up = Math.min(1, age / 1.6) * 45 * Math.max(0, 1 - Math.max(0, age - 4) / 10);
       c.fillStyle = `rgba(235,240,238,${Math.max(0, .92 - age / 14)})`; c.beginPath(); c.moveTo(x - 9 * u, hor + 2); c.lineTo(x - 5 * u, hor - up * u); c.lineTo(x + 5 * u, hor - up * u * .92); c.lineTo(x + 9 * u, hor + 2); c.fill();
     }
   }

@@ -5,7 +5,7 @@
 // docs/DESIGN.md, Attack sources). "TUNED" means it was picked by simulation
 // to reach the targets in docs/MILESTONES.md section 8.
 globalThis.NUMBERS = {
-  turnSeconds: 180,          // Harry's call: one turn is 3 minutes
+  turnSeconds: 180,          // the speed-up button jumps this far (Harry's call)
 
   start: {
     range: [9500, 12500],    // how far away the freighter is first sighted
@@ -57,17 +57,34 @@ globalThis.NUMBERS = {
   // How likely you are to be seen, each second the scope is up:
   // base x e^(-range / fade), then multiplied for speed and for long looks.
   spotted: {
-    base: 0.0135, fade: 1700,         // TUNED
+    base: 0.0095, fade: 2600,         // TUNED: long looks from far off now cost something
     freighterShare: 0.35,             // merchant lookouts are less alert
     feather: [[3, 1], [5, 1.8], [7, 3], [99, 5]], // up to this speed, multiply by
     longLook: 3,                      // multiplier after safeSeconds
-    surfaceAt: 10000, surfaceBase: 0.0006, surfaceFade: 1400,
-    alarmSeconds: 90,                 // real time you have to fire or go deep
-    graceSeconds: 20,                 // you always get at least this long
-    forcedDeepRange: 700,             // escort this close: no choice left
+    // Harry's call: surfaced by day is as good as seen. This is about 65% in
+    // 3 minutes at 10,000 yards, and near certain at 8,000.
+    surfaceAt: 10000, surfaceBase: 0.006, surfaceFade: 1400,
+    alertFactor: 1.5,                 // they look harder once they know you're here
+    // Each running torpedo leaves a wake. Chance per second, per torpedo,
+    // fading with its distance from the lookouts. TUNED
+    wake: 0.0042, wakeFade: 900, wakeFreighterShare: 0.8,
   },
 
+  hunt: {                  // the escort after an alarm
+    firingPointError: 350,   // how well an explosion tells him where you fired from
+    arrive: 250,             // this close to the spot, he starts to search
+    searchSpeed: 10, searchStart: 250, searchGrow: 2.2, searchTurn: 1.6, // yards and degrees a second
+    // He can only listen when he slows down. He hears you inside
+    // hear + hearPerKnot x (your speed above 2 knots). GUESS: ask Harry
+    hear: 500, hearPerKnot: 350, hearChance: 0.02,
+    dropRange: 300,          // with contact and this close, he drops: attack over
+    graceSeconds: 20, contactFor: 40,
+  },
+
+  damage: { hitsToSink: 2, crippledSpeed: 3.5, breakUpAfter: 60 },
+
   sonar: {
+    every: 60, speakEvery: 180, huntedEvery: 20,  // seconds between bearings
     error: 3, errorPer1000: 0.35,     // degrees; gets worse with range
     maxOwnSpeed: 5,                   // faster than this and you're deaf
     openingRight: 0.88,               // how often "opening" or "closing" is right
@@ -93,5 +110,5 @@ globalThis.NUMBERS = {
     spreads: { tight: 0.8, medium: 1.4, wide: 2.0 },
   },
 
-  escape: { maxTurns: 30, lostRange: 15000, passedAngle: 100, passedRange: 6500 },
+  escape: { maxMinutes: 90, lostRange: 15000, passedAngle: 100, passedRange: 6500 },
 };

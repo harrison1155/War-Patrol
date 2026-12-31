@@ -1,8 +1,8 @@
 // Draws the tactical plot: pencil on chart paper. It never shows the truth
 // during an attack, only what the crew could know.
 globalThis.Plot = (() => {
-  const { go, dist, bearing, project, brg3, KT, fan, intercept, D } = Sim, N = NUMBERS;
-  const TURNS = 5, INK = '#2c2f30', RED = '#a83a26', BLUE = '#2f5c8f', GOLD = '#80611a';
+  const { go, dist, bearing, project, brg3, stamp, KT, fan, intercept, D } = Sim, N = NUMBERS;
+  const TURNS = 5, INK = '#2c2f30', RED = '#a83a26', BLUE = '#2f5c8f', GOLD = '#80611a', CALL = '#5a2f7d';
   const yd = n => (Math.round(n / 100) * 100).toLocaleString('en-US');
   const arrowYards = kn => kn * KT * N.turnSeconds * TURNS;
 
@@ -46,7 +46,6 @@ globalThis.Plot = (() => {
       if (kn * KT * N.turnSeconds * v.k > 13) text(c, i, p.x + dx * 2.7, p.y + dy * 2.7, color, '600 14px Barlow, sans-serif', 'center');
     }
   }
-  const stamp = (S, t) => { const m = S.clock + Math.floor(t / 60); return String(Math.floor(m / 60) % 24).padStart(2, '0') + String(m % 60).padStart(2, '0'); };
 
   function grid(c, v) {
     const step = [500, 1000, 2000, 5000].find(s => s * v.k > 60) || 10000;
@@ -73,35 +72,36 @@ globalThis.Plot = (() => {
       c.fillStyle = '#2f5c8f14'; c.strokeStyle = '#2f5c8f55'; c.beginPath(); c.moveTo(me.x, me.y); c.arc(me.x, me.y, r, a0, a1); c.closePath(); c.fill(); c.stroke();
     }
     // Sonar bearings, newest darkest
-    S.sonar.slice(-3).forEach((s, i, all) => {
+    if (ui.show.sonar) S.sonar.slice(-3).forEach((s, i, all) => {
       const age = all.length - 1 - i, al = ['cc', '55', '30'][age];
-      for (const [b, col, name, along] of [[s.tgt, BLUE, s.sight ? 'freighter' : 'slow screws', .44], [s.esc, GOLD, s.sight ? 'escort' : 'fast screws', .3]]) {
+      for (const [b, col, name, along] of [[s.tgt, BLUE, (s.sight ? 'lookouts ' : 'sonar ') + stamp(S, s.t), .44], [s.esc, GOLD, s.sight ? 'escort' : 'sonar, escort', .3]]) {
         const a = P(s), e = P(go(s, b, 14000)); line(c, a, e, col + al, 1.4, [3, 6]);
         if (!age) { const d = Math.min(Math.hypot(e.x - a.x, e.y - a.y), Math.min(w, h) * along), q = { x: a.x + Math.sin(b * D) * d, y: a.y - Math.cos(b * D) * d }; if (q.x > 50 && q.x < w - 50 && q.y > 10 && q.y < h - 10) text(c, name, q.x, q.y, col, '500 13px Barlow, sans-serif', 'center'); }
       }
     });
     // Looks
-    S.looks.forEach((l, i) => {
+    if (ui.show.calls) S.looks.forEach((l, i) => {
       const old = S.looks.length - 1 - i, a = P(l.own), b = P(l);
-      line(c, a, b, INK + (old ? '30' : '80'), 1.2);
-      line(c, { x: b.x - 5, y: b.y - 5 }, { x: b.x + 5, y: b.y + 5 }, INK + (old > 2 ? '66' : ''), 1.8); line(c, { x: b.x + 5, y: b.y - 5 }, { x: b.x - 5, y: b.y + 5 }, INK + (old > 2 ? '66' : ''), 1.8);
-      if (old < 4) text(c, stamp(S, l.t), b.x + 9, b.y - 9, INK + (old ? '99' : ''), '400 14px "Courier Prime", monospace');
+      line(c, a, b, CALL + (old ? '30' : '80'), 1.2);
+      line(c, { x: b.x - 6, y: b.y - 6 }, { x: b.x + 6, y: b.y + 6 }, CALL + (old > 2 ? '88' : ''), 2.4); line(c, { x: b.x + 6, y: b.y - 6 }, { x: b.x - 6, y: b.y + 6 }, CALL + (old > 2 ? '88' : ''), 2.4);
+      if (ui.menu === i) { c.strokeStyle = CALL; c.lineWidth = 2; c.beginPath(); c.arc(b.x, b.y, 13, 0, 7); c.stroke(); }
+      if (old < 4) text(c, (old ? '' : 'your call ') + stamp(S, l.t), b.x + 11, b.y - 10, CALL + (old ? 'aa' : ''), '700 14px "Courier Prime", monospace');
     });
-    S.escortMarks.slice(-3).forEach((e, i, all) => {
+    if (ui.show.escort) S.escortMarks.slice(-3).forEach((e, i, all) => {
       const p = P(e), al = i === all.length - 1 ? '' : '66'; c.strokeStyle = GOLD + al; c.lineWidth = 2; c.beginPath(); c.moveTo(p.x, p.y - 8); c.lineTo(p.x + 7, p.y + 6); c.lineTo(p.x - 7, p.y + 6); c.closePath(); c.stroke();
       text(c, 'escort ' + stamp(S, e.t), p.x + 11, p.y, GOLD + al, '400 14px "Courier Prime", monospace');
     });
     // The plot team's track for him
-    if (S.sol) {
+    if (S.sol && ui.show.track) {
       const p = project(S.sol, S.t), s = P(p), end = P(project(S.sol, S.t + N.turnSeconds * TURNS));
       line(c, P(S.sol), end, RED, 1.8, [9, 5]); ticks(c, v, p, S.sol.course, S.sol.speed, RED);
       const q = Sim.quality(S).level, rad = [0, 1100, 750, 450, 250][q] * v.k; // a smudge, not a measurement
       c.fillStyle = '#a83a2618'; c.beginPath(); c.arc(s.x, s.y, rad, 0, 7); c.fill();
-      hull(c, s, S.sol.course, 26, 10, '#cfcdbf', RED);
+      hull(c, s, S.sol.course, 26, 10, '#cfcdbf', RED); text(c, 'plot says he is here now', s.x + 14, s.y + 16, RED, '600 13px Barlow, sans-serif');
     }
     // Us
     poly(c, S.trail.own.map(t => P({ x: t[1], y: t[2] })).concat(me), INK, 2);
-    if (S.phase !== 'run' && !ui.fan) {
+    if (S.deep == null && !ui.fan) {
       const o = ui.drag || S.orders, tip = P(go(S.own, o.course, arrowYards(o.speed)));
       line(c, me, tip, INK, 2.2); ticks(c, v, S.own, o.course, o.speed, INK);
       c.fillStyle = '#d8b13c'; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.arc(tip.x, tip.y, 9, 0, 7); c.fill(); c.stroke();
@@ -116,7 +116,7 @@ globalThis.Plot = (() => {
     for (const k of S.torps) if (k.x != null) { line(c, P({ x: k.x0, y: k.y0 }), P(k), '#2c2f3077', 1.3); const q = P(k); if (k.state !== 'spent') { c.fillStyle = INK; c.beginPath(); c.arc(q.x, q.y, 4, 0, 7); c.fill(); } }
     // Scale
     const sc = [500, 1000, 2000, 5000].find(s => s * v.k > 70) || 10000; line(c, { x: w - 20 - sc * v.k, y: h - 20 }, { x: w - 20, y: h - 20 }, INK, 3); text(c, yd(sc) + ' yards', w - 20, h - 34, INK, '500 14px Barlow, sans-serif', 'right');
-    text(c, 'N', w - 26, 40, INK, '600 16px Barlow, sans-serif', 'center'); line(c, { x: w - 26, y: 30 }, { x: w - 26, y: 10 }, INK, 2);
+    text(c, 'N', w - 26, h - 66, INK, '600 16px Barlow, sans-serif', 'center'); line(c, { x: w - 26, y: h - 76 }, { x: w - 26, y: h - 96 }, INK, 2);
   }
 
   // After the attack: both stories on one sheet.
@@ -128,14 +128,23 @@ globalThis.Plot = (() => {
     poly(c, S.trail.esc.map(pt).map(P), GOLD, 1.6, [2, 5]);
     poly(c, S.trail.tgt.map(pt).map(P), RED, 2.6); poly(c, S.trail.own.map(pt).map(P), INK, 2.4);
     for (const l of S.looks) {
-      const a = P(l), b = P(l.truth); line(c, a, b, '#2f5c8f99', 1.3, [2, 3]); c.fillStyle = RED; c.beginPath(); c.arc(b.x, b.y, 3.5, 0, 7); c.fill();
-      line(c, { x: a.x - 5, y: a.y - 5 }, { x: a.x + 5, y: a.y + 5 }, BLUE, 2); line(c, { x: a.x + 5, y: a.y - 5 }, { x: a.x - 5, y: a.y + 5 }, BLUE, 2);
-      text(c, stamp(S, l.t), a.x + 9, a.y - 8, BLUE, '400 13px "Courier Prime", monospace');
+      const a = P(l), b = P(l.truth); line(c, a, b, '#5a2f7d99', 1.3, [2, 3]); c.fillStyle = RED; c.beginPath(); c.arc(b.x, b.y, 3.5, 0, 7); c.fill();
+      line(c, { x: a.x - 5, y: a.y - 5 }, { x: a.x + 5, y: a.y + 5 }, CALL, 2); line(c, { x: a.x + 5, y: a.y - 5 }, { x: a.x - 5, y: a.y + 5 }, CALL, 2);
+      text(c, stamp(S, l.t), a.x + 9, a.y - 8, CALL, '400 13px "Courier Prime", monospace');
     }
-    poly(c, S.looks.map(P), BLUE, 1.8, [7, 5]);
+    poly(c, S.looks.map(P), CALL, 1.8, [7, 5]);
     for (const k of S.torps) if (k.x != null) { line(c, P({ x: k.x0, y: k.y0 }), P(k), '#2c2f3099', 1.2); if (k.state === 'hit') { const q = P(k); c.fillStyle = '#d8b13c'; c.strokeStyle = RED; c.lineWidth = 2; c.beginPath(); c.arc(q.x, q.y, 7, 0, 7); c.fill(); c.stroke(); } }
     const [a, b, e] = [S.own, S.tgt, S.esc]; hull(c, P(a), a.course, 22, 7, INK, INK); hull(c, P(b), b.course, 24, 9, RED, RED); hull(c, P(e), e.course, 16, 6, GOLD, GOLD);
-    if (S.shot) { const q = P(S.shot.real); text(c, 'he was here when you fired', q.x + 10, q.y + 12, RED, '500 13px Barlow, sans-serif'); c.strokeStyle = RED; c.lineWidth = 2; c.beginPath(); c.arc(q.x, q.y, 6, 0, 7); c.stroke(); }
+    S.shots.forEach((s, i) => { const q = P(s.real); text(c, i ? `salvo ${i + 1}` : 'he was here when you fired', q.x + 10, q.y + 12, RED, '500 13px Barlow, sans-serif'); c.strokeStyle = RED; c.lineWidth = 2; c.beginPath(); c.arc(q.x, q.y, 6, 0, 7); c.stroke(); });
   }
-  return { draw, replay, fitTo, interesting, toWorld, toScreen, arrowYards, stamp, size, hull, yd, TURNS };
+  // The spread, to scale, against the ship it has to hit.
+  function spreadView(cv, count, spread, cover) {
+    const { c, w, h } = size(cv), L = N.freighter.length, k = (w - 40) / 330, mid = w / 2, y = 34, f = fan(count, spread);
+    c.fillStyle = '#cfcdbf'; c.fillRect(0, 0, w, h);
+    hull(c, { x: mid, y }, 90, L * k, 20, '#a83a2633', RED); text(c, 'bow', mid + L * k / 2 + 6, y, RED, '500 13px Barlow, sans-serif'); text(c, `${L} yards long`, mid, y - 22, RED, '500 13px Barlow, sans-serif', 'center');
+    for (const o of f) { const x = mid + o * k; line(c, { x, y: h - 24 }, { x, y: y - 6 }, INK, 2); c.fillStyle = INK; c.beginPath(); c.moveTo(x, y - 12); c.lineTo(x - 4, y - 4); c.lineTo(x + 4, y - 4); c.fill(); }
+    if (cover.width) { const a = mid - cover.width / 2 * k, b = mid + cover.width / 2 * k; line(c, { x: a, y: h - 20 }, { x: b, y: h - 20 }, INK, 1.5); }
+    text(c, count > 1 ? `${Math.round(cover.width)} yards of spread` : 'one torpedo at his middle', mid, h - 9, INK, '600 13px Barlow, sans-serif', 'center');
+  }
+  return { draw, replay, spreadView, CALL, BLUE, RED, GOLD, fitTo, interesting, toWorld, toScreen, arrowYards, stamp, size, hull, yd, TURNS };
 })();

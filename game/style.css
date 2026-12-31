@@ -44,11 +44,24 @@ kbd{font:500 13px Barlow,sans-serif;border:1px solid currentColor;padding:0 5px;
 fieldset{border:0;margin:0;padding:0;display:flex;gap:6px;flex-wrap:wrap}
 fieldset button{flex:1;padding:0 6px;min-width:44px}fieldset button[aria-pressed=true]{background:var(--ink);color:var(--steel)}
 #shotFacts{grid-template-columns:1fr 1fr}
+.quiet{border-color:#5b696b}
+header{align-items:center}#pause{min-height:36px;font-size:16px;padding:0 10px}#clock{margin-left:auto;font-variant-numeric:tabular-nums}
+#pace{font-weight:600;font-size:15px;margin-top:-6px;color:var(--go)}
+#layers{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:3px}
+#layers button{min-height:32px;font:600 15px Barlow,sans-serif;background:#e6e4d8;color:var(--pencil);border-color:#8c8b80;display:flex;align-items:center;gap:8px;padding:0 10px;text-align:left}
+#layers button[aria-pressed=false]{opacity:.5;text-decoration:line-through}
+#layers i{width:22px;border-top:3px solid}
+#callMenu{position:absolute;z-index:4;background:#f3f1e6;color:var(--pencil);border:2px solid var(--pencil);padding:10px;display:grid;gap:6px;width:230px;font-weight:500}
+#callMenu button{background:var(--pencil);color:#fff}#callMenu .quiet{background:none;color:var(--pencil)}
+#fishBar{position:absolute;right:12px;top:12px;z-index:3;background:#161c1df2;padding:8px 14px;text-align:right;display:grid}
+#fishTime{font:700 54px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}#fishText{font-size:14px;color:#c6cdca}
+.alarm #fishBar,.alarm #layers{top:68px}
+#paused{position:absolute;inset:0;background:var(--steel);z-index:5;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font-size:20px}
+#spreadView{width:100%;height:92px;background:var(--paper)}
+#covers{font-size:15px}
 #marks{grid-template-columns:repeat(5,minmax(0,1fr))}#marks div{padding:3px 6px}#marks dd{font-size:15px}
 #call{min-height:46px;font:17px/1.35 "Courier Prime",monospace;text-align:center;max-width:60ch}
 #fireWhy{min-height:24px;font-weight:500}
-#count1{font:700 72px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-#fish{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
 #log{font:15px/1.4 "Courier Prime",Courier,monospace;border-top:1px solid var(--line);padding-top:10px;gap:7px}
 #log p:not(:nth-child(-n+3)){color:var(--dim)}
 #log b{color:var(--go);font-weight:700}#log .new{animation:new .8s}
@@ -61,7 +74,7 @@ dialog[open]{display:flex;flex-direction:column;gap:12px}
 #replay{width:100%;height:340px;background:var(--paper);flex:none}
 #legend{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px}
 #legend span::before{content:"";display:inline-block;width:20px;height:0;border-top:3px solid;margin-right:6px;vertical-align:middle}
-.yours::before{border-color:#7d8ea8!important;border-top-style:dashed!important}.his::before{border-color:#d2563f!important}.boat::before{border-color:#e6e8e1!important}.esc::before{border-color:#9a7a3a!important;border-top-style:dotted!important}
+.yours::before{border-color:#a57cc9!important;border-top-style:dashed!important}.his::before{border-color:#d2563f!important}.boat::before{border-color:#e6e8e1!important}.esc::before{border-color:#9a7a3a!important;border-top-style:dotted!important}
 table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}
 #truth h3{font:600 18px "Barlow Condensed",sans-serif;margin:0 0 2px}
 #after .row{position:sticky;bottom:-22px;background:var(--steel);padding:10px 0;margin-bottom:-10px}

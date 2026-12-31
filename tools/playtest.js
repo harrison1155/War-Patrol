@@ -1,13 +1,15 @@
 // Simulated captains play thousands of attacks so balance uses numbers, not feel.
 // Run:  node tools/playtest.js [attacks per captain]
 require('../game/data/numbers.js'); require('../game/data/words.js'); require('../game/sim.js');
-const { create, step, leftInTurn, scopeUp, scopeDown, mark, plotLook, project, shotPlan, intercept, fire, goDeep, dist, bearing, aobOf, diff, go, KT, gauss, quality, summary } = Sim;
+const { create, step, running, scopeUp, scopeDown, mark, plotLook, project, shotPlan, intercept, fire, dive, dist, bearing, aobOf, diff, go, KT, gauss, quality, summary } = Sim;
 const COUNT = +process.argv[2] || 2000, N = NUMBERS;
 
 // Each captain's habits. rangeErr is a fraction, angleErr degrees.
 const CAPTAINS = {
   'Good captain':      { every: 2, look: 16, close: 1, minLevel: 3, maxRun: 2600, count: 4, spread: 'medium', rangeErr: .14, angleErr: 11 },
   'Good, six fish':    { every: 2, look: 16, close: 1, minLevel: 3, maxRun: 2600, count: 6, spread: 'wide', rangeErr: .14, angleErr: 11 },
+  'Three, then more':  { every: 2, look: 16, close: 1, minLevel: 3, maxRun: 2600, count: 3, spread: 'medium', rangeErr: .14, angleErr: 11 },
+  'Stays too long':    { every: 2, look: 16, close: 1, minLevel: 3, maxRun: 2600, count: 3, spread: 'medium', rangeErr: .14, angleErr: 11, greedy: true },
   'New player':        { every: 2, look: 30, close: 1, minLevel: 2, maxRun: 3500, count: 4, spread: 'medium', rangeErr: .28, angleErr: 20 },
   'Fires too early':   { every: 2, look: 16, close: 2, minLevel: 1, maxRun: 4400, count: 4, spread: 'medium', rangeErr: .14, angleErr: 11 },
   'Looks too much':    { every: 1, look: 55, close: 1, minLevel: 4, maxRun: 1500, count: 4, spread: 'medium', rangeErr: .10, angleErr: 8, extra: 2 },
@@ -39,34 +41,43 @@ function plan(S, c) {
   else if (!c.rush && dist(S.own, project(S.sol, S.t)) < 4500) S.orders.speed = Math.min(S.orders.speed, 5);
 }
 function attack(seed, c) {
-  const S = create(seed);
-  let since = 9;
-  while (S.phase !== 'over') {
-    if (S.phase === 'run') { run(S, 400); continue; }
-    if (S.phase === 'alarm') { const p = shotPlan(S); if (p.ok && S.looks.length > 1) fire(S, c.count, c.spread); else goDeep(S); continue; }
+  const S = create(seed); let since = 9;
+  const over = () => S.phase === 'over' || S.deep != null;
+  while (!over()) {
+    if (S.shots.length) { after(S, c); continue; }
+    if (S.alarm != null) { const p = shotPlan(S); if (p.ok && S.looks.length > 1) fire(S, c.count, c.spread); else dive(S); continue; }
     const near = S.sol && dist(S.own, project(S.sol, S.t)) < 5000;
-    if (++since >= (near ? c.close : c.every)) { look(S, c); for (let i = 1; i < (c.extra || 1) && S.phase === 'approach'; i++) { run(S, 50); if (S.phase === 'approach') look(S, c); } since = 0; }
-    if (S.phase !== 'approach') continue;
-    const p = shotPlan(S), steady = Math.abs(p.gyro) < 45;
-    if (p.ok && p.run < c.maxRun && steady && quality(S).level >= c.minLevel) {
-      const better = c.minLevel > 1 && p.run > 1700 && Math.abs(p.track - 90) > 50; // wait if he'll come closer
-      if (!better) { fire(S, c.count, c.spread); continue; }
-    }
+    if (++since >= (near ? c.close : c.every)) { look(S, c); for (let i = 1; i < (c.extra || 1) && S.alarm == null && !over(); i++) { run(S, 50); if (S.alarm == null) look(S, c); } since = 0; }
+    if (S.alarm != null || over()) continue;
+    const p = shotPlan(S);
+    if (p.ok && p.run < c.maxRun && quality(S).level >= c.minLevel && !(c.minLevel > 1 && p.run > 1700 && Math.abs(p.track - 90) > 50)) { fire(S, c.count, c.spread); continue; }
     plan(S, c);
     if (p.ok && p.run < 1200 && quality(S).level >= 2) { fire(S, c.count, c.spread); continue; }
-    run(S, leftInTurn(S));
+    run(S, 150);
   }
-  return { ...summary(S), turns: S.turn };
+  run(S, 400);
+  return summary(S);
+}
+// After firing: stand off to the side, wait for the run, then finish him or leave.
+function after(S, c) {
+  if (!S.turned) { S.turned = true; if (c.stay !== true) { S.orders.speed = 3; } }
+  while (running(S).length && S.phase !== 'over' && S.deep == null) step(S, 1);
+  if (S.phase === 'over' || S.deep != null) return;
+  const r = dist(S.own, S.esc);
+  if (S.tgt.sinkAt) { if (c.greedy || r > 1200) { scopeUp(S); run(S, 8); Sim.confirm(S, 'seen'); run(S, 13); } if (S.phase !== 'over') dive(S); return; }
+  if (!S.tubes || S.tries >= 2 || (S.alarm != null && r < (c.greedy ? 0 : 1000))) { dive(S); return; }
+  S.tries = (S.tries || 0) + 1; look(S, c); if (S.phase === 'over' || S.deep != null) return;
+  const p = shotPlan(S); if (p.ok && p.run < 3500) fire(S, Math.min(S.tubes, 3), 'medium'); else { S.orders.course = p.course; run(S, 40); }
 }
 if (require.main === module) {
   const pct = (a, b) => (100 * a / (b || 1)).toFixed(0).padStart(4) + '%';
   for (const [name, c] of Object.entries(CAPTAINS)) {
-    const R = Array.from({ length: COUNT }, (_, i) => attack(i * 7919 + 13, c)), f = R.filter(r => r.fired);
-    const tally = k => Object.entries(R.reduce((o, r) => (o[r[k]] = (o[r[k]] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1]).map(([w, n]) => `${w} ${pct(n, COUNT).trim()}`).join(', ');
+    const R = Array.from({ length: COUNT }, (_, i) => attack(i * 7919 + 13, c)), n = f => pct(R.filter(f).length, COUNT);
+    const tally = (k, rows = R) => Object.entries(rows.reduce((o, r) => (o[r[k]] = (o[r[k]] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1]).map(([w, m]) => `${w || 'never'} ${pct(m, rows.length).trim()}`).join(', ');
     const avg = k => (R.reduce((s, r) => s + r[k], 0) / COUNT).toFixed(1);
-    console.log(`\n${name}: hits in${pct(R.filter(r => r.result === 'hit').length, COUNT)} of attacks | spotted${pct(R.filter(r => r.spotted).length, COUNT)} | fired${pct(f.length, COUNT)} | hits per torpedo${pct(f.reduce((s, r) => s + r.hits, 0), f.reduce((s, r) => s + r.fired, 0))}`);
-    console.log(`  averages: ${avg('looks')} looks, ${avg('scopeSeconds')}s scope up, ${avg('minutes')} game minutes, ${avg('turns')} turns, battery left ${avg('battery')}%`);
-    console.log(`  why: ${tally('why')}`);
+    console.log(`\n${name}: hit${n(r => r.hits > 0)} | sunk${n(r => r.result === 'sunk')} | caught by escort${n(r => r.ended === 'forced')} | fired${n(r => r.salvos)}`);
+    console.log(`  averages: ${avg('looks')} looks, ${avg('scopeSeconds')}s scope up, ${avg('minutes')} game minutes, ${avg('fired')} torpedoes, battery left ${avg('battery')}%`);
+    console.log(`  seen by: ${tally('spottedBy')} | why: ${tally('why')}`);
   }
 }
 module.exports = { attack, CAPTAINS };

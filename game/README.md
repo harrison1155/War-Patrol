@@ -12,4 +12,4 @@ Open `index.html` in a browser. Nothing to install.
 Tests, run from the repo root:
 
 - `node tools/playtest.js 1000` has simulated captains play 1,000 attacks each and prints the balance numbers.
-- `tools/autoplay.js` plays one whole attack through the real buttons. Paste it into the browser console, then run `await autoplay(21)`.
+- `tools/autoplay.js` plays one whole attack, in real time, through the real buttons. Paste it into the browser console, then run `await autoplay(21)`.

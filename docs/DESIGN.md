@@ -102,6 +102,7 @@ This matches how the real boats fought. The Torpedo Data Computer's position kee
 
 ### Timing: a hybrid (Harry's decision)
 
+- **Being tested since 31 Dec 2026: the approach runs in real time too**, with a 3-minute speed-up (Harry's call). The original plan follows.
 - **The approach is turn-based.** Each turn is 3 minutes of game time (Harry's call, 30 Dec 2026). The player gives orders, then the clock runs. Choices made here: chase, end-around or let it go; speed and depth; diesel on the surface against battery submerged; when to look and with what.
 - **The attack is real time.** From the moment of firing: the torpedo run with its countdown and sound, then depth-charge or aircraft evasion. By then the player has committed, so tension is the point.
 - **Open:** exactly where the switch happens. Firing is the natural line, but the last minute before firing (final looks, "set... fire") may feel better in real time too. Decide by playing it.
@@ -164,22 +165,39 @@ A throwaway mockup of the periscope view and the plot is in `mockups/attack-look
 
 Harry's verdict (17 Dec 2026): a good start, and the real-time periscope works. **In version 1** (Harry's call): authentic ship silhouettes based on real ship types, and proper explosion and sinking animations. Build them after the core loop is fun.
 
-### Milestone 1 as built (30 Dec 2026)
+### Milestone 1 as built (round two, 31 Dec 2026)
 
-[Playable link](https://claude.ai/artifact/DJQ8MqVVhkTGV1BBUx9JxU), private to Harry. Everything here is Claude's working choice until Harry has played it, except where it says otherwise.
+[Playable link](https://claude.ai/artifact/DJQ8MqVVhkTGV1BBUx9JxU), private to Harry. Harry played round one and called it "the bones of something interesting". Lining up your calls with the truth is "awesome core gameplay", so protect it.
 
-- **Time.** Turns are 3 minutes (Harry's call). The clock runs in real time while the scope is up, so a look costs time as well as exposure.
-- **The seam, first try.** The game switches to real time when you fire **or when you're spotted**. Once spotted you have about 90 seconds to finish a look, fire, or go deep. This is the open question to settle by playing.
-- **Plot.** Drag an arrow from the boat: direction is course, length is speed. Numbered ticks show where both ships will be in 1 to 5 turns, so an intercept is something you can see.
-- **Looks.** The captain marks the bearing, counts how many marks tall the masts are to get range, and turns a small ship to set the angle on the bow. This can be done from memory with the scope already down.
-- **Speed through the water matters.** Above about 3 knots the scope makes a feather and is easier to see. Above 5 knots, sonar is deaf.
-- **Plot team.** Works out speed from repeated looks, calls out a likely zigzag, and says how good the solution is. It never uses the true position. The angle, "drawing right" and "opening" callouts do come from the truth, blurred by a set error.
-- **After action.** The game re-runs the shot with one mistake corrected at a time, and names the mistake that mattered most.
-- **One salvo per attack.** Torpedoes always work.
+**Harry's calls, now in the game**
 
-**Guesses that need Harry:** submerged turning rate (0.7 degrees a second), how fast she gains and loses speed (about 5 knots a minute), 50 seconds to dive, and sonar going deaf above 5 knots. All are in `game/data/numbers.js`.
+- **Time always runs**, on the plot and with the scope up. A button speeds through 3 minutes and stops early if something happens. This replaces the turn-based approach, as a test. There is no speed-up while torpedoes run or the escort is hunting.
+- **The track comes only from the captain's calls.** Sonar never moves it. The plot team works out speed from the calls, and warns when sonar disagrees.
+- **Calls can be removed** by right-clicking them. The track is then reworked as if the call was never made. Your calls, the track, sonar and escort sightings each have their own look and can be hidden.
+- **Named spreads, with width and number both counting.** The shot screen draws the spread against his length and says how wrong your speed or angle can be and still hit.
+- **Surfaced in daylight is as good as seen.** Night is different, and comes in milestone 3.
+- **Every torpedo's wake adds a little risk** of being seen.
+- **After firing you can steer, look and fire again** while the escort hunts.
 
-**Known weak spot:** the number of torpedoes hardly matters yet, because nothing carries over between attacks. Three to six torpedoes give a simulated good captain nearly the same result. It becomes a real choice in milestone 3, when torpedoes carry over.
+**Claude's working choices, for Harry to change**
+
+- One hit cripples the freighter and two sink him. Six bow torpedoes, no reloading.
+- The escort goes to where he last saw you, or where the wakes began, then slows down and circles outward, listening. Moving away from the firing point works.
+- The attack ends when you go deep, the escort reaches you, or he sinks. Depth charges are milestone 2.
+- A sinking has to be confirmed: seen through the scope, or heard breaking up a minute later. Leave early and it's only probable.
+- Pausing covers the plot, so it can't be used to plan.
+- The after-action screen is worded as a report. Sending it from the radio room waits for that room.
+
+**Guesses that need Harry:** submerged turning rate (0.7 degrees a second), how fast she gains and loses speed (about 5 knots a minute), 50 seconds to dive, our sonar going deaf above 5 knots, and how far off the escort can hear you (about 850 yards at 3 knots). All are in `game/data/numbers.js`.
+
+### Surface or submerged (agreed 31 Dec 2026)
+
+Most night attacks were made on the surface and most daylight attacks by periscope. Counting torpedo attacks in the SORG records of five boats (Guardfish, Silversides, Barb, Harder, Tang), surface attacks were about 1 in 10 in 1942, 1 in 3 in 1943 and half in 1944. Five well-known boats aren't the whole fleet. [Guardfish](https://www.combinedfleet.com/sorg.php?q=217), [Silversides](https://www.combinedfleet.com/sorg.php?q=236), [Barb](https://www.combinedfleet.com/sorg.php?q=220), [Harder](https://www.combinedfleet.com/sorg.php?q=257), [Tang](https://www.combinedfleet.com/sorg.php?q=306).
+
+- **Patrol 1:** daylight periscope attacks. **Patrol 2:** night surface attacks arrive as the big new choice. **Patrol 3:** often too shallow to dive.
+- Surface attacks at night can do better than submerged ones (Harry), at the price of being seen, shelled or forced to dive.
+- The night surface attack has to keep the core gameplay, your calls and the plot, perhaps through a different view (Harry). **Proposal:** radar gives range only, so angle on the bow stays the captain's call.
+- Built in milestone 3, after the periscope attack is right (Harry).
 
 ### Attack sources
 
