@@ -1,6 +1,6 @@
 # The attack's numbers, checked against patrol reports
 
-**Status:** research and proposals, 1 Jan 2027. No game code. Harry asked to hold changes to the attack until the research settles what should be accurate. Game numbers are from round three (commit ab07877).
+**Status:** research, 1 Jan 2027. **Harry's call (1 Jan 2027): make both changes, zig timing and short looks.** They get built in the milestone 1 thread. No game code. Harry asked to hold changes to the attack until the research settles what should be accurate. Game numbers are from round three (commit ab07877).
 
 ## The short version
 
@@ -70,7 +70,7 @@ Many reports mention no zigzag at all, and some describe a ship weaving constant
 
 The "now" row is from 2,000 attacks. Simulated captains follow simple rules, so read these as directions.
 
-## Proposal
+## The changes (1 and 2 are Harry's call; 3 is a proposal)
 
 1. **Turns every 3 to 10 minutes.** Small. It makes calling zigs matter more, which Harry likes. The cost is a harder game for new players.
 2. **Cut the risk of short looks to about a third, and keep looks past 30 seconds dangerous.** Small, plus retuning. **The strongest case against:** being hunted is where Harry's tension came from, and this moves it until after the shot. History says that is where it belongs, and milestone 2 is where it gets its own gameplay. Until then the approach may feel too safe.
