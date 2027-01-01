@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Scope and button sketches</title>
+<meta name="claude:search" content="Throwaway control sketches for a WWII submarine game. Raise a periscope three ways (a ring overhead, a hoist lever, or riding the eyepiece up) and watch it break the water, then try three button layouts for the captain's orders with a timed drill. Pixel art periscope and a paper plot in dark steel.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Courier+Prime:wght@400;700&family=Jost:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<main>
+<section id="raise">
+  <div class="top"><h1>Raise the scope</h1><div class="pick" id="ways" role="group" aria-label="Ways to raise the scope"></div></div>
+  <div id="stage">
+    <canvas id="rig" width="520" height="400" tabindex="0" role="button" aria-label="Periscope. Press Enter or X to raise or lower it. Left and right arrows turn it."></canvas>
+    <p id="readout" aria-live="polite"></p><p id="hint"></p>
+  </div>
+  <div class="under"><p id="how"></p><div class="row"><button id="move">Up scope <kbd>X</kbd></button><button id="sound" aria-pressed="true">Sound on</button></div></div>
+  <dl id="tradeA"></dl>
+</section>
+<section id="buttons">
+  <div class="top"><h1>Give the orders</h1><div class="pick" id="lays" role="group" aria-label="Button layouts"></div></div>
+  <div class="top"><p id="layHow"></p><div class="pick small" id="scenes" role="group" aria-label="Situation"></div></div>
+  <div id="drill"><p id="task">Same drill for each layout: four orders, as fast as you can give them.</p><button id="go" class="go">Start the drill</button></div>
+  <div id="mock"><div id="board"><canvas id="plot" aria-label="The plot, for show. The line from your boat follows your orders."></canvas></div><aside id="panel"></aside></div>
+  <dl id="tradeB"></dl>
+  <div id="times"></div>
+  <p class="note">These are sketches, so nothing here attacks you. The orders and crew lines are placeholders until we can read the Navy's own phrase book. Silent running and the four depths are my guesses at what the escape needs.</p>
+</section>
+</main>
+<script src="../pixel-style-test/scope.js"></script>
+<script src="../../game/data/numbers.js"></script>
+<script src="../../game/data/words.js"></script>
+<script src="../../game/sim.js"></script>
+<script src="../../game/plot.js"></script>
+<script src="raise.js"></script>
+<script src="layouts.js"></script>
+</body></html>
