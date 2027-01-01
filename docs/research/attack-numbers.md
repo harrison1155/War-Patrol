@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | Firing distance | Good captain averages about 2,100 yards | Typically 1,700 in a US sample; 1,000 to 3,000 normal | **Matches** |
 | First sighting | 9,500 to 12,500 yards | Mostly 10,000 to 20,000, as smoke. Some at 6,000 to 7,000 | **Close enough** |
-| Length of an approach | About 26 minutes | Middle value 50 minutes, from 17 minutes to 3 hours | **Shorter. Keep it, for play** |
+| Length of an approach | About 26 minutes | Middle value about 60 minutes, from 17 minutes to 3 hours | **Shorter. Keep it, for play** |
 | How far he turns | 36° to 60° | 40° to 80° where recorded | **Matches** |
 | How often he turns | Every 7 to 14 minutes | Every 3 to 10 minutes where recorded | **Too slow. Change it** |
 | Seen before you fire | About half of attacks | Rare: 1 clear case and about 3 possible, in some 30 approaches | **Far too often. Change it** |
@@ -21,7 +21,7 @@ Patrol reports I could read online: Drum's first eight patrols [1], Wahoo's thir
 
 ## Sighting and approach time
 
-In 25 submerged attacks with both times recorded, mostly by day, sighting to firing took 17 to 180 minutes. The middle value was 50, and half were between about 35 and 90.
+In 25 submerged attacks with both times recorded, mostly by day, sighting to firing took 17 to 180 minutes. The middle value was 60, and half were between about 37 and 95.
 
 | Boat | Date | First sight | Fired | Minutes |
 | --- | --- | --- | --- | --- |
