@@ -2,7 +2,7 @@
 
 This is the shared memory between work threads. Update it at the end of each thread.
 
-**Status:** pre-production. Harry's one-page vision is finished (below). No game code yet. One throwaway look-test mockup exists (see Attack design).
+**Status:** milestone 1, the ugly approach, is built and passed by Harry (1 Jan 2027). Milestone 2 waits for Harry's "go". The game is in `game/` ([how it's laid out](../game/README.md)), and what was built is under "Milestone 1 as built" below.
 
 **Milestone paper:** [MILESTONES.md](MILESTONES.md) holds the version 1 scope, the agreed done line, the milestones and the target numbers. Approved by Harry, 30 Dec 2026.
 
@@ -102,6 +102,7 @@ This matches how the real boats fought. The Torpedo Data Computer's position kee
 
 ### Timing: a hybrid (Harry's decision)
 
+- **Being tested since 31 Dec 2026: the approach runs in real time too**, with a 3-minute speed-up (Harry's call). The original plan follows.
 - **The approach is turn-based.** Each turn is 3 minutes of game time (Harry's call, 30 Dec 2026). The player gives orders, then the clock runs. Choices made here: chase, end-around or let it go; speed and depth; diesel on the surface against battery submerged; when to look and with what.
 - **The attack is real time.** From the moment of firing: the torpedo run with its countdown and sound, then depth-charge or aircraft evasion. By then the player has committed, so tension is the point.
 - **Open:** exactly where the switch happens. Firing is the natural line, but the last minute before firing (final looks, "set... fire") may feel better in real time too. Decide by playing it.
@@ -164,10 +165,61 @@ A throwaway mockup of the periscope view and the plot is in `mockups/attack-look
 
 Harry's verdict (17 Dec 2026): a good start, and the real-time periscope works. **In version 1** (Harry's call): authentic ship silhouettes based on real ship types, and proper explosion and sinking animations. Build them after the core loop is fun.
 
+### Milestone 1 as built (round three, 31 Dec 2026)
+
+[Playable link](https://claude.ai/artifact/DJQ8MqVVhkTGV1BBUx9JxU), private to Harry. Harry played round one and called it "the bones of something interesting". Lining up your calls with the truth is "awesome core gameplay", so protect it.
+
+**Harry's calls, now in the game**
+
+- **Time always runs**, on the plot and with the scope up. A button speeds through 3 minutes and stops early if something happens. This replaces the turn-based approach, as a test. There is no speed-up while torpedoes run or the escort is hunting.
+- **The track comes only from the captain's calls.** Sonar never moves it. The plot team works out speed from the calls, and warns when sonar disagrees.
+- **The plot looks like a wartime maneuvering board** (Harry's ask, 1 Jan 2027): chart paper with printed range circles, bearing lines and a compass ring, and pencil marks. Submarine [radar plotting manuals](https://ibiblio.org/hyperwar/USN/ref/RADFIVE/RADFIVE-3.html) used the same kind of printed board.
+- **Range is called on a sliding tape**, a log scale like the [approach omnimeter](https://cdn08.usni.org/magazines/proceedings/1922/june/approach-omnimeter), a slide rule submariners used. Yards along the top, scope marks along the bottom, in 50-yard steps.
+- **Only the newest sonar line is drawn.** Its label says whether it fits your track, allowing for sonar's own error. A small blue ring shows where your track had him when it was heard.
+- **Calls can be removed** by right-clicking them. The track is then reworked as if the call was never made. Your calls, the track, sonar and escort sightings each have their own look and can be hidden.
+- **Named spreads, with width and number both counting.** The shot screen draws the spread against his length and says how wrong your speed or angle can be and still hit.
+- **Surfaced in daylight is as good as seen.** Night is different, and comes in milestone 3.
+- **Every torpedo's wake adds a little risk** of being seen.
+- **After firing you can steer, look and fire again** while the escort hunts.
+
+**Added in round three, all Harry's calls**
+
+- **Two contacts, named Target and Escort.** Each has its own calls, track and speed. The target is the focus of the plot. The escort is drawn faintly, with only his latest call, until he hunts you or you aim at him.
+- **Only the captain calls a zig.** Sonar and the XO hint, and can be wrong. A called zig is marked on the track with its time and starts a new leg. Earlier calls still count towards his speed, but not his new course. If you never call it, the plot averages his old and new courses together.
+- **Scope risk climbs steadily, and faster after 30 seconds.** It also depends on your speed, the distance, the sea and the sky. With the escort at 2,000 yards on a clear, calm day, the chance of being seen is about 2% after 10 seconds, 7% after 30, 16% after 45 and 33% after 60. Harry cut the risk of short looks to about a third on 1 Jan 2027, because patrol reports show boats were rarely seen before firing. By 45 seconds a look is as dangerous, second for second, as it was before.
+- **The escort's guns.** He fires at the scope inside 2,000 yards if he has seen it. A hit wrecks the scope and you are blind. Depth charges come next, in milestone 2.
+- **A snapshot at the escort, to survive.** Three torpedoes, tight, aimed on your last sighting as if he's coming straight at you. He may see the wakes and turn away.
+
+**Claude's working choices, for Harry to change**
+
+- One hit sinks the escort. Sea and sky are drawn at random for each attack; a rough sea hides the scope but makes the marks harder to read.
+- He turns 36 to 60 degrees at each zig. He zigs every 3 to 10 minutes (Harry's call, 1 Jan 2027, to match patrol reports), on a steady rhythm within one attack.
+- One hit cripples the freighter and two sink him. Six bow torpedoes, no reloading.
+- The escort goes to where he last saw you, or where the wakes began, then slows down and circles outward, listening. Moving away from the firing point works.
+- The attack ends when you go deep, the escort reaches you, or he sinks. Depth charges are milestone 2.
+- A sinking has to be confirmed: seen through the scope, or heard breaking up a minute later. Leave early and it's only probable.
+- Pausing covers the plot, so it can't be used to plan.
+- The after-action screen is worded as a report. Sending it from the radio room waits for that room.
+
+**Guesses that need Harry:** submerged turning rate (0.7 degrees a second), how fast she gains and loses speed (about 5 knots a minute), 50 seconds to dive, our sonar going deaf above 5 knots, and how far off the escort can hear you (about 850 yards at 3 knots). All are in `game/data/numbers.js`.
+
+### Surface or submerged (agreed 31 Dec 2026)
+
+Most night attacks were made on the surface and most daylight attacks by periscope. Counting torpedo attacks in the SORG records of five boats (Guardfish, Silversides, Barb, Harder, Tang), surface attacks were about 1 in 10 in 1942, 1 in 3 in 1943 and half in 1944. Five well-known boats aren't the whole fleet. [Guardfish](https://www.combinedfleet.com/sorg.php?q=217), [Silversides](https://www.combinedfleet.com/sorg.php?q=236), [Barb](https://www.combinedfleet.com/sorg.php?q=220), [Harder](https://www.combinedfleet.com/sorg.php?q=257), [Tang](https://www.combinedfleet.com/sorg.php?q=306).
+
+- **Patrol 1:** daylight periscope attacks. **Patrol 2:** night surface attacks arrive as the big new choice. **Patrol 3:** often too shallow to dive.
+- Surface attacks at night can do better than submerged ones (Harry), at the price of being seen, shelled or forced to dive.
+- The night surface attack has to keep the core gameplay, your calls and the plot, perhaps through a different view (Harry). **Proposal:** radar gives range only, so angle on the bow stays the captain's call.
+- Built in milestone 3, after the periscope attack is right (Harry).
+
 ### Attack sources
 
 - [Current Doctrine, Submarines, Chapter 4 (HyperWar transcription)](https://ibiblio.org/hyperwar/USN/ref/SS-Doct/SS-Doct-4.html): periscope used "as sparingly as practicable", short exposures, the approach officer, plot and TDC roles, saving the battery.
 - [Torpedo Data Computer (Wikipedia)](https://en.wikipedia.org/wiki/Torpedo_Data_Computer): the position keeper and how the solution was corrected against new looks.
+- The same doctrine chapter gives the numbers used in milestone 1: looks under 30 seconds at the slowest possible speed, 500 yards minimum firing range, small gyro angles, track angles of 70 to 110 degrees, spreads from 80% to 200% of target length, and firing just after a zigzag.
+- [Gato class (Wikipedia)](https://en.wikipedia.org/wiki/Gato-class_submarine): six bow tubes, 9 knots submerged, 48 hours at 2 knots.
+- [Naval Ordnance and Gunnery, chapter 12](https://eugeneleeslover.com/USNAVY/CHAPTER-12-I.html): Mark 14 at about 46 knots for 4,500 yards.
+- [Periscope notes, J.T. McDaniel](https://jtmcdaniel.com/periscope.html): 1.5 and 6 power, and range from masthead height. The widths of view used (32 and 8 degrees) still need a source.
 - Mark 14 failures: see NHHC H-Gram 008 above.
 
 ## Boat design (outline, Harry's answers of 30 Dec 2026)

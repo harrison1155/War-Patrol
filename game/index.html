@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>War Patrol: first attack</title>
+<meta name="claude:search" content="A submarine attack game set in the Pacific in 1942. The player plots an approach on a paper chart, takes short periscope looks, judges range and angle on the bow, and fires torpedoes at a zigzagging freighter guarded by one escort. Drawn in simple boxes and lines. An early playable test of a WWII submarine captain game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Courier+Prime:wght@400;700&family=Jost:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <section id="board">
+    <canvas id="plot" aria-label="Tactical plot. Drag the arrow from your boat to set course and speed."></canvas>
+    <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="fit">Fit</button></div>
+    <div id="layers"></div>
+    <div id="callMenu" hidden><p id="callText"></p><button id="zigCall">He zigged here</button><button id="rub">Remove this call</button><button id="keep" class="quiet">Keep it</button></div>
+    <div id="fishBar" hidden><b id="fishTime">0:00</b><span id="fishText"></span></div>
+    <div id="paused" hidden><p>Paused. The plot is covered until you're back.</p><button id="resume" class="go">Resume</button></div>
+    <div id="banner" hidden><span id="bannerText" role="alert"></span><button id="deepNow">Go deep</button></div>
+
+    <div id="scopeView" hidden>
+      <p id="call"></p>
+      <canvas id="scope" aria-label="Periscope. Drag or use the arrow keys to turn it."></canvas>
+      <div id="scopeKeys">
+        <button id="mark" class="go">Mark bearing <kbd>Space</kbd></button>
+        <button id="power">High power <kbd>Z</kbd></button>
+        <button id="down">Down scope <kbd>X</kbd></button>
+        <button id="snapScope">Snapshot at escort <kbd>E</kbd></button>
+      </div>
+    </div>
+  </section>
+
+  <aside id="panel">
+    <header><h1 id="phase">Approach</h1><p id="clock"></p><button id="pause">Pause</button></header>
+    <p id="pace"></p>
+    <dl id="boat"></dl>
+    <p id="solution"></p>
+
+    <section id="orders">
+      <label for="course">Course <output id="courseOut"></output></label>
+      <div class="nudge"><button data-c="-5">−5</button><input id="course" type="range" min="0" max="359"><button data-c="5">+5</button></div>
+      <label for="speed">Speed <output id="speedOut"></output></label>
+      <input id="speed" type="range" min="0" max="20" step="0.5">
+      <div class="row two">
+        <button id="look" class="go">Up scope</button>
+        <button id="shoot">Set up shot</button>
+        <button id="callZig">Call a zig</button>
+        <button id="snap">Snapshot at escort</button>
+      </div>
+      <button id="next" class="wide">Speed through 3 minutes</button>
+      <div class="row two"><button id="depth" class="quiet">Surface</button><button id="deep" class="quiet">Break off the attack</button></div>
+    </section>
+
+    <section id="estimate" hidden>
+      <p id="marked"></p>
+      <fieldset id="who"><legend>This call is for</legend><button type="button" data-v="target">Target</button><button type="button" data-v="escort">Escort</button></fieldset>
+      <div class="lab"><span id="rangeName">Range</span><output id="rangeOut"></output></div>
+      <canvas id="range" tabindex="0" role="slider" aria-labelledby="rangeName" aria-valuemin="500" aria-valuemax="14000"></canvas>
+      <div id="nudges"><button type="button" data-r="-500">−500</button><button type="button" data-r="-50">−50</button><button type="button" data-r="50">+50</button><button type="button" data-r="500">+500</button></div>
+      <p id="card"></p>
+      <div id="aobBox">
+        <canvas id="aob" width="150" height="150" aria-label="Turn the ship to match what you see"></canvas>
+        <div>
+          <label for="angle">Angle on the bow <output id="angleOut"></output></label>
+          <input id="angle" type="range" min="-180" max="180">
+          <p class="hint">Point him the way he's heading. You're at the bottom.</p>
+        </div>
+      </div>
+      <button id="newLeg" type="button" class="wide" aria-pressed="false"></button>
+      <div class="row"><button id="plotIt" class="go">Plot this look</button><button id="discard" class="quiet">Throw it away</button></div>
+    </section>
+
+    <section id="firing" hidden>
+      <h2 id="shotHead">Set up the shot</h2>
+      <dl id="shotFacts"></dl>
+      <canvas id="spreadView" aria-label="The spread drawn against the length of the freighter"></canvas>
+      <p id="covers"></p>
+      <fieldset id="count"><legend>Torpedoes</legend></fieldset>
+      <fieldset id="spread"><legend id="spreadHead">Spread along his track</legend></fieldset>
+      <p id="fireWhy"></p>
+      <button id="fire" class="danger wide">Fire</button>
+      <button id="noFire" class="wide quiet">Not yet</button>
+    </section>
+
+    <section id="listening" hidden>
+      <h2>Going deep</h2>
+      <p>You can't see him from here. Listen for the torpedoes.</p>
+    </section>
+
+    <section id="log" aria-live="polite"></section>
+  </aside>
+</main>
+
+<dialog id="intro">
+  <h2>First attack</h2>
+  <p>Off the coast of Japan, 1942. One freighter, one escort. The freighter is your target. Get a torpedo into it.</p>
+  <ul>
+    <li><b>The clock never stops.</b> Three minutes take three minutes, unless you press the speed-up button. It stops early if something happens.</li>
+    <li><b>Steer.</b> Drag the arrow from your boat: direction is course, length is speed. The numbered ticks show where you, and he, will be every 3 minutes.</li>
+    <li><b>Look.</b> Raise the scope, put the wire on him, mark the bearing, then call his range and angle on the bow. Slow down first, and keep it short.</li>
+    <li><b>The plot is yours.</b> The red track comes only from your calls. Sonar is drawn in blue dots and never moves it. Right-click a call to change it. You can call the escort too.</li>
+    <li><b>Zigs are your call.</b> Sonar and the XO may think he's turned, and they may be wrong. When you decide he has, call the zig and the plot starts a new leg.</li>
+    <li><b>Shoot.</b> Your bow must be within 45° of the firing course. You have six torpedoes. One hit cripples him, two sink him, and every wake can give you away.</li>
+    <li><b>Then get clear.</b> The escort heads for where he last saw you, and shoots at the scope when he's close. Finish the job, take a snapshot at him, or go deep.</li>
+  </ul>
+  <p class="hint">Depth charges come in milestone 2, so the attack ends when you go deep or the escort reaches you. Surfacing in daylight will almost certainly get you seen. Torpedoes always work in this version.</p>
+  <button id="begin" class="go wide">Take her in</button>
+</dialog>
+
+<dialog id="after">
+  <p class="hint">After-action report</p>
+  <h2 id="result"></h2>
+  <p id="why"></p>
+  <canvas id="replay" aria-label="Where he really was against where you thought he was"></canvas>
+  <div id="legend"><span class="yours">Your calls</span><span class="his">Where he really went</span><span class="boat">Your boat</span><span class="esc">Escort</span></div>
+  <div id="truth"></div>
+  <p id="tally"></p>
+  <div class="row"><button id="again" class="go">New attack</button><button id="same">Same attack again</button><button id="copy">Copy my results</button></div>
+  <textarea id="results" readonly hidden aria-label="Your results"></textarea>
+</dialog>
+
+<script src="data/numbers.js"></script>
+<script src="data/words.js"></script>
+<script src="sim.js"></script>
+<script src="plot.js"></script>
+<script src="scope.js"></script>
+<script src="tape.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
