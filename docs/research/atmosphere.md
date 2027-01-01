@@ -60,7 +60,7 @@ Real wording from the sonar manual [2]:
 - "JP, doubtful contact, bearing zero niner zero."
 - "Long scale." "Short scale."
 
-**The main source is still unread.** The Navy's *Standard Submarine Phraseology* gives the exact orders and reports of the time, but [the site that hosts it](https://legacy.maritime.org/doc/subphrase/index.php) was down on 1 Jan 2027. Read it before writing any orders into the game. Harry then decides what sounds right.
+**More real wording is in [orders.md](orders.md)**, from the Navy's fleet submarine manual. The fuller *Standard Submarine Phraseology* is still unread, because [its site](https://legacy.maritime.org/doc/subphrase/index.php) was down all day on 1 Jan 2027. Harry decides what sounds right.
 
 **Proposal:** each order shows the repeat-back as text, and a tired man is slower to answer or gets it wrong. That makes the wording do a job.
 
