@@ -1,0 +1,96 @@
+# Milestone 2 plan: the escape
+
+**Status:** waiting for Harry to approve, 1 Jan 2027. This is not a "go" to build. It will be folded into [MILESTONES.md](MILESTONES.md) once PR 7 is merged. "Harry's call" means decided. Everything else is a proposal.
+
+**Goal:** make firing have a cost. Harry should be more worried about the escort than he is now. Today the escort can't hurt him: if he reaches you, the attack just ends.
+
+**Size: large.** It's the hardest technical part of the game, because the escort has to be believable without smart AI.
+
+## What Harry has decided
+
+- The captain has overall control. The diving officer, sonar and damage control report and recommend.
+- **Direction, speed and battery** are what the captain thinks about when going deep.
+- Running with him astern leaves your own sonar deaf, unless you're creeping.
+- **Battery:** chasing is free to choose, and the bill comes due at the attack.
+- **Damage:** holding up a heavy boat without being heard. The diving officer gives a recommendation and the options, and the tradeoffs must be clear. He speaks for the boat, and sonar speaks for the escort.
+- **Handling:** turning depends on speed, and is about 20% faster than real. A speed change takes only a few seconds.
+- **Real time** stays. An attack of 6 to 12 minutes is a good length. Hitting more than half the time is fine for now.
+- **Raising the scope** is one motion, like turning the ring overhead, and you see it break the water. No holding a key.
+
+## Build order
+
+Each step is playable. Harry plays it before the next one starts.
+
+| Step | What gets built | Size | The new decision |
+| --- | --- | --- | --- |
+| **1. She handles like a boat** | Turning and turning circle change with speed. Depth becomes an order. Going deep no longer ends the attack | Small to medium | Turn now while slow, or speed up first and be heard |
+| **2. The hunter** | One escort who listens, pings, runs in, drops, and searches again. His sounds: screws, pings, the click and the boom. Close charges damage the hull, and enough of it loses the boat | Large | When to run and when to creep; which way; how deep |
+| **3. The heavy boat** | A leak, the diving officer's five options, sonar's report on screen at the same moment | Medium | How to hold her up without being heard |
+| **4. Until dark** | After you break contact, one jump to nightfall, paid for in battery. The report shows his real path against yours | Small to medium | Fire now or later in the day; spend battery or save it |
+
+**Stop and judge after step 2.** If the hunter isn't frightening with plain sounds and simple damage, steps 3 and 4 won't save him. We'd fix him first.
+
+**The report in step 4** uses what Harry likes most in milestone 1: seeing what you believed against the truth. This time it's where he really was, and which move lost him.
+
+### How the hunter works (step 2)
+
+- **Two kinds, drawn at random:** one only listens, and one pings. Small Japanese escorts often had only listening gear. Against a listener, hold slow and steady. Against a pinger, change course and speed. You work out which he is from what you hear.
+- **Simple rules, not smart AI.** He goes to where he last had you, runs in, drops, loses you for a while, and searches outward. After two to four passes he starts to lose interest, and sometimes he comes back once.
+- **Time is squeezed.** In the patrol reports we read, mostly Drum's, the first charge fell about 7 minutes after firing and the passes were spread over about 40. In the game the first charges fall 2 to 4 minutes after firing, and the passes come 1 to 2 minutes apart, with one long silence. The order of events stays true.
+
+### Optional, with my recommendation
+
+| Extra | Size | Recommendation |
+| --- | --- | --- |
+| **Scope raised in one motion,** with the view breaking the water | Small | Yes, in step 1. Harry's own memory of it, and he'll use it in every attack |
+| **Buttons grouped by who you're talking to:** helm, diving officer, sonar, torpedo room | Small to medium | Yes, in step 2. The new orders need a place to go anyway |
+| **Stern tubes** | Small to medium | Wait for milestone 3. They're a good idea, but they add a second way to fight while we're testing running away |
+| **The full redesign of the screens** | Large | Wait until the conn is drawn (milestone 4 or 10) |
+
+## Left out on purpose
+
+Temperature layers, a second escort, aircraft, fires, jammed planes, wounds, the bottom, and surfacing to fight. Crew skill comes in milestone 3.
+
+## Target numbers
+
+Set before tuning, and reported against. Computer captains play 1,000 attacks of each kind, then Harry's own results are compared.
+
+| Number | Target | Why |
+| --- | --- | --- |
+| The escape alone | 4 to 6 minutes | Long enough for two to four passes |
+| A whole attack with an escape | 10 to 16 minutes | Harry's attacks run 7 to 12 now, before any escape. See question 1 |
+| Attacks that hit, and then draw depth charges | At least 2 in 3 | Firing has to cost something |
+| Good captain, once hunted | 60% away clean, 38% damaged, 2% lost | 2% an attack is about 9% over a patrol. The paper's limit is 10% |
+| Reckless captain, once hunted | 30% clean, 59% damaged, 11% lost | 11% an attack is about 40% over a patrol, the paper's target |
+| Any one fixed habit, such as always going deep and creeping | Gets away clean at least 15 points less often than a captain who reads him | Otherwise there's no decision |
+| Always taking the diving officer's recommendation | Does worse than also heeding sonar | His half isn't the whole picture |
+| Any one of the five damage options | Best in no more than half of situations | Same reason |
+| Good captain's hit rate | Leave it, about 66% now | Harry's call. Faulty torpedoes and night will lower it |
+
+**Changed since the research paper:** "away clean" for the good captain drops from about 70% to 60%, because Harry wants to be more worried. The extra goes to damage, not to losing the boat.
+
+## Done when
+
+1. A whole attack, from sighting to escape or loss, plays without anyone explaining it.
+2. Harry is rattled at least once in five escapes, and can say what saved or lost the boat.
+3. Simulated results are near the targets above.
+4. Harry can tell a listener from a pinger by ear or from sonar's reports.
+5. We've settled whether the escape can be paused. Today a pause covers the plot, so it can't be used to plan.
+6. Harry gives the full verdict on the whole attack: tense, reactive, well planned, then getting away.
+
+## Main risks
+
+- **The hunter is either stupid or unfair.** Most of the tuning will go here. When he finds you, the report has to show why.
+- **Scope growth.** The steps are bigger than the first outline of this milestone. Battery until dark is the easiest to cut, because the fear comes from steps 2 and 3.
+- **Turning more slowly will make the approach harder** at creeping speed. Step 1 reruns the milestone 1 simulations to check.
+- **Sound can't be the only clue.** Every sound that matters also appears as a report from sonar.
+
+## Questions for Harry
+
+1. Is 10 to 16 minutes right for a whole attack with its escape, or did "6 to 12" mean everything? If everything, the approach has to get shorter.
+2. Is losing the boat in about 2% of a good captain's escapes scary enough? More than that breaks the patrol limit.
+3. Are the two recommended extras in?
+
+## Research behind this
+
+[Going deep](research/evasion.md), [sights and sounds](research/atmosphere.md), [damage](research/damage.md), and "What escorts did after a shot, and how the boat handled" ([PR 9](https://github.com/harrison1155/war-patrol/pull/9)).
