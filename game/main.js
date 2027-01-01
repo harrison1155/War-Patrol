@@ -47,7 +47,7 @@
     $('depth').textContent = S.orders.depth === 'scope' ? 'Surface' : 'Dive'; $('depth').disabled = busy;
     $('look').disabled = busy || surfaced() || !!S.blind; $('look').textContent = S.blind ? 'Scope wrecked' : 'Up scope';
     $('callZig').disabled = !S.sol || S.pendingZig != null; $('callZig').textContent = S.pendingZig != null ? 'Zig called' : 'Call a zig'; $('callZig').className = S.hinted && S.t - S.hinted < 90 && S.pendingZig == null ? 'hinted' : '';
-    const canSnap = S.tubes > 0 && !S.esc.sinkAt && !!Sim.aimOn(S, 'escort'); $('snap').disabled = busy || !canSnap || surfaced(); $('snapScope').hidden = !(S.scope.up && canSnap); $('shoot').disabled = busy || !S.sol || !S.tubes; $('shoot').textContent = S.tubes ? 'Set up shot' : 'Tubes empty';
+    const canSnap = S.tubes > 0 && !S.esc.sinkAt && !!Sim.aimOn(S, 'escort'); $('snap').disabled = busy || !canSnap || surfaced(); $('snapScope').disabled = !(S.scope.up && canSnap); $('shoot').disabled = busy || !S.sol || !S.tubes; $('shoot').textContent = S.tubes ? 'Set up shot' : 'Tubes empty';
     $('next').disabled = live || alarm; $('next').textContent = busy ? 'Back to real time' : alarm ? 'No speed-up while hunted' : live ? 'No speed-up, torpedoes running' : 'Speed through 3 minutes';
     $('deep').textContent = alarm || S.shots.length ? 'Go deep' : 'Break off the attack'; $('deep').className = alarm ? 'danger' : 'quiet';
     $('scopeView').hidden = !ui.scopeOpen; $('layers').hidden = ui.scopeOpen; $('paused').hidden = !ui.paused; $('pause').textContent = ui.paused ? 'Resume' : 'Pause';
@@ -231,11 +231,11 @@
   const spin = e => { if (e.buttons || e.type === 'pointerdown') { const r = $('aob').getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height * .45; $('angle').value = Math.round(diff(0, 180 - Math.atan2(x, -y) / D)); sync(); } };
   $('aob').onpointerdown = e => { $('aob').setPointerCapture(e.pointerId); spin(e); }; $('aob').onpointermove = spin;
   addEventListener('keydown', e => {
-    if (!ui.scopeOpen) return; if (e.target.type === 'range') { if (e.code !== 'Space' && e.key.toLowerCase() !== 'z' && !['x', 's'].includes(e.key.toLowerCase())) return; }
+    if (!ui.scopeOpen) return; if (e.target.type === 'range') { if (e.code !== 'Space' && e.key.toLowerCase() !== 'z' && !['x', 'e'].includes(e.key.toLowerCase())) return; }
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); nudge((e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 500 : 50)); }
     else if (e.key.startsWith('Arrow')) { held[e.key] = true; e.preventDefault(); }
     else if (e.code === 'Space') { e.preventDefault(); if (e.target.tagName === 'BUTTON') e.target.blur(); if (!e.repeat) markNow(); }
-    else if (e.repeat) return; else if (e.key.toLowerCase() === 'z') $('power').click(); else if (e.key.toLowerCase() === 's' && !$('snapScope').hidden) snap(); else if (e.key.toLowerCase() === 'x' && S.scope.up) downScope();
+    else if (e.repeat) return; else if (e.key.toLowerCase() === 'z') $('power').click(); else if (e.key.toLowerCase() === 'e' && !$('snapScope').disabled) snap(); else if (e.key.toLowerCase() === 'x' && S.scope.up) downScope();
   });
   addEventListener('keyup', e => { delete held[e.key]; }); addEventListener('blur', () => { for (const k in held) delete held[k]; });
 

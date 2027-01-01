@@ -2,7 +2,7 @@
 // during an attack, only what the crew could know.
 globalThis.Plot = (() => {
   const { go, dist, bearing, project, brg3, stamp, KT, fan, intercept, D } = Sim, N = NUMBERS;
-  const TURNS = 5, INK = '#23292b', PAPER = '#dcd4b8', PRINT = '#3f6b54', HAND = '15px "Architects Daughter", Barlow, sans-serif', RED = '#a83a26', BLUE = '#2f5c8f', GOLD = '#80611a', CALL = '#5a2f7d';
+  const TURNS = 5, INK = '#23292b', PAPER = '#e9ece8', PRINT = '#2f7560', HAND = '15px "Architects Daughter", Barlow, sans-serif', RED = '#a83a26', BLUE = '#2f5c8f', GOLD = '#80611a', CALL = '#5a2f7d';
   const yd = n => (Math.round(n / 100) * 100).toLocaleString('en-US');
   const arrowYards = kn => kn * KT * N.turnSeconds * TURNS;
 
@@ -65,9 +65,9 @@ globalThis.Plot = (() => {
     if (!sheet || sheet.w !== w || sheet.h !== h) {
       const t = document.createElement('canvas'); t.width = Math.max(1, Math.round(w)); t.height = Math.max(1, Math.round(h)); const x = t.getContext('2d'), rnd = (s => () => (s = s * 16807 % 2147483647) / 2147483647)(7);
       x.fillStyle = PAPER; x.fillRect(0, 0, w, h);
-      for (let i = 0; i < w * h / 260; i++) { x.fillStyle = rnd() < .5 ? '#8a7a4e1c' : '#fff8e02a'; x.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2.5, 1); }
-      for (const f of [.335, .668]) { const g = x.createLinearGradient(w * f - 5, 0, w * f + 5, 0); g.addColorStop(0, '#6b5d3600'); g.addColorStop(.45, '#6b5d3624'); g.addColorStop(.55, '#fffbe83a'); g.addColorStop(1, '#fffbe800'); x.fillStyle = g; x.fillRect(w * f - 5, 0, 10, h); } // folds
-      const e = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .45, w / 2, h / 2, Math.hypot(w, h) * .56); e.addColorStop(0, '#6b542000'); e.addColorStop(1, '#6b542033'); x.fillStyle = e; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < w * h / 260; i++) { x.fillStyle = rnd() < .5 ? '#6f7f7a16' : '#ffffff30'; x.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2.5, 1); }
+      for (const f of [.335, .668]) { const g = x.createLinearGradient(w * f - 5, 0, w * f + 5, 0); g.addColorStop(0, '#4a5a5a00'); g.addColorStop(.45, '#4a5a5a14'); g.addColorStop(.55, '#ffffff40'); g.addColorStop(1, '#ffffff00'); x.fillStyle = g; x.fillRect(w * f - 5, 0, 10, h); } // folds
+      const e = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .45, w / 2, h / 2, Math.hypot(w, h) * .56); e.addColorStop(0, '#33444600'); e.addColorStop(1, '#3344461c'); x.fillStyle = e; x.fillRect(0, 0, w, h);
       sheet = { t, w, h };
     }
     c.drawImage(sheet.t, 0, 0, w, h);

@@ -23,7 +23,7 @@ globalThis.autoplay = async seed => {
     if (S.alarm != null && S.tubes && !S.esc.sinkAt && !S.blind && !notes.includes('snapshot')) { // turn on him, call him, shoot at him
       notes.push('snapshot'); set('course', Math.round(bearing(S.own, S.esc))); set('speed', 4); await wait(20); if (over()) break;
       $('look').click(); for (let i = 0; i < 32 && Game.ui.scopeOpen; i++) { Game.ui.brg = bearing(S.own, S.esc); await wait(.25); }
-      if (!$('snapScope').hidden && Game.ui.scopeOpen) { $('snapScope').click(); await wait(.4); if (!$('fire').disabled) { $('fire').click(); notes.push('shot at escort'); } else if (!$('firing').hidden) $('noFire').click(); } else if (Game.ui.scopeOpen) { if (S.scope.up) $('down').click(); if (Game.ui.scopeOpen) $('discard').click(); }
+      if (!$('snapScope').disabled && Game.ui.scopeOpen) { $('snapScope').click(); await wait(.4); if (!$('fire').disabled) { $('fire').click(); notes.push('shot at escort'); } else if (!$('firing').hidden) $('noFire').click(); } else if (Game.ui.scopeOpen) { if (S.scope.up) $('down').click(); if (Game.ui.scopeOpen) $('discard').click(); }
       continue;
     }
     if (S.shots.length && (S.tgt.sinkAt || !S.tubes || dist(S.own, S.esc) < 1200)) { $('deep').click(); break; }

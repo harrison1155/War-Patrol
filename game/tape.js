@@ -6,7 +6,7 @@ globalThis.Tape = (() => {
   const shift = (r, px) => r * Math.exp(px / PX);
   function draw(cv, now, tall, high, expect, color) {
     const { c, w, h } = Plot.size(cv), mid = w / 2, at = r => mid + Math.log(r / now) * PX, on = x => x > -30 && x < w + 30, base = 36;
-    c.fillStyle = '#efe9d2'; c.fillRect(0, 0, w, h); c.textAlign = 'center'; c.textBaseline = 'middle'; c.strokeStyle = c.fillStyle = '#23292b'; c.lineWidth = 1;
+    c.fillStyle = '#f4f6f3'; c.fillRect(0, 0, w, h); c.textAlign = 'center'; c.textBaseline = 'middle'; c.strokeStyle = c.fillStyle = '#23292b'; c.lineWidth = 1;
     const tick = (x, y0, y1) => { c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1); c.stroke(); };
     for (let r = MIN; r <= MAX; r += r < 2500 ? 50 : r < 5000 ? 100 : 200) { const x = at(r); if (on(x)) tick(x, base, base - (r % 500 ? r % 100 ? 5 : 8 : 12)); }
     c.font = '700 15px "Courier Prime", monospace'; for (const r of YARDS) { const x = at(r); if (on(x)) c.fillText(r.toLocaleString('en-US'), x, 13); }
