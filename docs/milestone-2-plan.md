@@ -1,6 +1,6 @@
 # Milestone 2 plan: the escape
 
-**Status:** Harry gave the go for milestone 2 on 1 Jan 2027. **Step 1 is built and waiting for his playtest** (details in [DESIGN.md](DESIGN.md), "Milestone 2, step 1 as built"); the scope motion waits until he picks from the sketches. He plays each step before the next. He hasn't commented on this plan line by line, so points marked as proposals are still open to change. [MILESTONES.md](MILESTONES.md) has the short version.
+**Status:** Harry gave the go for milestone 2 on 1 Jan 2027, played step 1 the same day, and then asked to rethink the hunt before step 2. He chose **the attack in reverse** (below). A playable sketch of it is in `mockups/hunt-reversed/` and waits for his verdict. Step 2 isn't built into the game until he accepts it. Points marked as proposals are still open to change. [MILESTONES.md](MILESTONES.md) has the short version.
 
 **Goal:** make firing have a cost. Harry should be more worried about the escort than he is now. Today the escort can't hurt him: if he reaches you, the attack just ends.
 
@@ -17,7 +17,13 @@
 - **Real time** stays. An attack of 6 to 12 minutes is a good length, before the escape is added. Hitting more than half the time is fine for now.
 - **An easy escape is quick.** If you're undetected, or the escorts are far off, it shouldn't be drawn out. If you're hunted or he's close, it can take about as long as the attack, and should be tense.
 - **How deadly he is:** the good-captain target below is a good one, and it should depend on the player's skill.
-- **Raising the scope** is one motion, like turning the ring overhead, and you see it break the water. No holding a key.
+- **Raising the scope** is one motion on a lever, for the whole game, and you see it break the water. No holding a key. (Later on 1 Jan he dropped the overhead ring.)
+- **The attack in reverse (1 Jan 2027).** You stay on the plot, and now the escort is solving for you. Each run asks: stay quiet, or get away? And how do we control the damage? Silent running, speed, direction and depth all have to count, and sonar has to act realistically at each depth.
+- **You only see where you believe he is.** The report shows the truth afterward.
+- **The layer.** Layers aren't everywhere. In milestone 2 each attack has a sharp one, a weak one or none, at a depth you don't know. It blocks sound both ways, so you still hear him, but less sharply. The diving officer can tell you the odds.
+- **Depth charges and damage must be interesting to live through,** and being shot at with guns is part of this.
+- **One set of controls on the right, always.** The scope, the plot and a new ballast view (the boat from the side) swap beside them, and all three are open through the whole attack, not tied to a phase.
+- **"Until dark" moves out of milestone 2** to make room for the layer.
 
 ## Build order
 
@@ -26,13 +32,12 @@ Each step is playable. Harry plays it before the next one starts.
 | Step | What gets built | Size | The new decision |
 | --- | --- | --- | --- |
 | **1. She handles like a boat** | Turning and turning circle change with speed. Depth becomes an order. Going deep no longer ends the attack | Small to medium | Turn now while slow, or speed up first and be heard |
-| **2. The hunter** | One escort who listens, pings, runs in, drops, and searches again. His sounds: screws, pings, the click and the boom. Close charges damage the hull, and enough of it loses the boat | Large | When to run and when to creep; which way; how deep |
-| **3. The heavy boat** | A leak, the diving officer's five options, sonar's report on screen at the same moment | Medium | How to hold her up without being heard |
-| **4. Until dark** | After you break contact, one jump to nightfall, paid for in battery. The report shows his real path against yours | Small to medium | Fire now or later in the day; spend battery or save it |
+| **2. The hunter** | One escort who listens, pings, runs in, drops, and searches again, working out where you are from clues. His guns when he sees the scope. The random layer. His sounds. Close charges damage the hull, and enough of it loses the boat. The report shows where he thought you were, his real path, and yours | Large | When to run and when to creep; which way; how deep; gamble on a layer or not |
+| **3. The heavy boat** | A leak, the diving officer's options on the ballast view, sonar's report on screen at the same moment | Medium | How to hold her up without being heard |
 
-**Stop and judge after step 2.** If the hunter isn't frightening with plain sounds and simple damage, steps 3 and 4 won't save him. We'd fix him first.
+**Stop and judge after step 2.** If the hunter isn't frightening with plain sounds and simple damage, step 3 won't save him. We'd fix him first.
 
-**The report in step 4** uses what Harry likes most in milestone 1: seeing what you believed against the truth. This time it's where he really was, and which move lost him.
+**The report** (moved from the old step 4 into step 2) uses what Harry likes most in milestone 1: seeing what you believed against the truth. This time it's where he really was, and which move lost him.
 
 ### Two kinds of escape (Harry's call)
 
@@ -60,7 +65,12 @@ Slipping away arrives in step 1, and being hunted in step 2. The player isn't to
 
 ## Left out on purpose
 
-Temperature layers, a second escort, aircraft, fires, jammed planes, wounds, the bottom, and surfacing to fight. Crew skill comes in milestone 3.
+A second escort, aircraft, fires, jammed planes, wounds, the bottom, and surfacing to fight. Crew skill comes in milestone 3.
+
+**On the later list (Harry, 1 Jan 2027):**
+- **Until dark:** one jump to nightfall, paid for in battery.
+- **The layer on the patrol map:** region and season set the odds. Harry likes this one.
+- **The temperature instrument.** The submarine version dates from 1942, and the first patrol report found praising it is Herring's, June 1943 ([Naval Submarine League](https://archive.navalsubleague.org/?p=1648)). When each boat got one isn't known. So patrol 1 shows none, and the crew notices a layer because colder, denser water makes the boat ride lighter.
 
 ## Target numbers
 
@@ -96,7 +106,7 @@ Set before tuning, and reported against. Computer captains play 1,000 attacks of
 ## Main risks
 
 - **The hunter is either stupid or unfair.** Most of the tuning will go here. When he finds you, the report has to show why.
-- **Scope growth.** The steps are bigger than the first outline of this milestone. Battery until dark is the easiest to cut, because the fear comes from steps 2 and 3.
+- **Scope growth.** The steps are bigger than the first outline of this milestone. The layer is the easiest to simplify if step 2 runs long.
 - **Turning more slowly will make the approach harder** at creeping speed. Step 1 reruns the milestone 1 simulations to check.
 - **Sound can't be the only clue.** Every sound that matters also appears as a report from sonar.
 
