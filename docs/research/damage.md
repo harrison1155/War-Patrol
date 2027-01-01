@@ -1,6 +1,6 @@
 # How real boats were damaged and saved
 
-**Status:** research and proposals, 1 Jan 2027. Nothing here is decided. No game code. It feeds the damage decision in milestone 2 ([evasion.md](evasion.md)).
+**Status:** research and proposals, 1 Jan 2027. Decided by Harry the same day: he likes the heavy-boat decision and its options, the player must know the tradeoffs, and the diving officer gives a recommendation and the options. The rest is proposal. No game code. It feeds the damage decision in milestone 2 ([evasion.md](evasion.md)).
 
 Almost everything comes from one source: the US Navy's War Damage Report 58, which studied 110 cases of damage to boats that survived.
 
@@ -73,10 +73,32 @@ Keep it to **one problem with five answers**, not five kinds of damage.
 
 **Later list, not milestone 2:** fires (Tunny cut her own propulsion to fight one [3]), battery gas, jammed planes, bottoming out, and the surface fight. Gun actions stay out of scope, so surfacing to fight would be told in text.
 
-## Questions for Harry
+## How the player learns the tradeoffs
 
-1. Is "heavy aft, can't hold her" how the diving officer would really put it, and what would he recommend first?
-2. Would the captain choose between pumping and speed himself, or only approve what the diving officer asks for?
+**Harry's call (1 Jan 2027):** making sure the player knows the tradeoffs is key. The diving officer gives a recommendation and the options.
+
+**Proposal: each man knows only his half.** The diving officer knows the boat. Sonar knows the escort. Only the captain hears both.
+
+> **Diving officer:** "Heavy aft, Captain, and sinking slowly. Recommend we pump."
+> **Sonar:** "He's slowed down, sir. I think he's listening."
+
+Pumping is right for the boat and wrong for the moment. That keeps the recommendation honest without making it the answer every time.
+
+| Option as shown | Plain cost shown beside it |
+| --- | --- |
+| Pump (recommended) | Loud. Stops the sinking |
+| Two-thirds, bow up | Louder than creeping. Uses battery |
+| Air in the safety tank | Quick and quiet. May send up a bubble |
+| Men forward | Quiet. May tip her too far |
+| Hold what we have | Silent. She keeps sinking |
+
+- **Words, not percentages,** as with the plot team.
+- **Costs are always visible.** How likely the escort is to notice is left for the captain to judge.
+- **A good officer adds more** from milestone 3: "Wait for his next charges, and he won't hear the pump." A green one gives only the options.
+
+**The case against:** some players will click the recommendation every time. Check in testing that always following it does worse than reading sonar too.
+
+The wording needs Harry's ear and the Navy's phrase book.
 
 ## Sources
 
