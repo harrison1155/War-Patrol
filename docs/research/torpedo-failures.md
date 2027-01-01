@@ -1,6 +1,6 @@
 # The 1942 torpedo failures
 
-**Status:** research for milestone 3, 1 Jan 2027. Not a go to build. Everything under "What it could mean for the game" is Claude's proposal. This goes deeper than the torpedo notes in [doctrine.md](doctrine.md), milestone 3.
+**Status:** research for milestone 3, 1 Jan 2027. Not a go to build. **Harry's call (1 Jan 2027): make the failures historical for now.** He sees them as part of the reason for firing a salvo. The other ideas under "What it could mean for the game" are still Claude's proposals. This goes deeper than the torpedo notes in [doctrine.md](doctrine.md), milestone 3.
 
 ## The short version
 
@@ -86,13 +86,27 @@ The crew should report what they saw and heard, never the cause. This matters mo
 | --- | --- | --- | --- |
 | Never (now) | 66% | 50% | 37% |
 | 1 in 5 | 61% | 37% | 29% |
-| **1 in 3 (proposed average)** | **57%** | **29%** | **24%** |
+| **1 in 3 (closest to the record)** | **57%** | **29%** | **24%** |
 | 3 in 5 (Coe's figure, set by the book) | 42% | 14% | 14% |
 
 - **The target in the milestone paper is 20 to 35% hits per torpedo in patrol 1.** One in 3 lands inside it. Three in 5 falls below it, which is a fair price for never adjusting.
 - **Sinkings fall much faster than hits,** because it takes two explosions to sink him. Expect many crippled ships and a pull to fire again. That is good for tension, but watch that it doesn't become a grind.
 - **Aiming for an angled hit made things worse.** With duds at half the drop-test rate and 5% exploding early, the good captain hit in 61% of attacks, and a captain holding out for an angled shot hit in 48%. He loses more chances than he saves duds. The simulated captain isn't built for angled shots, so a person might do somewhat better.
 - **The simulation leaves things out:** failed torpedoes don't alert anyone, and the later escape build isn't included.
+
+### The salvo is the insurance (Harry's point)
+
+Same test, 1,000 attacks per row, changing how many he fires first.
+
+| First salvo | Hit, none fail | Hit, 1 in 3 fail | Sunk, none fail | Sunk, 1 in 3 fail | Fired per attack, 1 in 3 fail |
+| --- | --- | --- | --- | --- | --- |
+| 2 | 63% | 49% | 21% | 13% | 3.3 |
+| 3 | 67% | 57% | 38% | 21% | 3.7 |
+| 4 | 66% | 57% | 50% | 30% | 3.9 |
+| 6 (wide) | 64% | 57% | 52% | 39% | 4.9 |
+
+- **With good torpedoes, six is barely better than four. With 1942 torpedoes, it sinks clearly more ships** (39% against 30%). So failures give the player a real reason to fire more, and a patrol's limited torpedoes give a reason not to.
+- **A caution:** the February 1944 manual explains spreads mainly by errors in the target's course, speed and range, not by bad torpedoes ([chapter 4](https://ibiblio.org/hyperwar/USN/ref/SS-Doct/SS-Doct-4.html), sections 4619 to 4622). I haven't found a 1942 captain writing that he fired extra to cover duds.
 
 **The strongest case against all of this:** a player who does everything right and still fails one time in three may just feel robbed. History says that is exactly how the captains felt. But they couldn't quit and play something else. If outside players get angry and not curious, strengthen the clues first, then lower the number.
 
