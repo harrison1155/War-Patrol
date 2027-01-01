@@ -1,4 +1,4 @@
-# Coming to periscope depth, and riding low at night
+# Ballast and depth: coming up, staying level, riding low at night
 
 **Status:** research and proposals, 1 Jan 2027. Harry (1 Jan 2027) put coming up to periscope depth in milestone 2, called riding low worth exploring, and asked for both to be checked against sources. The diving officer does most of the work and the captain oversees. It shouldn't be too challenging. No game code.
 
@@ -41,6 +41,69 @@
 
 **The strongest case against:** without swell there is little to decide, because speed is the only lever and calm water doesn't need it. So milestone 2 needs a simple sea state, calm or swell, set at the start of each attack and visible through the periscope. Full weather can wait.
 
+## Managing weight and depth
+
+Harry (1 Jan 2027) asked for more on managing ballast and depth, and how to build it cleanly into the ballast view.
+
+### How it really worked
+
+- **The big tanks only matter on the surface.** Underwater they are full. What counts is small: a few tons too heavy or too light.
+- **Speed and angle carry extra weight,** like a wing. So weight is only a problem when you're slow, which is when you're hiding.
+- **The diving officer ran it.** He shifted ballast, reported when the trim was right, and ran at the depth the captain ordered [1]. The captain owned depth and speed, and had to approve pumping bilges to sea underwater, because of the oil slick [1].
+- **Overcorrecting was a real danger.** Gurnard (Jul 1943) shot up to 55 feet, was checked with full power, 50 men forward and flooded tanks, then fell past 450. Albacore (Nov 1943) swung between 30 and 400 feet for two and a half hours. Tuna (Jul 1943) blew tanks to stop sinking, and broached [13].
+
+**What she can hold up,** worked out by Claude from one Navy figure: 50,000 pounds at 6 knots and 20 degrees up [14].
+
+| Speed | At 10 degrees up | At 15 degrees up |
+| --- | --- | --- |
+| 2 knots | 2,800 pounds | 4,200 pounds |
+| 4 knots | 11,000 pounds | 17,000 pounds |
+| 6 knots | 25,000 pounds | 37,500 pounds |
+
+It fits a real case. Sculpin held about 20,000 extra pounds at two-thirds speed and 10 to 12 degrees up [13].
+
+### Checking the sketch's numbers
+
+| Number in the sketch | What the sources say | Suggestion |
+| --- | --- | --- |
+| Safety tank, 40,000 pounds | "About 20 tons" [14]. A listing gives 23 tons, 52,000 pounds [15] | Keep |
+| Negative tank, 8,000 pounds (guess) | 7.5 tons, about 17,000 pounds [15] | Double it |
+| Trim tanks, 12,000 pounds can be shifted (guess) | Forward 24 tons, after 20 tons [15]. Half full, about 22,000 can be shifted | Raise to about 22,000 |
+| Auxiliary tanks, drawn on a 40,000 pound scale (guess) | Two, about 31 tons or 69,000 pounds each [15] | Nothing needed. They never run out in an attack |
+| Leak, about 200 pounds a second, fading (guess) | Totals: Sculpin 20,000, Salmon 13,500 from one flooded pipe system, Scamp 7,000 before a valve was shut [13, 16] | The total is right for a burst that gets shut off. Keep |
+| Slow leak (not in the sketch) | 8,000 pounds an hour (Flying Fish), or 30 gallons a minute (Apogon) [13] | Too slow to matter in one attack. Leave out |
+| Pump, 150 pounds a second (guess) | No figure found. This would be over 1,000 gallons a minute, about 80 horsepower of work at 300 feet, which looks far too strong | About 50 a second. 20,000 pounds then takes 6 to 7 minutes, so the pump alone can't save you |
+
+The tank listing is an unsourced wiki for the Gato class, but its safety tank fits the Navy's figure.
+
+**The pump got quieter.** Puffer's was too noisy to use in October 1943 [13]. A redesigned one arrived in 1944 [17]. It also weakened with depth [17]. **So the pump could be a loud last resort in the 1942 patrol and a usable tool by 1944 and 1945,** a small way for the war to change how the boat plays.
+
+### What the captain should see (proposal)
+
+1. **Depth,** with a mark at the depth ordered.
+2. **Her angle,** drawn by tilting the boat.
+3. **One weight line:** "Heavy aft, 6,000 pounds", beside what she can hold at this speed. When the first passes the second, she sinks.
+4. **The diving officer's line,** with his recommendation.
+5. **How loud you are,** because every cure costs noise, speed or control.
+
+Tanks are drawn filling and emptying, to explain what he's doing. They aren't buttons.
+
+### What the captain decides (proposal)
+
+| Moment | The question | The choices |
+| --- | --- | --- |
+| Coming up in a swell (Harry's call) | "I'd like two-thirds to hold her down" | Agree: more wake and noise. Stay slow: she may break the surface |
+| She's heavy and you're being hunted | "Heavy aft. I can't hold her at this speed" | Speed, pump, air in safety, or shift the men |
+| It worked too well | "She's coming up fast" | Take the cure off in time, or overshoot |
+
+**One question at a time, answerable from any view.** The ballast view explains why he's asking. When nobody is hunting you, he fixes the boat himself and doesn't ask.
+
+**Leave out:** choosing tanks, valves and vents, fuel and stores weight, weight after firing (Harry's call), slow leaks, and the Easy, Normal and Fast buttons. Those buttons punish coming up fast, which the sources don't support, and the swell choice replaces them.
+
+**The strongest case against answering from any view:** players may never open the ballast view. If that happens in testing, ask the heavy-boat question only there.
+
+**Question for Harry:** in a swell, did you also take on extra water to hold her down? A later Navy story, from a nuclear boat, has the crew flood her heavy and ask for more speed [18]. That could be a quiet but slower third choice, and a use for the tanks.
+
 ## Riding low at night
 
 Boats let water into some tanks so the deck sat at the waterline. Reports call it "flooded down" or "decks awash".
@@ -62,7 +125,8 @@ Boats let water into some tanks so the deck sat at the waterline. Reports call i
 
 - How often boats broached, across the fleet.
 - Speed with decks awash, from a wartime source.
-- The Navy's diving and submarine manuals. Their site has been down.
+- The trim pump's rate. The Navy's trim manual would have it.
+- The Navy's diving and submarine manuals. Their site has been down. The Internet Archive has a copy, but its download servers are blocked from here.
 
 ## Sources
 
@@ -78,5 +142,11 @@ Boats let water into some tanks so the deck sat at the waterline. Reports call i
 10. [Ray's fifth patrol, Naval Submarine League](https://archive.navalsubleague.org/1984/rays-fifth-war-patrol).
 11. [Tirante, first patrol report](https://archive.navalsubleague.org/1995/uss-tirante-report-of-first-war-patrol).
 12. [Subsim forum thread](https://www.subsim.com/radioroom/archive/index.php/t-200718.html).
+13. [War Damage Report 58, case list](https://ibiblio.org/hyperwar/USN/rep/WDR/WDR58/WDR58-I.html).
+14. [War Damage Report 58, section 17](https://ibiblio.org/hyperwar/USN/rep/WDR/WDR58/WDR58-17.html).
+15. [NamuWiki on the Gato class](https://en.namu.wiki/w/%EA%B0%80%ED%86%A0%EA%B8%89%20%EC%9E%A0%EC%88%98%ED%95%A8).
+16. [War Damage Report 58, section 7: Salmon](http://www.ibiblio.org/hyperwar/USN/rep/WDR/WDR58/WDR58-7.html).
+17. [Balao class (Wikipedia)](https://en.wikipedia.org/wiki/Balao-class_submarine).
+18. ["Diving Officer Under Confusion"](https://www.ussvirginiabase.org/files/Diving-Officer-Under-Confusion.pdf), a submariner's story.
 
 Read through a tool that quotes short passages and summarizes the rest. Check exact wording before using any of it in the game.
