@@ -108,7 +108,8 @@ globalThis.NUMBERS = {
 
   sonar: {
     every: 60, speakEvery: 180, huntedEvery: 20,  // seconds between bearings
-    error: 3, errorPer1000: 0.35,     // degrees; gets worse with range
+    error: 3, errorPer1000: 0.35,     // degrees; gets worse with range. GUESS: no wartime figure found
+    steady: 0.93,                     // how much of one line's error carries into the next, so lines don't jump about
     maxOwnSpeed: 5,                   // faster than this and you're deaf
     openingRight: 0.88,               // how often "opening" or "closing" is right
   },

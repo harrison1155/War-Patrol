@@ -110,7 +110,7 @@ globalThis.Plot = (() => {
     }
     // Only the newest line, so the sheet stays clean. It was heard up to a minute
     // ago, so a small blue ring shows where your track had him at that moment.
-    if (ui.show.sonar) S.sonar.slice(-1).forEach(s => {
+    if (ui.show.sonar && !(ui.fast > 0)) S.sonar.slice(-1).forEach(s => {
       const age = 0, al = 'cc', who = s.sight ? 'lookouts ' : 'sonar ', fits = Sim.sonarFit(S, s);
       const lines = [[s.tgt, BLUE, who + stamp(S, s.t) + (fits == null ? '' : Math.abs(fits) <= Sim.sonarSlack(S, s) ? ', fits your track' : `, ${Math.round(Math.abs(fits))}° ${fits > 0 ? 'right' : 'left'} of your track`), .44]];
       if (!age && !S.esc.sinkAt) lines.push([s.esc, GOLD, who + 'on escort', .3]);

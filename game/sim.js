@@ -229,8 +229,10 @@ globalThis.Sim = (() => {
   function listen(S, speak = true) {
     const L = N.sonar, up = S.own.down < 0.5;
     if (!up && S.own.speed > L.maxOwnSpeed + 0.25) { S.sonarOff = false; if (speak) say(S, 'sonar', W.sonarDeaf); return; }
-    const hear = o => norm(bearing(S.own, o) + gauss(S) * (up ? 1 : L.error + L.errorPer1000 * dist(S.own, o) / 1000));
-    const b = hear(S.tgt), e = hear(S.esc);
+    const E = S.sonarErr ??= { t: gauss(S), e: gauss(S) }, k = L.steady; // the operator holds his contact, so his error drifts
+    for (const w of ['t', 'e']) E[w] = k * E[w] + Math.sqrt(1 - k * k) * gauss(S);
+    const hear = (o, w) => norm(bearing(S.own, o) + E[w] * (up ? 1 : L.error + L.errorPer1000 * dist(S.own, o) / 1000));
+    const b = hear(S.tgt, 't'), e = hear(S.esc, 'e');
     S.sonar.push({ t: S.t, x: S.own.x, y: S.own.y, tgt: b, esc: e, sight: up });
     const r0 = dist(S.own, S.tgt), r1 = dist(go(S.own, S.own.course, S.own.speed * KT * 10), go(S.tgt, S.tgt.course, S.tgt.speed * KT * 10));
     let opening = r1 > r0; if (rand(S) > L.openingRight) opening = !opening;
