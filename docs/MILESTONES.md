@@ -221,7 +221,7 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 
 **Size: large.** Escort behaviour is the hardest technical part of the game.
 
-**The detailed plan is in [milestone-2-plan.md](milestone-2-plan.md)**: build order, target numbers and what's left out. Where the two differ, that plan is newer. It needs Harry's approval, and then his "go".
+**The detailed plan is in [milestone-2-plan.md](milestone-2-plan.md)**: build order, target numbers and what's left out. Where the two differ, that plan is newer. Harry gave the go on 1 Jan 2027.
 
 **Build order, each step played before the next:** (1) she handles like a boat, (2) the hunter, then stop and judge whether he's frightening, (3) the heavy boat, (4) until dark.
 

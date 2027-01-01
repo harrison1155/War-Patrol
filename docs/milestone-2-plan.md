@@ -1,6 +1,6 @@
 # Milestone 2 plan: the escape
 
-**Status:** waiting for Harry to approve, 1 Jan 2027. This is not a "go" to build. [MILESTONES.md](MILESTONES.md) has the short version. "Harry's call" means decided. Everything else is a proposal.
+**Status:** Harry gave the go for milestone 2 on 1 Jan 2027. Building starts with step 1 in the thread "Build the escape from escorts". He plays each step before the next. He hasn't commented on this plan line by line, so points marked as proposals are still open to change. [MILESTONES.md](MILESTONES.md) has the short version.
 
 **Goal:** make firing have a cost. Harry should be more worried about the escort than he is now. Today the escort can't hurt him: if he reaches you, the attack just ends.
 
@@ -104,7 +104,7 @@ Set before tuning, and reported against. Computer captains play 1,000 attacks of
 
 **Answered (1 Jan 2027):** the length of an escape, how deadly he is, and the screen changes. All three are written in above.
 
-**Still needed:** Harry's approval of the whole plan, including stern tubes waiting for milestone 3, and then his "go".
+**Still a proposal:** stern tubes waiting for milestone 3.
 
 ## Research behind this
 
