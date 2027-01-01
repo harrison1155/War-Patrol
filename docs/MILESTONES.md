@@ -223,7 +223,7 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 
 **The detailed plan is in [milestone-2-plan.md](milestone-2-plan.md)**: build order, target numbers and what's left out. Where the two differ, that plan is newer. Harry gave the go on 1 Jan 2027.
 
-**Build order, each step played before the next:** (1) she handles like a boat, (2) the hunter, then stop and judge whether he's frightening, (3) the heavy boat. And the escape report comes with step 2. "Until dark" moved to the later list on 1 Jan 2027 (Harry), to make room for a random temperature layer.
+**Build order, each step played before the next:** (1) she handles like a boat, (2) the hunter, then stop and judge whether he's frightening, (3) the heavy boat. The escape report comes with step 2. "Until dark" moved to the later list on 1 Jan 2027 (Harry), to make room for a random temperature layer.
 
 **What's in it:**
 
