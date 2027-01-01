@@ -135,7 +135,7 @@ Six drawings: conn (two levels plus radio), wardroom, engine, maneuvering, torpe
 
 | Topic | What it would change | Needed by | My view |
 | --- | --- | --- | --- |
-| **Real orders and reports** (the Navy's wartime phrase book) | The words in every attack and escape | Milestone 2 | **First.** It is used soonest. The site hosting it is blocked from here |
+| **Real orders and reports** (the Navy's wartime phrase book) | The words in every attack and escape | Milestone 2 | **First.** It is used soonest. The site hosting it was down on 1 Jan 2027 |
 | **Risk of sending a radio report** | Whether the radio room gets a real decision | Milestone 4 | Second. It is a known gap in DESIGN.md |
 | **Crew structure:** watches, titles, qualification | The watchbill, and replacing a weak source | Milestones 3 and 4 | Third |
 | **Japanese ships seen by patrols 1 to 3** | Which silhouettes to draw, and their real lengths and speeds | Milestone 6 | Useful, not urgent |
@@ -147,7 +147,7 @@ Six drawings: conn (two levels plus radio), wardroom, engine, maneuvering, torpe
 ## Weak spots
 
 - Nearly all room detail comes from museum pages, which show boats as restored, not as they were in 1942.
-- The Navy's own fleet submarine manual has the best drawings and hasn't been read. Nor has the USS Pampanito museum's room tour. Both are on maritime.org, which this workspace can't reach yet.
+- The Navy's own fleet submarine manual has the best drawings and hasn't been read. Nor has the USS Pampanito museum's room tour. Both are on maritime.org, whose document server was down on 1 Jan 2027.
 - I found no good wartime source for interior paint colors. Get one before the style test.
 - Most pages were read through a tool that quotes short passages and summarises the rest, so check exact wording before using it in the game.
 
