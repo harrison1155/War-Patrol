@@ -191,6 +191,10 @@ Order drills, set the watchbill (two or three shifts), handle events such as pro
 
 **The conn is drawn as a two-level cutaway** (Harry's call): the conning tower above, the control room below. On the real boats the conning tower held the periscopes, torpedo data computer, radar and sonar. The control room held the diving controls, with a chart table in the middle.
 
+**How the rooms are drawn (Harry's calls, 1 Jan 2027):** the radio room is part of the conn picture, and the maneuvering room shares a picture with the engine room. That makes five drawings: conn, wardroom, engine and maneuvering, torpedo room, crew's mess. Between attacks, the home screen is the conn.
+
+**Research on how each room looked, and proposals for what to show:** [research/boat-rooms.md](research/boat-rooms.md). Not decided beyond the line above.
+
 The wardroom as hospital is historical: on 11 Sep 1942 an appendectomy was done on USS Seadragon's wardroom table.
 
 ### The people
