@@ -2,18 +2,17 @@
 // Everything is in feet: x runs from the stern (0) to the bow (312), y runs up from the keel (0).
 // SOURCE: The Fleet Type Submarine, chapter 4 and plates A-1, A-3, A-4, A-5 and A-6 (maritime.org/doc/fleetsub/chap4.php): the tanks, their
 // order, their sizes, the deck 24 ft and the top of the periscope shears 47 ft above the keel. Where each tank starts and ends,
-// fore and aft, was measured off the manual's side view (project copy: navy-manual-side-view.jpg). Their heights are simplified. It shows a 1946 boat.
+// fore and aft, was measured off the manual's side view (project copy: navy-manual-side-view.jpg). Their heights are simplified,
+// and only the key ones are drawn (Harry's call): No. 1 stands for the forward main ballast, No. 6 for the after. It shows a 1946 boat.
 globalThis.Boat = (() => {
   const LONG = 312, TALL = 54, LOW = -4, S = 5; // S: picture dots to a foot
   const curve = pts => x => { let i = 1; while (i < pts.length - 1 && x > pts[i][0]) i++; const [a, p] = pts[i - 1], [b, q] = pts[i], t = Math.max(0, Math.min(1, (x - a) / (b - a))), m = j => j < 1 || j >= pts.length - 1 ? (pts[Math.min(j + 1, pts.length - 1)][1] - pts[Math.max(j - 1, 0)][1]) / (pts[Math.min(j + 1, pts.length - 1)][0] - pts[Math.max(j - 1, 0)][0]) : (pts[j + 1][1] - pts[j - 1][1]) / (pts[j + 1][0] - pts[j - 1][0]), h = b - a, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * p + (t3 - 2 * t2 + t) * h * m(i - 1) + (3 * t2 - 2 * t3) * q + (t3 - t2) * h * m(i); };
   const deck = curve([[0, 15.5], [6, 18.6], [24, 21.4], [70, 23.2], [150, 24], [215, 25], [265, 27.4], [300, 30.4], [312, 31.4]]);
   const keel = curve([[0, 14.5], [10, 11.6], [28, 7.6], [52, 3.4], [78, .7], [104, 0], [200, 0], [250, 0], [268, .9], [282, 4.2], [294, 10], [303, 17.6], [309, 25.4], [312, 31.2]]);
-  // kind: main (flooded to dive, blown to surface), trim (fore and aft balance), aux (overall weight), and the three special tanks
+  // kind: main (flooded to dive, blown to surface), and the two special tanks the captain can order
   const TANKS = [
-    { id: 'buoy', kind: 'main', a: 286.5, b: 307, lo: 17, hi: 29.4 }, { id: 'ftrim', kind: 'trim', a: 260, b: 280, lo: 1, hi: 9 }, { id: 'm1', kind: 'main', a: 237, b: 255, lo: 1, hi: 10 },
-    { id: 'm2a', kind: 'main', a: 200, b: 209, lo: 1, hi: 19 }, { id: 'neg', kind: 'neg', a: 193.7, b: 199.3, lo: 1, hi: 11 }, { id: 'm2c', kind: 'main', a: 181, b: 193, lo: 1, hi: 19 },
-    { id: 'safe', kind: 'safe', a: 165, b: 169, lo: 1, hi: 19 }, { id: 'aux', kind: 'aux', a: 155, b: 164.3, lo: 1, hi: 19 },
-    { id: 'm6a', kind: 'main', a: 114.5, b: 127, lo: 1, hi: 19 }, { id: 'm6c', kind: 'main', a: 100, b: 114, lo: 1, hi: 19 }, { id: 'm7', kind: 'main', a: 40.5, b: 60, lo: 2, hi: 11 }, { id: 'atrim', kind: 'trim', a: 14, b: 24, lo: 8, hi: 18.5 },
+    { id: 'mfwd', kind: 'main', a: 237, b: 257, lo: 1, hi: 18 }, { id: 'maft', kind: 'main', a: 100, b: 127, lo: 1, hi: 19 },
+    { id: 'neg', kind: 'neg', a: 192, b: 201, lo: 1, hi: 13 }, { id: 'safe', kind: 'safe', a: 163.5, b: 170.5, lo: 1, hi: 19 },
   ];
   const ROOMS = { aft: { name: 'Maneuvering', a: 61.5, b: 80, lo: 5, hi: 19 }, fwd: { name: 'Forward battery', a: 210.5, b: 236, lo: 5, hi: 20 } }; // opened up only when she's flooding there
   const PLANES = { bow: [273, 20], stern: [9, 12.6] }, SCREW = [21, 6.2], SCOPE = [[187, 47], [190.5, 47]];

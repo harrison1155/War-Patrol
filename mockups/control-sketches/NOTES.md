@@ -9,14 +9,16 @@ One screen with three views (plot, scope, ballast) and one set of orders on the 
 - **Plot screen:** every order showing at once.
 - **Ballast view:** mostly damage control, plus coming to periscope depth and surfacing. Not too challenging. It may be used less than the other two.
 - **Look:** the boat in water, not on paper. Detailed and not arcadey or chunky: Harry found the earlier cut-open boat "too pixelated". The water darkens with depth but stays readable. The hull must connect to the boat view when that is built, so it lives in its own file.
-- **Tanks:** show the key ballast areas instead of rooms. The main ballast tanks fore and aft matter most.
+- **Tanks:** show only the key ones, not every tank ("might be too granular"): main ballast fore and aft, safety and negative. The trim and auxiliary tanks still work in `ballast.js`, but aren't drawn.
+- **Surface:** only in the picture when it is really that close to the boat. It leaves the picture below about 110 feet.
+- **Pump and blow orders:** given from this view only. The Ballast tab shows a red dot when the diving officer needs you.
 - **Who does what:** the diving officer works the tanks and planes. The captain orders depth and speed, and can order pump, blow safety or flood negative. No Easy, Normal or Fast choice.
 - **Depth charges here:** shown by their effect on the boat once very close. No escort drawn.
 - **In:** coming up too fast and breaking the surface. **Out:** firing upsetting the trim. **Later:** riding low at night.
 
 ## Not judged by Harry yet
 
-The second ballast view, the new hoist sound, silent running and the four depths, and all crew lines.
+Harry approved the ballast view's art direction ("this is the good art direction") on 1 Jan 2027. Still unjudged: the simpler tanks, how the boat handles, the new hoist sound, silent running and the four depths, and all crew lines.
 
 ## Files
 
