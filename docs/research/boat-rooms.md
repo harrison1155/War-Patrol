@@ -1,15 +1,15 @@
 # The boat from the side: what each room looked like and what to show
 
-**Status:** research and proposals, 1 Jan 2027. Asked for by Harry. Nothing here is decided, no room has been drawn, and there is no game code. It feeds milestone 4 (the boat).
+**Status:** research and proposals, 1 Jan 2027. Asked for by Harry. **Decided by Harry the same day:** the radio room is drawn inside the conn, and the maneuvering room is drawn together with the engine room. The rest is not decided. No room has been drawn, and there is no game code. It feeds milestone 4 (the boat).
 
 ![Labelled side view of the boat](boat-rooms-layout.png)
 
 ## The short version
 
 1. **Let the picture be the status screen.** Torpedoes on the racks, battery cells under the floor and men in their bunks were all really there to see. If the drawing shows them, the player reads the boat by looking. That is the best answer I have to milestone 4's main risk, "a spreadsheet with a picture".
-2. **The radio room was a closet at the back of the control room** [1]. I'd draw it inside the conn picture, not as a room of its own.
-3. **The maneuvering room is missing from our list, and it matters.** Electricians there chose between engines and battery and set the speed [2]. Underwater, the diesels are off and this is the room doing the work.
-4. **Swapping those two keeps the count at six rooms.**
+2. **The radio room was a closet at the back of the control room** [1]. It is drawn inside the conn picture, not as a room of its own (Harry's call).
+3. **The maneuvering room was missing from our list, and it matters.** Electricians there chose between engines and battery and set the speed [2]. Underwater, the diesels are off and this is the room doing the work.
+4. **That makes five drawings instead of six.** Maneuvering shares a picture with the engine room (Harry's call). It was the next compartment aft of the after engine room, so the pairing is true to the boat.
 
 ## Which boat to copy
 
@@ -74,27 +74,27 @@ Port side, aft of the pantry [6]. A table with a white linen cloth, books, a rad
 
 **On the stewards.** Most Black sailors in submarines served as stewards (DESIGN.md), so an accurate wardroom shows that. They should have names and faces like everyone else.
 
-### 3. Engine room
+### 3. Engine room and maneuvering room, in one picture
 
-Four diesels in two rooms, with about half of each engine below the platform [13]. The engines only make electricity. Motors turn the propellers [13]. Stills at the forward end made fresh water, at least 600 gallons a day on patrol [13]. The battery came first, and any extra went to showers, laundry and cooking [13].
+**Harry's call, 1 Jan 2027.** The pairing also shows the choice between diesel and battery in one look: on the surface the engines run, and underwater they stop while the electricians keep working.
+
+**Engine room.** Four diesels in two rooms, with about half of each engine below the platform [13]. The engines only make electricity. Motors turn the propellers [13]. Stills at the forward end made fresh water, at least 600 gallons a day on patrol [13]. The battery came first, and any extra went to showers, laundry and cooking [13].
 
 | Show | What it tells the player |
 | --- | --- |
 | Engines running or still | Surface or submerged, and how many are on charge |
 | One engine opened up, parts on the deck | A repair in progress, so less speed if you attack now |
 
-One drawing can serve for both engine rooms.
+One engine room stands for both.
 
-### 4. Maneuvering room (proposed addition)
-
-A wire cage around live electrical gear, a row of levers, and two dials that pass speed orders [2]. Two electricians ran it [5]. Full speed underwater drains the battery quickly and is easily heard. Creeping gives more than 30 hours [2].
+**Maneuvering room.** A wire cage around live electrical gear, a row of levers, and two dials that pass speed orders [2]. Two electricians ran it [5]. Full speed underwater drains the battery quickly and is easily heard. Creeping gives more than 30 hours [2].
 
 | Show | What it tells the player |
 | --- | --- |
 | Speed dials and battery meters | What your last order is costing |
 | Men stripped down and sweating | How long you've been under (130°F was recorded, see atmosphere.md) |
 
-### 5. Torpedo room
+### 4. Torpedo room
 
 Forward: six tubes, ten spare torpedoes and 15 bunks fitted between and above them [14]. Aft: four tubes and four spares [14]. At sea the forward room was kept dark, with a few red lights [14].
 
@@ -106,7 +106,7 @@ Forward: six tubes, ten spare torpedoes and 15 bunks fitted between and above th
 
 One drawing can serve both ends, with four tubes aft.
 
-### 6. Crew's mess and bunks (still the first to cut)
+### 5. Crew's mess and bunks (still the first to cut)
 
 Four tables seating 24, so meals ran in sittings [15]. It was also the cinema and library [12]. 36 bunks, used by up to 54 men in turns [16]. Checkers and backgammon boards were set into the tables on USS Cavalla [17]. The second battery is below [6].
 
@@ -121,15 +121,27 @@ The Navy's February 1944 doctrine orders red light after sunset in every space f
 
 ## What to draw, and the cost
 
-Six drawings: conn (two levels plus radio), wardroom, engine, maneuvering, torpedo, mess. Each is a **medium** piece of art. Each also needs different states (day or night, quiet or at stations, damaged), which is where the cost grows. Together they are **large**.
+Five drawings: conn (two levels plus radio), wardroom, engine with maneuvering, torpedo, mess. Each is a **medium** piece of art. Each also needs different states (day or night, quiet or at stations, damaged), which is where the cost grows. Together they are **large**.
 
-**Proposal:** draw the conn first, alone, as a style test. It is the hardest and the most used. If it doesn't look right, the other five shouldn't be started.
+**Proposal:** draw the conn first, alone, as a style test. It is the hardest and the most used. If it doesn't look right, the other four shouldn't be started.
 
-## Questions for Harry
+## What should catch the eye first in the conn?
 
-1. Walking into a control room, what did you look at first to know whether things were all right? That should be the brightest thing in the picture.
-2. Does swapping the radio room for the maneuvering room sound right?
-3. Where would you want the captain to be between attacks: the conn, or his cabin?
+Harry, 1 Jan 2027: today he would look at the sonar picture, but he isn't sure what it was in the war.
+
+**Proposal: the brightest thing changes with the moment.**
+
+| Moment | Brightest thing | Why |
+| --- | --- | --- |
+| Diving | Christmas tree | All green meant ready to dive [10] |
+| Submerged | Depth gauge | It was the planesmen's focus [10], and the captain had another at the foot of his bunk [6] |
+| Hunting or hunted | The sonarman | There was no modern sonar picture. Sonarmen worked largely by ear and called out bearings (atmosphere.md) |
+
+The captain's bunk is the best clue found: depth and heading are what he could check without getting up. No source read so far says outright what a wartime captain looked at first.
+
+## Still open for Harry
+
+- Where the captain should be between attacks: the conn, or his cabin.
 
 ## Other research that could run now
 
