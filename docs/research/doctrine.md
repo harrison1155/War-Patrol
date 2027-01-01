@@ -7,7 +7,7 @@ Harry asked for doctrine, context and real examples that lead to compelling deci
 ## The short version
 
 1. **The rulebook changed during the war, and that can be the game's arc.** In December 1941 captains were told to be careful. By February 1944 the manual wanted boats on the surface at night until they might be seen. Real attack records show the same shift (table below).
-2. **They fired from closer than Harry has been.** Against merchant ships, about 1,000 to 2,500 yards looks normal (secondhand sources, see milestone 1). Harry's first two logged hits came from about 3,800 to 4,000. *Corrected 1 Jan 2027: an earlier version stressed 650 to 1,250 yards, but most of those shots were Harder's at destroyers, not at merchants.*
+2. **They fired from closer than Harry has been.** About 1,000 to 3,000 yards was normal, and about 1,700 typical in one US sample (see milestone 1). Harry's first two logged hits came from about 3,800 to 4,000. *Corrected 1 Jan 2027: an earlier version stressed 650 to 1,250 yards, but most of those shots were Harder's at destroyers, not at merchants.*
 3. **Caution had a price.** Captains who came home with nothing could lose their boats. The game has no such pressure yet, so slinking away is free.
 4. **The captain keeps the periscope (Harry's call).** The manual agrees. Wahoo's captain gave it to his XO, which was the exception.
 5. **Rescues depended on friendly planes overhead.** With air cover, 51 of 60 calls led to a rescue. Without it, 7 of 75 did.
@@ -48,7 +48,17 @@ This supports the arc Harry already chose: 1942 periscope, 1944 night surface, 1
 | Harder | 13 Apr 1944 | 4 torpedoes at a destroyer within 900 yards, 2 hits [8] |
 | Harder | 6 to 8 Jun 1944 | Hits on destroyers at 1,100, 1,000 and 650 yards. Six torpedoes at 1,250 yards all missed [8] |
 
-**What was a normal range?** Two secondhand sources. Roscoe's history, as quoted on a forum, has hits averaging 36% and roughly constant from 1,000 to 3,000 yards [26]. A Naval Submarine League article puts the best range at about 1,200 yards, with most approaches under 2,500 [27]. Neither original has been checked.
+**What was a normal range?** About 1,000 to 3,000 yards, which Harry also expects (1 Jan 2027).
+
+| | All shots | Successful shots |
+| --- | --- | --- |
+| US boats, sample of 408 torpedoes, 1942 to 1944 [28] | Typically 1,700. Day average 1,512, night 2,035 | Not given |
+| British-controlled boats, 1,701 attacks, 1941 to 1945 [29] | Average about 2,700, median about 2,100 | Average about 2,400, median about 1,900 |
+| Our game, good captain | Average about 2,100, median about 1,900 | Average about 1,800, median about 1,700 |
+
+The British averages are Claude's estimates from a table in 1,000-yard bands. The US sample leans toward successful boats, and no war-wide US average was found. The Navy did study it (a 1944 report on hit rate against range [20]), but the text wasn't found.
+
+**Real hit rates fell slowly with distance.** British attacks hit 41% of the time under 1,000 yards, 46% from 1,000 to 2,000, 44% from 2,000 to 3,000, and 33% from 3,000 to 6,000 [29]. Roscoe, as quoted on a forum, has US hits averaging 36% and roughly constant from 1,000 to 3,000 [26]. Our game falls much faster, from 84% to 10%. Another article puts the best range at about 1,200 yards [27].
 
 **What our game does** (round three build, commit ab07877, 2,000 simulated attacks per captain; distance to the target when fired, hit means at least one torpedo of the salvo):
 
@@ -240,3 +250,5 @@ Each still needs Harry's answer: in the done line, or on the later list?
 25. [Australian War Memorial: Rakuyo Maru](https://www.awm.gov.au/articles/blog/70th-anniversary-sinking-rakuy-maru).
 26. [NavWeaps forum quoting Roscoe, *United States Submarine Operations in World War II*, p. 54](https://www.tapatalk.com/groups/warships1discussionboards/during-wwii-what-was-the-typical-range-at-which-su-t48410.html) (secondhand).
 27. [Naval Submarine League: fire control in tanks and submarines](https://archive.navalsubleague.org/2008/a-comparison-of-second-world-war-fire-control-methodology-in-u-s-tanks-and-u-s-submarines), 2008.
+28. [US Submarine Torpedo Accuracy in the WWII Pacific theater](https://dionysus.biz/torpedoaccuracy.html), a private study of patrol reports.
+29. [Hezlet, *British and Allied Submarine Operations in World War II*, chapter 33](https://www.rnsubmusfriends.org.uk/hezlet/volume1/chapter33.htm).
