@@ -2,6 +2,8 @@
 
 **Status:** research and proposals, 1 Jan 2027. Harry (1 Jan 2027) put coming up to periscope depth in milestone 2, called riding low worth exploring, and asked for both to be checked against sources. The diving officer does most of the work and the captain oversees. It shouldn't be too challenging. No game code.
 
+**Harry's call (1 Jan 2027):** the speed needed in heavier swells is something he remembers from his own service, and "that should be the thing we implement". So the choice to build is speed in a swell, not a penalty for coming up fast.
+
 ## The short version
 
 1. **Broaching was real, and it could be fatal.** A broach is when the boat breaks the surface by accident.
@@ -30,14 +32,14 @@
 
 **How sure this is:** six cases from a handful of boats, found by looking for broaches. They show what could go wrong, not how often. Rushing may have caused others. Too much angle or speed near the surface could plausibly carry a boat past her depth, but no source found says so. **Harry would know.** Accounts of Sculpin differ on the date and on whether the gauge stuck before or after she broached.
 
-### What it could become in milestone 2 (proposal, small)
+### What it could become in milestone 2 (the speed choice is Harry's call; the rest is proposal; small)
 
 - **The order:** "Listen first, then come up", or "Straight up". Listening costs a minute or two, and the target may open the range. Straight up is quick, but an escort lying quiet above would be a surprise. Sculpin's destroyer was waiting like that [8].
 - **The speed:** the diving officer says what he needs. "She's heavy in this swell, Captain. I'd like two-thirds." Agree, and your periscope leaves more wake and you make more noise. Stay slow, and there's a chance she bobs up and shows herself.
 - **The view:** depth gauge, angle and planes, with the periscope breaking the surface at the end. In a calm sea the diving officer handles it and the captain just watches.
 - **What a broach does:** about what being spotted does, if an escort is near enough to see. No instant loss.
 
-**The strongest case against:** without swell there is little to decide, because speed is the only lever and calm water doesn't need it. If sea state isn't in milestone 2, build "listen first or straight up" and the view, and add the speed choice when weather arrives.
+**The strongest case against:** without swell there is little to decide, because speed is the only lever and calm water doesn't need it. So milestone 2 needs a simple sea state, calm or swell, set at the start of each attack and visible through the periscope. Full weather can wait.
 
 ## Riding low at night
 
