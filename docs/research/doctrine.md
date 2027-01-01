@@ -1,15 +1,15 @@
 # Wartime doctrine, milestone by milestone
 
-**Status:** research and proposals, 31 Dec 2026. Nothing here is decided, and there is no game code. "Proposal" means Claude's suggestion. Milestone 2 (going deep) has its own paper, [evasion.md](https://github.com/harrison1155/war-patrol/pull/8), and isn't repeated here.
+**Status:** research and proposals, 31 Dec 2026. There is no game code. "Harry's call" means decided (1 Jan 2027). "Proposal" means Claude's suggestion. Milestone 2 (going deep) has its own paper, [evasion.md](https://github.com/harrison1155/war-patrol/pull/8), and isn't repeated here.
 
 Harry asked for doctrine, context and real examples that lead to compelling decisions. Each section gives what the record says, one or more real cases, and the decision it could become.
 
 ## The short version
 
 1. **The rulebook changed during the war, and that can be the game's arc.** In December 1941 captains were told to be careful. By February 1944 the manual wanted boats on the surface at night until they might be seen. Real attack records show the same shift (table below).
-2. **They fired from much closer than Harry has been.** Many of the real shots below were at 650 to 1,250 yards. Harry's two logged hits came from about 3,800 to 4,000.
+2. **They fired from closer than Harry has been.** Against merchant ships, about 1,000 to 2,500 yards looks normal (secondhand sources, see milestone 1). Harry's first two logged hits came from about 3,800 to 4,000. *Corrected 1 Jan 2027: an earlier version stressed 650 to 1,250 yards, but most of those shots were Harder's at destroyers, not at merchants.*
 3. **Caution had a price.** Captains who came home with nothing could lose their boats. The game has no such pressure yet, so slinking away is free.
-4. **The best new decision for the crew is who takes the periscope.** The manual says the captain. Wahoo's captain gave it to his XO.
+4. **The captain keeps the periscope (Harry's call).** The manual agrees. Wahoo's captain gave it to his XO, which was the exception.
 5. **Rescues depended on friendly planes overhead.** With air cover, 51 of 60 calls led to a rescue. Without it, 7 of 75 did.
 
 ## How attacks changed
@@ -48,9 +48,37 @@ This supports the arc Harry already chose: 1942 periscope, 1944 night surface, 1
 | Harder | 13 Apr 1944 | 4 torpedoes at a destroyer within 900 yards, 2 hits [8] |
 | Harder | 6 to 8 Jun 1944 | Hits on destroyers at 1,100, 1,000 and 650 yards. Six torpedoes at 1,250 yards all missed [8] |
 
+**What was a normal range?** Two secondhand sources. Roscoe's history, as quoted on a forum, has hits averaging 36% and roughly constant from 1,000 to 3,000 yards [26]. A Naval Submarine League article puts the best range at about 1,200 yards, with most approaches under 2,500 [27]. Neither original has been checked.
+
+**What our game does** (round three build, commit ab07877, 2,000 simulated attacks per captain; distance to the target when fired, hit means at least one torpedo of the salvo):
+
+| Distance | Salvos that hit, good captain |
+| --- | --- |
+| Under 1,250 yards | 84% |
+| 1,250 to 2,000 | 77% |
+| 2,000 to 3,000 | 65% |
+| 3,000 to 4,000 | 42% |
+| Over 4,000 | 10% |
+
+| Captain | Attacks with a hit | Seen before firing | Middle distance of hits |
+| --- | --- | --- | --- |
+| Good: fires inside about 2,600 | 54% | 49% | about 1,700 |
+| Creeps in: waits for about 1,400 | 38% | 69% | about 1,200 |
+
+So a close shot is the better shot, but trying for one loses, because the boat is usually seen first. What changes that:
+
+| Change tested | Good captain hits | Creeping captain hits | Creeper seen first | Game minutes, creeper |
+| --- | --- | --- | --- | --- |
+| None | 54% | 38% | 69% | 30 |
+| Start closer and further ahead | 56% | 37% | 67% | 22 |
+| Scope risk cut by 40% | 62% | 44% | 53% | 36 |
+| Both | 64% | 43% | 52% | 28 |
+
+The simulated captains follow simple rules, so read these as directions, not predictions.
+
 **What it could change**
 
-- **Range (proposal, small).** If 4,000 yards works as well as 1,500, creeping in is never worth it, and the creep is a feeling Harry named in his vision. Check the hit rate at each range, and tune so a long shot is a gamble. The case against: closer attacks are longer and end more often in detection.
+- **Range (Harry's direction: make close shots more likely, with detection and a quicker approach).** A closer start saves time but doesn't help anyone get close unseen. Lower scope risk does, and even then creeping still pays less than firing at middle range.
 - **The new-leg shot (proposal, small).** Calling the zig already belongs to the captain. Doctrine supplies the reward: just after a zig is the best moment to fire, because he is least likely to turn again soon. Wait for the next leg, or fire now?
 - **After the hit.** Wahoo on 10 December is exactly the pull Harry wants after firing. He was right to ask for it.
 
@@ -73,7 +101,7 @@ This supports the arc Harry already chose: 1942 periscope, 1944 night surface, 1
 
 **What it could change**
 
-- **Who takes the scope (proposal, medium).** Hold it, and you see for yourself but lose track of the plot and the escort. Give it to the XO, and his estimates come with his skill and tiredness, while you watch the whole picture. This is empowerment against micromanagement in one choice. **The strongest case against:** judging the target yourself is Harry's favorite part, and this gives it away. So the captain on the scope should stay the normal way to play.
+- **Who takes the scope: always the captain (Harry's call).** The periscope is a key feature of the game. Handing it to the XO is dropped.
 - **Trust the torpedo (proposal, small).** A summer 1942 captain could suspect his torpedoes but couldn't know why they failed. Set them shallower on a hunch, or follow the book? The report should say "no explosion" and not explain it. The danger is that failures feel like the game cheating, so the player needs clues.
 - **Moonlight (proposal, small).** It lets you see him and lets him see you.
 
@@ -112,7 +140,7 @@ This is the biggest gap I found in the current design.
 
 **What it could change**
 
-- **The endorsement (proposal, small to medium).** Your report is judged. An empty patrol costs standing, and standing buys crew and refit choices in port. That puts a price on slinking away without punishing it with a game over. It should also reward a well-reasoned decision not to attack, or it just teaches recklessness.
+- **The endorsement (small to medium). Harry's call: yes, command judges an empty patrol.** The details are still a proposal. Your report is judged. An empty patrol costs standing, and standing buys crew and refit choices in port. That puts a price on slinking away without punishing it with a game over. It should also reward a well-reasoned decision not to attack, or it just teaches recklessness.
 
 ## Milestone 7: port
 
@@ -163,13 +191,12 @@ On 12 September 1944 Sealion and Pampanito sank two transports carrying Allied p
 
 ## What I'd take, in order
 
-Everything here is a proposal. Each needs Harry's answer: in the done line, or on the later list?
+Each still needs Harry's answer: in the done line, or on the later list?
 
 | Pick | Milestone | Size | Pushes out |
 | --- | --- | --- | --- |
-| Check hit rate by range, so long shots are a gamble | 1 | Small | Nothing |
+| Make close shots pay (detection and approach) | 1 | Being sized | To be set in the build thread |
 | Torpedo you can't fully trust, with clues | 3 | Small | Already planned |
-| Who takes the periscope | 3 | Medium | Part of the time for night attacks |
 | Report judged by command | 6 | Small to medium | Some between-attack events |
 | Mark 14 or Mark 18 | 7 | Small | One other port choice |
 | Call for fighters or go now | 8 | Medium | Shelling the airstrip |
@@ -211,3 +238,5 @@ Everything here is a proposal. Each needs Harry's answer: in the done line, or o
 23. [Postwar interview with Rear Admiral Horiuchi](https://ibiblio.org/hyperwar/AAF/USSBS/IJO/IJO-47.html), First Escort Fleet.
 24. [Navy history: Barb](https://history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-041/h-041-2.html).
 25. [Australian War Memorial: Rakuyo Maru](https://www.awm.gov.au/articles/blog/70th-anniversary-sinking-rakuy-maru).
+26. [NavWeaps forum quoting Roscoe, *United States Submarine Operations in World War II*, p. 54](https://www.tapatalk.com/groups/warships1discussionboards/during-wwii-what-was-the-typical-range-at-which-su-t48410.html) (secondhand).
+27. [Naval Submarine League: fire control in tanks and submarines](https://archive.navalsubleague.org/2008/a-comparison-of-second-world-war-fire-control-methodology-in-u-s-tanks-and-u-s-submarines), 2008.
