@@ -98,11 +98,10 @@ globalThis.Sim = (() => {
     move(e, dt);
   }
   function stepOwn(S, dt) {
-    const o = S.own, B = N.boat, want = S.orders.depth + S.boat.sag, was = { ...o };
-    const rate = o.depth > B.scopeDepth || (o.depth === B.scopeDepth && want > o.depth) ? B.depthRate : B.scopeDepth / (want > o.depth ? B.diveSeconds : B.surfaceSeconds);
-    swell(S, dt); const goal = S.broach ? N.swell.rises : want;
-    o.depth += clamp(goal - o.depth, -(S.broach ? 5 : rate) * dt, rate * dt); o.down = clamp(o.depth / B.scopeDepth, 0, 1);
-    if (o.depth === want && was.depth !== want && !S.boat.sag) say(S, 'dive', want === 0 ? W.surfaced : want === B.scopeDepth ? W.atScope : W.atDepth, { feet: want });
+    const o = S.own, B = N.boat, want = S.orders.depth;
+    swell(S, dt); Hunter.ride(S, dt); o.down = clamp((o.depth - B.awash[0]) / (B.awash[1] - B.awash[0]), 0, 1);
+    if (S.going !== want) { S.going = want; S.there = S.t < 1; }
+    if (!S.there && Math.abs(o.depth - Ballast.goal(S.orders)) < 3) { S.there = true; say(S, 'dive', want === 0 ? W.surfaced : want === B.scopeDepth ? W.atScope : W.atDepth, { feet: want }); }
     if (S.scope.up && !atScope(S) && o.depth > B.scopeDepth) { scopeDown(S); say(S, 'xo', W.scopeUnder); }
     const surfaced = o.down < 0.5;
     let max = surfaced ? B.surfaceMax : B.submergedMax;
@@ -465,7 +464,7 @@ globalThis.Sim = (() => {
     k.track = Math.abs(diff(sol.course, norm(k.course + 180)));
     k.ok = true;
     if (!S.tubes) Object.assign(k, { ok: false, reason: 'The bow tubes are empty.' });
-    else if (!atScope(S)) Object.assign(k, { ok: false, reason: S.own.down < 1 ? 'Get down to periscope depth first.' : 'Come up to periscope depth first.' });
+    else if (!atScope(S)) Object.assign(k, { ok: false, reason: S.own.depth < N.boat.scopeDepth ? 'Get down to periscope depth first.' : 'Come up to periscope depth first.' });
     else if (k.run > T.maxRun) Object.assign(k, { ok: false, reason: `Too far. The run is ${Math.round(k.run / 100) * 100} yards and the torpedo's limit is ${T.maxRun}.` });
     else if (k.run < T.minRun) Object.assign(k, { ok: false, reason: `Too close. The torpedo needs ${T.minRun} yards to be safe and ready.` });
     else if (Math.abs(k.gyro) > T.maxGyro) Object.assign(k, { ok: false, reason: `Bow is ${Math.round(Math.abs(k.gyro))}° off. Come to within ${T.maxGyro}° of ${brg3(k.course)}.` });

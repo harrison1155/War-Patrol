@@ -19,11 +19,12 @@
       <div id="callMenu" hidden><p id="callText"></p><button id="zigCall">He zigged here</button><button id="rub">Remove this call</button><button id="keep" class="quiet">Keep it</button></div>
     </div>
     <div id="ballastView" hidden>
-      <canvas id="ballast" role="img" aria-label="Side view of the boat: her angle, depth, water aboard, tanks and men."></canvas>
+      <canvas id="ballast" role="img" aria-label="The boat from the side, under water: her angle, depth, ballast tanks, flooding and nearby depth charges."></canvas>
       <div id="acts">
-        <div><h2>Depth and trim</h2><p id="trimSays"></p><p id="boatState"></p></div>
-        <div><h2>If she gets heavy</h2><div class="three"><button id="pump">Pump</button><button id="men">Men forward</button><button id="air">Air in a tank</button></div>
-          <div class="three costs"><p>Loud. The only way to get water out.</p><p>Silent. A small help, once.</p><p>Quick, twice. May send up a bubble.</p></div></div>
+        <div class="says"><p id="trimSays"></p><p id="boatState"></p></div>
+        <div><button id="t-pump">Pump to sea</button><p>Slow and loud. Gets water out, and helps her up.</p></div>
+        <div><div class="two"><button id="t-air">Blow safety</button><button id="t-vent">Vent safety</button></div><p>Quick lift, but loud. The air swells as she rises, so vent it in time.</p></div>
+        <div><button id="t-neg">Flood negative</button><p>Takes her down fast. Blowing it dry to level off is loud.</p></div>
       </div>
     </div>
     <div id="scopeView" hidden>
@@ -31,6 +32,7 @@
       <div id="look"><b id="sec"></b><span id="brg"></span></div>
       <p id="call" aria-live="polite"></p>
     </div>
+    <button id="warn" hidden></button>
     <div id="tabs" role="group" aria-label="View"><button id="tab-plot">Plot</button><button id="tab-ballast">Ballast <kbd>B</kbd></button></div>
     <div id="fishBar" hidden><b id="fishTime">0:00</b><span id="fishText"></span></div>
     <div id="paused" hidden><p>Paused. The plot is covered until you're back.</p><button id="resume" class="go">Resume</button></div>
@@ -92,10 +94,10 @@
     <li><b>Three views, one set of orders.</b> Flip between the plot and the ballast view at the top. Pull the brass lever for the scope.</li>
     <li><b>Plot either ship.</b> Mark a bearing, then call his range and angle on the bow. "Call by sonar" does the same when the scope is down.</li>
     <li><b>The escort plots you.</b> The blue circle is how far off he can hear you. He listens, guesses your course, and runs in. Once he has passed over you he can't correct his aim, and his own charges deafen him.</li>
-    <li><b>Depth is a trade.</b> Deeper is quieter and he loses you sooner, but leaks run faster. There may be a layer of cold water to hide under. The diving officer gives you odds.</li>
+    <li><b>Depth is a trade.</b> Deeper is quieter and he loses you sooner, but leaks run faster. Water makes her heavy, and only speed, the pump or air will hold her up. Those orders are in the ballast view. There may be a layer of cold water to hide under. The diving officer gives you odds.</li>
     <li><b>In a heavy swell,</b> the boat wants four knots to stay down at scope depth. Slower is quieter, but she may break the surface.</li>
   </ul>
-  <p class="hint">You only see where you believe he is. The report afterward shows the truth, and what he believed about you. This is a sketch: the balance and the ballast view are rough, and the sea is random. Headphones help.</p>
+  <p class="hint">You only see where you believe he is. The report afterward shows the truth, and what he believed about you. This is a sketch: the balance is rough, and the sea is random. Headphones help.</p>
   <button id="begin" class="go wide">Take her in</button>
 </dialog>
 
@@ -115,12 +117,13 @@
 <script src="numbers.js"></script>
 <script src="words.js"></script>
 <script src="sim.js"></script>
+<script src="ballast.js"></script>
 <script src="hunter.js"></script>
 <script src="plot.js"></script>
 <script src="table.js"></script>
 <script src="tape.js"></script>
 <script src="lens.js"></script>
-<script src="trim.js"></script>
+<script src="boat.js"></script>
 <script src="ballast-view.js"></script>
 <script src="sound-numbers.js"></script>
 <script src="sounds.js"></script>

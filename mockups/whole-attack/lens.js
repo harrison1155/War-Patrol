@@ -190,7 +190,7 @@ function renderScope(D, S, t) {
           if (m > 0) { const bend = Math.min(1, m * 5) * 9; j = (Math.max(6, Math.min(292, y - bend | 0)) * 300 + Math.max(8, Math.min(291, x + (vn(x * .2, y * .05 - t * 3) - .5) * bend * 1.6 | 0))) * 4; if (Math.hypot(j / 4 % 300 - 149.5, (j / 1200 | 0) - 149.5) > 128) j = i; shine = m < .035 ? 1 : 0; } }
         p = [src[j], src[j + 1], src[j + 2]];
         if (j !== i) p = p.map((v, n) => shine ? v * .6 + 84 : v * .9 + [10, 20, 19][n]);
-        if (spray > 0) { const w = spray * 1.5 - .25 + (y - 150) / 900 + (vn(x * .05 + 9, y * .05 - t * 1.2) - .5) * .9 + (vn(x * .2, y * .16 - t * 3) - .5) * .5; if (w > BAYER[(y & 3) * 4 + (x & 3)]) { const q = vn(x * .09, y * .07 - t * 2); p = q > .6 ? [214, 226, 222] : q > .38 ? [176, 198, 196] : [138, 166, 168]; } } // his shell has thrown the sea over the lens
+        if (spray > 0) { const w = spray * 1.5 - .25 + (y - 150) / 900 + (vn(x * .11 + 9, y * .025 - t * 1.6) - .5) * .8 + (vn(x * .4, y * .07 - t * 4) - .5) * .5; if (w > BAYER[(y & 3) * 4 + (x & 3)]) { const q = vn(x * .22, y * .03 - t * 3) * .65 + vn(x * .7, y * .1 - t * 6) * .35; p = q > .6 ? [212, 222, 219] : q > .47 ? [199, 212, 209] : q > .34 ? [186, 202, 200] : [172, 191, 190]; } } // his shell has thrown the sea over the lens
         if (!clear && edge - y < 5 + vn(x * .2, t * 6) * 9) p = FOAM[Math.min(2, h2(x, y + (t * 14 | 0)) * 3 | 0)];
       } else {
         const lit = Math.min(1, kv / BREAK), b = BAYER[(y & 3) * 4 + (x & 3)];

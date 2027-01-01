@@ -6,7 +6,7 @@
 globalThis.HUNTER = {
   // While he's still screening the freighter he can hear you too, if you come close and loud.
   screen: .3, notices: .03,              // share of the noise circle, and chance a second inside it. GUESS
-  silent: { noise: .75, plug: .5, top: 3 }, // rigged for silent running: quieter, slower repairs, no pump. GUESS
+  silent: { noise: .75, top: 3 },        // rigged for silent running: quieter. Slower repairs are in ballast.js. GUESS
   // How far off he can hear you when he has stopped to listen. SOURCE: 2,000 meters or more (escorts-and-handling.md). Shape is a GUESS.
   heardAt: [[0, 250], [2, 380], [3, 640], [4, 1100], [5, 1600], [6, 2100], [8, 2800], [20, 3200]],
   quieter: [[64, 1], [100, .85], [200, .65], [300, .54], [420, .47]], // deeper water presses on the screws, so the same speed is quieter. Worked out from physics, no wartime figure found (research/guns-sonar-layers.md)
@@ -17,7 +17,7 @@ globalThis.HUNTER = {
     near: 500, far: 1000,                // yards: little help when he is close, full help beyond
     ping: { sharp: .3, weak: .65 }, hear: { sharp: .6, weak: .85 }, // what gets through, both ways
     officer: .55,                        // how often the diving officer reads the water right
-    light: 8,                            // colder water is denser, so she rides lighter under it
+    light: { sharp: 4000, weak: 2000 },  // pounds: colder water is denser, so she rides lighter under it
   },
   hearsWhile: { listen: 1, cast: .45, come: .2, run: .2, blind: 0, open: 0, leave: .2 }, // his own screws drown you out
   listenFor: 15, listenKnots: 4, runKnots: 18,
@@ -29,16 +29,13 @@ globalThis.HUNTER = {
   openFor: 24, passes: 3, lostAfter: 2,
   hurt: [[35, 48, 2], [80, 22, 1], [150, 8, 0]], again: .35, // later hits in the same run count this much, so one run can't sink a sound boat. GUESS
   // burst within feet: hull lost, leaks
-  seam: .45,                             // chance a near burst opens a leak below 250 feet
+  open: [0, 1, 1.6], seam: .45,                             // chance a near burst opens a leak below 250 feet
   // HARRY'S CALL: a hit is rare but possible, and the splashes blot out your view (any that land inside `blots` yards).
   // Yards short of you, and the chance of a hit, by salvo. SOURCE: ships often fired at scopes, and no raised scope was found hit
   // (research/guns-sonar-layers.md). So it is rare here: his splashes cost you the view, and he has you fixed.
   guns: { blots: 400, range: 2000, every: 6.5, walk: [900, 560, 320, 190, 120, 85], hit: [0, 0, .01, .01, .02, .02] },
-  leak: .2, plug: [80, 150],             // weight a second at 200 feet, seconds to plug
-  pump: 1, pumpHeard: [1300, 2.5],       // weight a second; heard at yards, plus this much per foot
-  air: { lifts: 32, shots: 2, bubble: .55 }, men: 12,
-  lift: [[0, 0], [2, 14], [3, 26], [4, 42], [5, 62], [8, 95], [20, 100]], // weight she can carry at each speed
-  sinks: .035, weak: 390,                // feet a second per unit of extra weight; the hull starts to give
+  pumpHeard: [1300, 2.5],                // the pump or blowing air: heard at yards, plus this much per foot
+  weak: 390,                             // feet where the hull starts to give. Weight, leaks and tanks are in ballast.js
   report: 7, sternDeaf: 32, sternDeafAbove: 3.2,
 };
 globalThis.Hunter = (() => {
@@ -56,7 +53,7 @@ globalThis.Hunter = (() => {
   function feel(S) { // you only find it by going through it
     const h = S.boat, w = h.water, o = S.own; if (!w.told && S.t - h.from > 20) { w.told = true; say(S, 'dive', ODDS[w.says]); }
     if (w.found) return;
-    if (w.kind !== 'none' && o.depth > w.depth + 12) { w.found = true; h.weight = Math.max(0, h.weight - H.layer.light); const at = Math.round(w.depth / 10) * 10; say(S, 'dive', w.kind === 'sharp' ? `She's gone light, Captain. That's cold water. We're under a good layer at ${at} feet.` : `A little lighter, Captain. There's a weak layer at ${at} feet.`); }
+    if (w.kind !== 'none' && o.depth > w.depth + 12) { w.found = true; if (w.kind !== 'none') h.trim.mid -= H.layer.light[w.kind]; const at = Math.round(w.depth / 10) * 10; say(S, 'dive', w.kind === 'sharp' ? `She's gone light, Captain. That's cold water. We're under a good layer at ${at} feet.` : `A little lighter, Captain. There's a weak layer at ${at} feet.`); }
     else if (w.kind === 'none' && o.depth > 285) { w.found = true; say(S, 'dive', "No layer, Captain. It's the same water all the way down."); }
   }
   // Your speed as it sounds: depth keeps the screws quiet.
@@ -64,13 +61,13 @@ globalThis.Hunter = (() => {
   const deaf = S => loud(S) > NUMBERS.sonar.maxOwnSpeed + .25 || S.t < S.boat.sonarOut, sternDeaf = S => loud(S) > H.sternDeafAbove;
   const hears = S => !deaf(S) && !(Math.abs(relOf(S)) > 180 - H.sternDeaf && sternDeaf(S));
   // How far off he could hear you if he stopped, and right now.
-  const noiseYards = S => { const R = openYards(S); return R * through(S, 'hear', R); }, openYards = S => Math.max(on(H.heardAt, Sim.noise(S) * on(H.quieter, S.own.depth)), S.boat.pump ? H.pumpHeard[0] + H.pumpHeard[1] * S.own.depth : 0) * (S.boat.silent ? H.silent.noise : 1);
+  const noiseYards = S => { const R = openYards(S); return R * through(S, 'hear', R); }, openYards = S => Math.max(on(H.heardAt, Sim.noise(S) * on(H.quieter, S.own.depth)) * (S.boat.silent ? H.silent.noise : 1), S.boat.trim.pump && S.boat.trim.pumping || S.boat.trim.hiss ? H.pumpHeard[0] + H.pumpHeard[1] * S.own.depth : 0);
   const nowYards = S => noiseYards(S) * (S.hunt ? H.hearsWhile[S.hunt.phase] ?? 0 : H.screen);
   const losesAt = S => H.losesAt[0] + H.losesAt[1] * S.own.depth;
   const estNow = S => { const q = S.hunt.est; return go(q, q.c, q.v * KT * Math.min(90, S.t - q.t)); };
   const learn = (S, err, sure) => { const h = S.hunt, a = rand(S) * 360, p = go(S.own, a, err * Math.abs(gauss(S))); h.est = { x: p.x, y: p.y, t: S.t, c: S.own.course + gauss(S) * (sure ? 8 : 35), v: sure ? S.own.speed : 2.5 }; };
   // Trim, leaks, hull and the water around her. She has these whether or not anyone is hunting her.
-  const newBoat = S => ({ hull: 100, leaks: [], weight: 0, sag: 0, airLeft: H.air.shots, sonarOut: 0, shake: 0, silent: false, pump: false, from: S.t, water: water(S) });
+  const newBoat = S => ({ hull: 100, leaks: [], trim: Ballast.create(S.own.depth, S.own.speed), run: 0, sinking: false, sonarOut: 0, shake: 0, silent: false, from: S.t, water: water(S) });
   // Called every step of the whole attack.
   function live(S, dt) {
     const b = S.boat; b.shake = Math.max(0, b.shake - dt * .8); feel(S); boat(S, dt);
@@ -126,7 +123,7 @@ globalThis.Hunter = (() => {
     } else if (h.phase === 'run') {
       ease(S, H.runKnots, dt); pings(S, true); const q = estNow(S), lead = dist(q, e) / (H.runKnots * KT) + H.sinkTime, aim = go(q, h.est.c, h.est.v * KT * lead * .85); steer(S, bearing(e, aim), 5, dt);
       if (Math.min(dist(e, aim), h.echoes || r < 200 ? r : 1e9) < losesAt(S)) {
-        h.drop = aim; h.axis = bearing(e, aim); h.n = 0; h.struck = false; h.worst = 1e9; h.hull0 = S.boat.hull; h.set = H.settings[h.pass === 1 ? 0 : h.pass === 2 ? 1 : rand(S) < H.third ? 2 : rand(S) < .5 ? 0 : 1];
+        h.drop = aim; h.axis = bearing(e, aim); h.n = 0; h.struck = h.struck2 = false; h.worst = 1e9; h.hull0 = S.boat.hull; h.set = H.settings[h.pass === 1 ? 0 : h.pass === 2 ? 1 : rand(S) < H.third ? 2 : rand(S) < .5 ? 0 : 1];
         h.bet = { thought: { x: q.x, y: q.y }, real: { x: o.x, y: o.y }, t: S.t }; say(S, 'sonar', h.echoes ? "His pings have gone over us. He's lost us under his bow!" : "He's holding his run, Captain, but I don't think he had an echo."); phase(S, 'blind');
       } else if (since > 90) { h.heard = 0; phase(S, 'listen'); }
     } else if (h.phase === 'blind') {
@@ -150,29 +147,40 @@ globalThis.Hunter = (() => {
   }
   function leave(S) { say(S, 'sonar', "He's speeding up and drawing off."); phase(S, 'leave'); }
 
-  // ---- the boat: leaks make her heavy, and holding her up makes noise ----
-  function boat(S, dt) {
-    const h = S.boat, o = S.own;
-    for (const l of h.leaks) if (!l.plugged) { h.weight += H.leak * (o.depth / 200) * dt; if (h.silent) l.until += dt * H.silent.plug; if (S.t > l.until) { l.plugged = true; say(S, 'dive', `The leak ${l.where} is plugged, Captain.`); } }
-    if (h.pump) { h.weight = Math.max(0, h.weight - H.pump * (1 - o.depth / 700) * dt); if (!h.weight) { h.pump = false; say(S, 'dive', "She's dry and in trim. Pump stopped."); } }
-    const extra = h.weight - on(H.lift, o.speed); h.sinking = extra > 0 && o.depth > 60 ? extra * H.sinks : 0;
-    h.sag = clamp(h.sag + (h.sinking || -1.2) * dt, 0, 400);
-    if (h.sinking > .2 && S.t - (h.heavySaid ?? -99) > 30) { h.heavySaid = S.t; say(S, 'dive', `Heavy aft, Captain. I can't hold her at this speed. ${h.pump ? 'The pump is gaining on it.' : 'Recommend we pump.'}`); }
+  // ---- the boat: her weight, angle and depth come from ballast.js ----
+  const orders = S => ({ depth: S.orders.depth, speed: S.own.speed, silent: S.boat.silent, hunted: S.alarm != null });
+  function ride(S, dt) { // called from sim.js each step. It alone moves her up and down
+    const h = S.boat, o = S.own, b = h.trim, O = orders(S), burped = b.bubble; h.run += o.speed * 1.69 * dt;
+    for (let n = dt; n > 1e-9; n -= .5) { b.v = o.speed; Ballast.step(b, O, Math.min(.5, n)); }
+    if (S.broach) { b.depth += clamp(NUMBERS.swell.rises - b.depth, -5 * dt, 5 * dt); b.rate = 0; }
+    o.depth = b.depth; if (b.bubble && !burped && S.hunt && dist(o, S.esc) < 2500) { learn(S, 45, false); S.hunt.source = 'bubble'; S.hunt.heard = Math.max(S.hunt.heard, .5); }
+  }
+  function boat(S, dt) { // what the diving officer has to tell you about it
+    const h = S.boat, o = S.own, b = h.trim, O = orders(S), H1 = Ballast.trimWeight(b);
+    if (h.wet && !b.leak) say(S, 'dive', 'Flooding is stopped, Captain.'); h.wet = b.leak > 0;
+    h.sinking = H1 > Ballast.holds(b) && o.depth > Ballast.goal(O) + 6 && b.rate > .15;
+    if (h.sinking && S.t - (h.heavySaid ?? -99) > 30) { h.heavySaid = S.t; say(S, 'dive', Ballast.report(b, O)); }
+    if (b.pump && !b.pumping && !b.leak && H1 < 300 && b.depth < Ballast.goal(O) + 12) { b.pump = false; say(S, 'dive', "She's in trim. Pump secured."); }
     if (o.depth > H.weak) { h.hull -= (o.depth - H.weak) * .03 * dt; if (S.t - (h.deepSaid ?? -99) > 15) { h.deepSaid = S.t; say(S, 'dive', `Passing ${Math.round(o.depth / 10) * 10} feet, Captain! She won't take much more!`); } }
   }
-  const pump = S => { const h = S.boat; if (h.silent || !h.weight && !h.pump) return; h.pump = !h.pump; say(S, 'dive', h.pump ? 'Pumping. They can hear that topside, Captain.' : 'Pump stopped.'); };
-  function air(S) { const h = S.boat; if (!h.airLeft || h.weight < 1) return; h.airLeft--; h.weight = Math.max(0, h.weight - H.air.lifts); h.bubbled = rand(S) < H.air.bubble; if (h.bubbled) { if (S.hunt && dist(S.own, S.esc) < 2500) { learn(S, 45, false); S.hunt.source = 'bubble'; S.hunt.heard = Math.max(S.hunt.heard, .5); } say(S, 'dive', "That's holding her. Some of the air got away to the surface, Captain."); } else say(S, 'dive', "That's holding her. The tank kept its air."); }
-  function men(S) { const h = S.boat; if (h.menSent || h.weight < 1) return; h.menSent = true; h.weight = Math.max(0, h.weight - H.men); say(S, 'dive', "Men going forward. That helps a little, and it's all they can do."); }
+  function tank(S, what) { // your orders from the ballast view
+    const b = S.boat.trim;
+    if (what === 'air') { Ballast.act.air(b); say(S, 'dive', 'Blow safety, aye.'); }
+    else if (what === 'pump') { b.pump = !b.pump; say(S, 'dive', b.pump ? 'Pumping to sea, aye. They can hear that topside.' : 'Secure the pump, aye.'); }
+    else if (what === 'vent') { b.venting = !b.venting; say(S, 'dive', b.venting ? 'Vent safety, aye.' : 'Secure venting, aye.'); }
+    else { b.negGo = !b.negGo; say(S, 'dive', b.negGo ? 'Flood negative, aye.' : 'Blow negative, aye.'); }
+  }
 
-  function silent(S) { const b = S.boat; b.silent = !b.silent; if (b.silent) { b.pump = false; S.orders.speed = Math.min(S.orders.speed, H.silent.top); } say(S, 'xo', b.silent ? 'Rigged for silent running. Repairs will be slow, and no pump.' : 'Secured from silent running.'); }
+  function silent(S) { const b = S.boat; b.silent = !b.silent; if (b.silent) { b.trim.pump = false; S.orders.speed = Math.min(S.orders.speed, H.silent.top); } say(S, 'xo', b.silent ? 'Rigged for silent running. Pump secured, and repairs will be slow.' : 'Secured from silent running.'); }
 
   function burst(S, c) { // measured to the nearest part of a 312 foot boat
     const h = S.hunt, b = S.boat, o = S.own, dx = (c.x - o.x) * FT, dy = (c.y - o.y) * FT, s = Math.sin(o.course * D), k = Math.cos(o.course * D), along = dx * s + dy * k, off = dx * k - dy * s;
     c.done = S.t; c.miss = Math.hypot(Math.max(0, Math.abs(along) - 150), off, c.set - o.depth); c.brg = bearing(o, c); h.worst = Math.min(h.worst, c.miss); h.bursts.push(c);
+    { const below = c.set > o.depth, gap = Math.max(Math.abs(c.set - o.depth), c.miss); c.at = { x: 156 + along, y: below ? -gap : 16 + gap, near: on([[30, 1], [80, .7], [150, .45], [300, .25], [600, .1]], c.miss) }; } // where the ballast view shows it: as far from her plating as it really was
     b.shake = Math.max(b.shake, Math.min(1.5, 120 / (c.miss + 25))); h.events.push({ kind: 'burst', c });
-    const hit = H.hurt.find(x => c.miss < x[0]); if (!hit) return; b.hull -= hit[1] * (h.struck ? H.again : 1); let n = (h.struck ? Math.min(1, hit[2]) : hit[2]) || (o.depth > 250 && rand(S) < H.seam ? 1 : 0);
+    const hit = H.hurt.find(x => c.miss < x[0]); if (!hit) return; b.hull -= hit[1] * (h.struck ? H.again : 1); const n = (h.struck ? Math.min(1, hit[2]) : hit[2]) || (o.depth > 250 && rand(S) < H.seam ? .5 : 0);
     h.struck = true; if (c.miss < 80 && S.t > b.sonarOut) { b.sonarOut = S.t + 25; say(S, 'sonar', "Sound gear is out! Give me half a minute, Captain!"); }
-    while (n-- > 0 && b.leaks.length < 4) { const where = ['in the after torpedo room', 'in the maneuvering room', 'in the after engine room', 'in the after battery'][b.leaks.length]; b.leaks.push({ where, until: S.t + H.plug[0] + rand(S) * (H.plug[1] - H.plug[0]) }); say(S, 'dive', `We have a leak ${where}!`); }
+    if (n && b.trim.leak < Ballast.B.leak * 1.7) { const end = along < 0 ? 'aft' : 'fwd', where = end === 'aft' ? 'maneuvering' : 'the forward battery'; Ballast.act.leak(b.trim, end, n < 1 ? n : H.open[n] * (h.struck2 ? .5 : 1)); h.struck2 = true; b.leaks.push({ where, t: S.t }); say(S, 'dive', `Flooding in ${where}!`); }
   }
   // Sonar calls the bearing and, more useful, which way it is moving.
   function report(S) {
@@ -187,6 +195,5 @@ globalThis.Hunter = (() => {
     if (Math.floor(S.t / H.report) % 2 && !m.steady) return; // the line goes on the plot every time; he speaks every other time
     say(S, 'sonar', m.steady ? `Bearing ${where}, steady. He's coming straight at us!` : `${faint ? 'Faint screws, about' : 'Escort bearing'} ${where}${rate == null ? '' : steady ? ', steady' : rate > 0 ? ', drawing right' : ', drawing left'}. ${m.turns} knots, maybe ${m.about.toLocaleString('en-US')} yards.`);
   }
-  const canHold = S => on(H.lift, S.own.speed);
-  return { canHold, newBoat, spot, live, begin, step, hears, deaf, sternDeaf, relOf, side, noiseYards, nowYards, pump, air, men, silent, H };
+  return { ride, orders, newBoat, spot, live, begin, step, hears, deaf, sternDeaf, relOf, side, noiseYards, nowYards, tank, silent, H };
 })();

@@ -43,8 +43,7 @@ globalThis.NUMBERS = {
     speedChange: 1,          // knots gained or lost each second. Harry's call: a ramp of a few seconds
     // The depths the captain can order, in feet. 300 is a Gato's test depth (SOURCE: docs/research/evasion.md)
     depths: [0, 64, 100, 200, 300], scopeDepth: 64, scopeSlack: 4, deepOrder: 200,
-    diveSeconds: 50, surfaceSeconds: 60, // between the surface and periscope depth
-    depthRate: 1.75,         // feet a second below periscope depth (SOURCE: 1.5 to 2, escorts-and-handling.md)
+    awash: [18, 50],         // keel depth in feet: fully surfaced, and everything but the scope under. How fast she changes depth is in ballast.js
     // Battery use per hour = steady + 100 x (speed / 8.75) cubed.
     // SOURCE: 48 hours at 2 knots, about one hour flat out.
     batterySteady: 0.9, batteryFullSpeed: 8.75,

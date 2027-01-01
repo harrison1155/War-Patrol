@@ -25,7 +25,10 @@
 - **One set of controls on the right, always.** The scope, the plot and a new ballast view (the boat from the side) swap beside them, and all three are open through the whole attack, not tied to a phase.
 - **The same tools for attack and escape.** "It shouldn't feel disjointed and the captain should have the same tools for both attack and escape." So there is no separate escape mode: you plot the escort with the calls you use on the target.
 - **Coming to scope depth in a heavy swell takes speed.** More speed leaves more wake and noise; too little, and she may break the surface. There is no penalty for simply coming up fast.
-- **The ballast view isn't approved.** Harry wants it better looking, set in water instead of on paper, and depth driven by speed, pumping and air, not by a choice of boxes. It's being redesigned separately.
+- **The ballast view's art direction is approved.** The boat from the side in water, with only the tanks that matter (main ballast fore and aft, safety, negative). The surface shows only when it is really that near. Pump and blow orders are given from this view only. Depth comes from speed, pumping and air, and the diving officer works the tanks through the captain's orders.
+- **His guns rarely hit the scope, but they can,** and his splashes blot out the view.
+- **Deeper lets you move faster without being heard.** No wartime figure was found for how much.
+- **A layer helps you slip away. It doesn't protect you once he is on top of you.** Nearly half of attacks have none, and there is no instrument to measure it on the first patrol.
 - **"Until dark" moves out of milestone 2** to make room for the layer.
 
 ## Build order

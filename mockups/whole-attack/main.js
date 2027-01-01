@@ -8,7 +8,7 @@
 
   const fresh = () => ({ show: ui?.show || { calls: true, track: true, sonar: true, escort: true, noise: true }, view: ui?.view || 'plot', menu: null, paused: false, lastSync: 0, drag: null, pan: null, fast: 0, fan: false, aim: 'target', count: 4, spread: 'medium', auto: true, brg: 0, high: false, visible: false, look: null, played: 0, beeped: 99, ended: false });
   function start(seed) {
-    S = Sim.create(seed ?? (Math.random() * 2 ** 31) | 0); Table.reset(); Ballast.reset(); Lens.drop(); ui = fresh(); ui.view = 'plot'; seen = 0; $('log').replaceChildren(); setRange(10000); $('angle').value = 0;
+    S = Sim.create(seed ?? (Math.random() * 2 ** 31) | 0); Table.reset(); Lens.drop(); ui = fresh(); ui.view = 'plot'; seen = 0; $('log').replaceChildren(); setRange(10000); $('angle').value = 0;
     sync(true);
   }
 
@@ -52,7 +52,7 @@
     const o = S.own, live = Sim.running(S).length > 0, deep = Sim.isDeep(S), busy = ui.fast > 0 || S.clearing, B = N.boat;
     ui.count = clamp(ui.count, 1, Math.max(1, S.tubes)); ui.lastSync = clock;
     $('clock').textContent = `${Plot.stamp(S, S.t)}:${String(Math.floor(S.t % 60)).padStart(2, '0')}`;
-    facts($('boat'), [['Course', brg3(o.course)], ['Knots', o.speed.toFixed(1)], ['Battery', Math.round(o.battery) + '%'], ['Depth', o.depth <= 0 ? 'Surface' : Math.round(o.depth) + ' ft']]);
+    facts($('boat'), [['Course', brg3(o.course)], ['Knots', o.speed.toFixed(1)], ['Battery', Math.round(o.battery) + '%'], ['Depth', o.depth < 20 ? 'Surface' : Math.round(o.depth) + ' ft']]);
     const q = quality(S); const E = S.escSol, old = E ? S.t - E.t : 1e9; $('solution').textContent = hunted() ? old > 90 ? 'Your plot on the escort: nothing fresh. Call him by sonar.' : `Your plot on the escort: ${Math.round(E.speed)} knots, course ${brg3(E.course)}${old > 40 ? ', getting old' : ''}.` : S.tgt.sinkAt ? '' : 'Your solution: ' + q.text;
     if (!S.tubes || deep) ui.fan = false; if (!ui.fan) ui.aim = 'target';
     $('orders').hidden = !!ui.look || ui.fan; $('estimate').hidden = !ui.look; $('firing').hidden = !ui.fan || !!ui.look;
@@ -62,7 +62,7 @@
     const turn = Math.abs(diff(o.course, d.course)), p = turn > 2 && Sim.predict(S, d.course, d.speed, 1500);
     $('helm').textContent = !p ? 'steady on course' : p.steady == null ? 'she needs speed to turn' : `${Math.round(turn)}° ${diff(o.course, d.course) > 0 ? 'right' : 'left'}, ${mmss(p.steady)} to come around`;
     const wants = Sim.needsSpeed(S) && S.orders.speed < N.swell.asks; for (const b of $('speeds').children) { const v = b.dataset.v === 'max' ? max : +b.dataset.v; b.textContent = b.dataset.v === 'max' ? `All ${max}` : v; b.setAttribute('aria-pressed', d.speed === v); b.disabled = S.boat.silent && v > HUNTER.silent.top; b.classList.toggle('asked', wants && v === N.swell.asks); }
-    $('depthOut').textContent = o.depth === S.orders.depth ? '' : S.boat.sinking ? 'sinking' : `going ${S.orders.depth > o.depth ? 'down' : 'up'}`;
+    $('depthOut').textContent = S.there && !S.boat.sinking ? '' : S.boat.sinking ? 'sinking' : (() => { const g = Ballast.goal(S.orders) - o.depth, r = S.boat.trim.rate, m = r * g > 0 && Math.abs(r) > .15 ? g / r : 0; return `going ${g > 0 ? 'down' : 'up'}${m > 20 ? ', ' + mmss(Math.ceil(m / 15) * 15) : ''}`; })();
     for (const b of $('depth').children) b.setAttribute('aria-pressed', +b.dataset.v === S.orders.depth);
     $('silent').textContent = S.boat.silent ? 'Rigged for silent running' : 'Rig for silent running'; $('silent').setAttribute('aria-pressed', S.boat.silent);
     { const w = S.boat.water, at = Math.round(w.depth / 10) * 10; $('layer').textContent = !w.told ? '' : w.found ? w.kind === 'none' ? 'No layer here.' : `${w.kind === 'sharp' ? 'Good' : 'Weak'} layer at ${at} feet. Under it, you both hear less.` : `Layer: ${['not likely', 'even odds', 'good odds'][w.says]}, he thinks.`; }
@@ -73,7 +73,8 @@
     $('clear').disabled = live || ui.fast > 0 || hunted(); $('clear').textContent = S.clearing ? 'Back to real time' : hunted() ? 'Clear the area: shake him first' : S.shots.length || S.alarms ? 'Clear the area' : 'Break off and clear the area'; $('clear').className = 'both ' + (S.clearing || S.said.done && !hunted() ? 'go' : 'quiet');
     $('paused').hidden = !ui.paused; $('pause').textContent = ui.paused ? 'Resume' : 'Pause';
     for (const v of ['plot', 'ballast']) { $('tab-' + v).setAttribute('aria-pressed', ui.view === v); $(v + 'View').hidden = ui.view !== v || !$('scopeView').hidden; }
-    const open = S.boat.leaks.filter(l => !l.plugged).length; $('tab-ballast').classList.toggle('wants', ui.view !== 'ballast' && (open > 0 || S.boat.weight > 14 || S.boat.sinking > 0));
+    const tr = S.boat.trim, open = tr.leak > 0, bad = open ? `Flooding ${tr.leaks.aft && tr.leaks.fwd ? 'fore and aft' : tr.leaks.aft ? 'aft' : 'forward'}` : S.boat.sinking ? 'Too heavy to hold' : '', away = ui.view !== 'ballast' || !$('scopeView').hidden; $('tab-ballast').classList.toggle('wants', away && !!bad);
+    $('warn').hidden = !bad || !away; $('warn').textContent = `${bad}. ${$('scopeView').hidden ? 'Open' : 'Lower scope, see'} ballast`;
     $('game').classList.toggle('deep', o.depth > B.scopeDepth + 11 || !!S.blind); $('game').classList.toggle('ballast', ui.view === 'ballast'); $('gearNote').textContent = S.blind ? 'Wrecked' : S.scope.up ? 'Scope up' : o.depth > B.scopeDepth + B.scopeSlack ? 'Too deep' : 'Scope';
     if (ui.look) syncLook(); if (ui.fan) syncShot(); syncTrim(open); syncFish(live); syncMenu();
     for (; seen < S.msgs.length; seen++) { const m = S.msgs[seen], p = document.createElement('p'), b = document.createElement('b'); p.className = 'new'; b.textContent = `${Plot.stamp(S, m.t)} ${WORDS.who[m.who]}: `; p.append(b, m.text); $('log').prepend(p); ui.call = (ui.callT = clock, `${WORDS.who[m.who]}: ${m.text}`); }
@@ -82,10 +83,11 @@
   }
   // The ballast view's own controls. The diving officer does the work and says what he needs.
   function syncTrim(open) {
-    const h = S.boat, can = Hunter.canHold(S), wants = Sim.needsSpeed(S) && S.own.speed < N.swell.asks - .3, lb = n => (Math.round(n * .5) * 1000).toLocaleString('en-US');
-    $('trimSays').textContent = S.broach ? 'We have broken the surface! Driving her down.' : h.sinking > 0 ? `Heavy by ${lb(h.weight)} pounds and sinking. ${h.silent ? "I can't pump while we're rigged for silence." : h.pump ? 'The pump is on. More speed would hold her.' : 'Recommend we pump, or give me more speed.'}` : wants ? WORDS.swell : h.weight > can * .7 && h.weight > 4 ? `Heavy by ${lb(h.weight)} pounds. I can just hold her at this speed.` : h.weight > 2 ? `Heavy by ${lb(h.weight)} pounds. I can hold her at this speed.` : 'Trim is good, Captain.';
-    $('boatState').textContent = `${h.hull >= 100 ? 'Hull sound' : h.hull > 60 ? 'Hull shaken' : h.hull > 30 ? 'Hull badly hurt' : 'Hull failing'}. ${open ? `${open} leak${open > 1 ? 's' : ''} open.` : h.leaks.length ? 'All leaks plugged.' : 'No leaks.'}`;
-    $('pump').textContent = h.pump ? 'Stop the pump' : 'Pump'; $('pump').setAttribute('aria-pressed', !!h.pump); $('pump').disabled = h.silent || !h.pump && h.weight < 1; $('air').disabled = !h.airLeft || h.weight < 1; $('men').disabled = h.menSent || h.weight < 1;
+    const h = S.boat, b = h.trim, O = Hunter.orders(S), wants = Sim.needsSpeed(S) && S.own.speed < N.swell.asks - .3, lift = Ballast.airLift(b);
+    $('trimSays').textContent = S.broach ? 'We have broken the surface! Driving her down.' : !h.sinking && wants ? WORDS.swell : Ballast.report(b, O);
+    $('boatState').textContent = `${h.hull >= 100 ? 'Hull sound' : h.hull > 60 ? 'Hull shaken' : h.hull > 30 ? 'Hull badly hurt' : 'Hull failing'}. ${open ? `Flooding${h.silent ? ', and repairs are slow while silent' : ''}.` : h.leaks.length ? 'Flooding stopped.' : 'No flooding.'}`;
+    for (const [id, on] of [['pump', b.pump], ['neg', b.negGo], ['vent', b.venting]]) $('t-' + id).setAttribute('aria-pressed', on);
+    $('t-pump').textContent = b.pump ? 'Secure the pump' : 'Pump to sea'; $('t-pump').disabled = !b.pump && !b.leak && Ballast.trimWeight(b) < 300 && b.depth < Ballast.goal(O) + 12; $('t-air').disabled = lift > Ballast.B.safety - 1500 || b.depth < 30; $('t-vent').disabled = lift < 1; $('t-neg').disabled = !b.negGo && Ballast.goal(O) - b.depth < 25;
   }
   // The countdown sits over both the plot and the scope while anything is running.
   function syncFish(live) {
@@ -155,10 +157,10 @@
   function frame(now) {
     const dt = Math.min(.25, (now - last) / 1000 || 0); last = now; clock += dt;
     const on = !$('intro').open && !ui.paused && S.phase !== 'over'; if (on) ui.played += dt;
-    const alarmed = S.alarm != null, t0 = S.t;
+    const alarmed = S.alarm != null;
     if (on && ui.fast > 0) { // runs ahead until something happens: 3 minutes in two seconds on the way in, six times real time while he hunts
-      let n = Math.min(ui.fast, (S.hunt ? 6 : 110) * dt); ui.fast -= n; const off = S.sonarOff, low = S.own.battery < 20, ph = S.hunt?.phase, leaks = S.boat.leaks.length, sink = S.boat.sinking > 0;
-      while (n > 0 && S.phase !== 'over') { const d = Math.min(S.hunt ? .1 : 1, n); Sim.step(S, d); n -= d; if ((S.alarm != null) !== alarmed || S.hunt?.phase !== ph || (S.sonarOff && !off) || S.broach || (S.boat.sinking > 0 && !sink) || S.boat.leaks.length !== leaks || (S.own.battery < 20 && !low)) { ui.fast = 0; break; } }
+      let n = Math.min(ui.fast, (S.hunt ? 6 : 110) * dt); ui.fast -= n; const off = S.sonarOff, low = S.own.battery < 20, ph = S.hunt?.phase, leaks = S.boat.leaks.length, sink = S.boat.sinking;
+      while (n > 0 && S.phase !== 'over') { const d = Math.min(S.hunt ? .1 : 1, n); Sim.step(S, d); n -= d; if ((S.alarm != null) !== alarmed || S.hunt?.phase !== ph || (S.sonarOff && !off) || S.broach || (S.boat.sinking && !sink) || S.boat.leaks.length !== leaks || (S.own.battery < 20 && !low)) { ui.fast = 0; break; } }
     } else if (on && S.clearing) {
       for (let n = N.clear.rate * dt; n > 0 && S.clearing && S.phase !== 'over'; n--) Sim.step(S, Math.min(1, n)); if (!S.clearing && S.phase !== 'over') beep(420, .5, .1, 'square');
     } else if (on) for (let n = dt; n > 0; n -= .1) Sim.step(S, Math.min(.1, n));
@@ -173,10 +175,9 @@
     if ($('scopeView').hidden === lens.showing) { $('scopeView').hidden = !lens.showing; $('tabs').hidden = lens.showing; $('game').classList.toggle('up', lens.showing); ui.lastSync = 0; }
     if (on && (clock - ui.lastSync > .15 || seen < S.msgs.length)) sync();
     hear(!on); if (!gear) grip += (0 - grip) * Math.min(1, dt * 9); Lens.lever($('lever'), grip);
-    const shape = Ballast.feed(S, S.t - t0);
     if (lens.showing) { Lens.draw($('scope'), S, ui); $('sec').textContent = lens.broke ? Math.floor(S.scope.up ? Math.max(0, S.scope.seconds - 3) : 0) + 's' : S.scope.up ? 'Raising' : 'Lowering'; $('brg').textContent = lens.clear ? 'Bearing ' + brg3(ui.brg) : ''; if (S.boat.shake > .02) Table.shake($('board'), S); }
     else if (ui.view === 'ballast') {
-      const w = S.boat.water, s = S.sonar.at(-1), deaf = Hunter.deaf(S); BallastView.draw($('ballast'), shape, { depth: S.orders.depth }, { course: S.own.course, esc: deaf || S.esc.sinkAt ? null : s?.esc, scope: false, layer: w.found && w.kind !== 'none' ? w : null, set: [...new Set([...S.hunts, S.hunt].filter(Boolean).flatMap(h => h.log.map(l => l.set)))] }, clock); Table.shake($('board'), S);
+      const w = S.boat.water, s = S.sonar.at(-1), deaf = Hunter.deaf(S); const b = S.boat; BallastView.draw($('ballast'), b.trim, S.orders, { course: S.own.course, esc: deaf || S.esc.sinkAt ? null : s?.esc, none: S.esc.sinkAt ? 'Escort sunk' : deaf ? 'Sonar deaf' : 'No contact', scope: 0, run: b.run, shake: b.shake, layer: w.found && w.kind !== 'none' ? w : null, blasts: (S.hunt?.bursts || []).filter(q => S.t - q.done < 8).map(q => ({ ...q.at, age: S.t - q.done })) }, clock); Table.shake($('board'), S);
     } else {
       const r = $('plot').getBoundingClientRect(); view.w = r.width; view.h = r.height;
       if (ui.auto && !ui.drag) { const v = { ...view }; Plot.fitTo(v, Plot.interesting(S), S.hunt ? 40 : 70); const e = ui.fast > 0 && !S.hunt ? .12 : 1 - Math.exp(-dt * 3); for (const k of ['x', 'y', 'k']) view[k] += (v[k] - view[k]) * e; }
@@ -200,7 +201,7 @@
     const T = [], b = S.boat, w = b.water, runs = hunts().flatMap(h => h.log);
     if (runs.length) T.push(table('His solution on you, run by run', ['', 'What he went on', 'He was wrong by', 'You then moved off his aim', 'Charges set to', 'You were at', 'Closest burst'], runs.map((l, i) => [`Run ${i + 1}, ${Plot.stamp(S, l.t)}`, { saw: 'Saw you', echo: 'An echo', heard: 'Heard you', bubble: 'Your air bubble', guess: 'A guess' }[l.source] || 'An old fix', exact(Math.round(l.off / 10) * 10) + ' yards', exact(Math.round(l.moved / 10) * 10) + ' yards', l.set + ' feet', l.depth + ' feet', l.miss + ' feet'])));
     const E = S.escLooks; if (E.length) T.push(table('Your calls on the escort', ['Time', 'Range you called', 'True range', 'Angle you called', 'True angle'], E.map(l => [Plot.stamp(S, l.t), exact(l.range), exact(Math.round(l.truth.range / 50) * 50), side(l.aob), side(l.truth.aob)])));
-    T.push(table('The boat', ['', ''], [...(S.alarms ? [['Hunted for', mmss((S.huntedFor || 0) + (S.alarm != null ? S.t - S.alarm : 0)) + ' on the clock']] : []), ['Hull', b.hull >= 100 ? 'Sound' : `${Math.max(0, Math.round(b.hull))}% left`], ['Leaks', b.leaks.length ? b.leaks.map(l => l.where.replace('in the ', '')).join(', ') : 'None'], ['Broke the surface', S.broaches ? `${S.broaches} time${S.broaches > 1 ? 's' : ''}, in a heavy swell` : 'Never'], ['Layer', w.kind === 'none' ? 'There was none' : `${w.kind === 'sharp' ? 'A good one' : 'A weak one'} at ${Math.round(w.depth / 10) * 10} feet${w.found ? '' : '. You never found it'}`]]));
+    T.push(table('The boat', ['', ''], [...(S.alarms ? [['Hunted for', mmss((S.huntedFor || 0) + (S.alarm != null ? S.t - S.alarm : 0)) + ' on the clock']] : []), ['Hull', b.hull >= 100 ? 'Sound' : `${Math.max(0, Math.round(b.hull))}% left`], ['Flooding', b.leaks.length ? [...new Set(b.leaks.map(l => l.where))].join(', ') : 'None'], ['Broke the surface', S.broaches ? `${S.broaches} time${S.broaches > 1 ? 's' : ''}, in a heavy swell` : 'Never'], ['Layer', w.kind === 'none' ? 'There was none' : `${w.kind === 'sharp' ? 'A good one' : 'A weak one'} at ${Math.round(w.depth / 10) * 10} feet${w.found ? '' : '. You never found it'}`]]));
     return T;
   }
   function finish() {
@@ -255,8 +256,8 @@
   for (const b of $('who').querySelectorAll('button')) b.onclick = () => { if (ui.look.ear) byEar(b.dataset.v); else { ui.look.who = b.dataset.v; sync(); } }; $('newLeg').onclick = () => { ui.look.zig = !ui.look.zig; sync(); };
   $('plotIt').onclick = () => { if (!ui.look?.mark) return; Sim.plotLook(S, ui.look.mark, rangeNow(), +$('angle').value, { who: ui.look.who, zig: ui.look.zig }); endLook(); ui.auto = true; };
   $('discard').onclick = endLook; $('ear').onclick = () => byEar(S.hunt || S.tgt.sinkAt ? 'escort' : 'target');
-  $('silent').onclick = () => { silence(); sync(); }; for (const k of ['pump', 'air', 'men']) $(k).onclick = () => { Hunter[k](S); sync(); };
-  const flip = v => { ui.view = v; ui.menu = null; sync(); }; $('tab-plot').onclick = () => flip('plot'); $('tab-ballast').onclick = () => flip('ballast'); for (const b of $('sheet').children) b.onclick = () => { sheet = +b.dataset.v; chart(); };
+  $('silent').onclick = () => { silence(); sync(); }; for (const k of ['pump', 'air', 'vent', 'neg']) $('t-' + k).onclick = () => { Hunter.tank(S, k); sync(); };
+  const flip = v => { ui.view = v; ui.menu = null; sync(); }; $('tab-plot').onclick = () => flip('plot'); $('tab-ballast').onclick = () => flip('ballast'); $('warn').onclick = () => { if (S.scope.up) lever(false); flip('ballast'); }; for (const b of $('sheet').children) b.onclick = () => { sheet = +b.dataset.v; chart(); };
   $('fire').onclick = () => { if (Sim.fire(S, ui.count, ui.spread, ui.aim)) { unsnap(); beep(180, .25, .15); sync(); } };
   const pick = (box, items, set) => box.append(...items.map(([v, t]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = t; b.onclick = () => { set(v); sync(); }; return b; }));
   pick($('count'), Array.from({ length: N.torpedo.tubes }, (_, i) => [i + 1, i + 1]), v => ui.count = v);
