@@ -1,6 +1,6 @@
 # Milestone 2 plan: the escape
 
-**Status:** Harry gave the go for milestone 2 on 1 Jan 2027. Building starts with step 1 in the thread "Build the escape from escorts". He plays each step before the next. He hasn't commented on this plan line by line, so points marked as proposals are still open to change. [MILESTONES.md](MILESTONES.md) has the short version.
+**Status:** Harry gave the go for milestone 2 on 1 Jan 2027. **Step 1 is built and waiting for his playtest** (details in [DESIGN.md](DESIGN.md), "Milestone 2, step 1 as built"); the scope motion waits until he picks from the sketches. He plays each step before the next. He hasn't commented on this plan line by line, so points marked as proposals are still open to change. [MILESTONES.md](MILESTONES.md) has the short version.
 
 **Goal:** make firing have a cost. Harry should be more worried about the escort than he is now. Today the escort can't hurt him: if he reaches you, the attack just ends.
 

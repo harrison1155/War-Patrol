@@ -28,7 +28,7 @@ globalThis.Sim = (() => {
   function create(seed) {
     const S = {
       seed, rng: seed | 0, t: 0, phase: 'live', // live, then over
-      msgs: [], looks: [], escLooks: [], escSol: null, pendingZig: null, hints: [], salvo: 0, escortMarks: [], sonar: [], sol: null, torps: [], shots: [], removed: [], path: [], tubes: N.torpedo.tubes, deep: null,
+      msgs: [], looks: [], escLooks: [], escSol: null, pendingZig: null, hints: [], salvo: 0, escortMarks: [], sonar: [], sol: null, torps: [], shots: [], removed: [], path: [], tubes: N.torpedo.tubes, clearing: false, caught: null, leaving: null, heard: [], closest: null, cleared: 0,
       scope: { up: false, seconds: 0, total: 0 }, alarm: null, outcome: null, sonarOff: false,
       trail: { own: [], tgt: [], esc: [] }, said: {},
     };
@@ -36,8 +36,8 @@ globalThis.Sim = (() => {
     S.clock = Math.round(span(S, N.start.clock));
     const b = rand(S) * 360, r = span(S, N.start.range);
     const aob = span(S, N.start.angleOnBow) * (rand(S) < .5 ? -1 : 1);
-    S.own = { x: 0, y: 0, course: norm(b), speed: 3, down: 1, battery: span(S, N.start.battery) };
-    S.orders = { course: Math.round(b), speed: 3, depth: 'scope' };
+    S.own = { x: 0, y: 0, course: norm(b), speed: 3, depth: N.boat.scopeDepth, down: 1, battery: span(S, N.start.battery) };
+    S.orders = { course: Math.round(b), speed: 3, depth: N.boat.scopeDepth };
     const base = norm(b + 180 - aob), F = N.freighter;
     const zig = span(S, F.zigAngle), every = span(S, F.zigEvery), side = rand(S) < .5 ? -1 : 1;
     S.tgt = {
@@ -77,13 +77,15 @@ globalThis.Sim = (() => {
     const e = S.esc, E = N.escort, H = N.hunt;
     if (e.sinkAt) { e.speed = Math.max(0, e.speed - 0.3 * dt); return move(e, dt); }
     if (e.dodge) { steer(e, e.dodge.to, E.turnRate, dt); if (S.t > e.dodge.until) e.dodge = null; return move(e, dt); }
-    if (S.alarm != null) { // go to where he thinks you are, then circle outward, listening
+    if (S.alarm != null && S.leaving == null) { // go to where he thinks you are, then circle outward, listening
       let goal = S.datum; e.speed = E.chaseSpeed;
-      if (S.searching == null && dist(e, goal) < H.arrive) S.searching = S.t;
-      if (S.searching != null) {
+      if (S.searching == null && dist(e, goal) < H.arrive) { S.searching = S.t; S.searchFrom = bearing(goal, e); }
+      if (S.searching != null && (S.t - S.searching > S.searchFor || S.heard.length >= H.runIns)) { S.leaving = S.t; S.searching = null; if (!deaf(S)) say(S, 'sonar', W.givingUp); }
+      else if (S.searching != null) {
         const s = S.t - S.searching; goal = go(S.datum, S.searchFrom + s * H.searchTurn, H.searchStart + s * H.searchGrow); e.speed = H.searchSpeed;
-      } else S.searchFrom = bearing(goal, e);
+      }
       steer(e, bearing(e, goal), E.turnRate, dt);
+    } else if (S.tgt.sinkAt) { e.speed = E.speed; steer(e, S.tgt.base, E.turnRate, dt); // nobody left to guard
     } else {
       const p = ((S.t / E.weavePeriod + e.phase) % 1) * 4, w = p < 2 ? p - 1 : 3 - p;
       let st = go(S.tgt, S.tgt.base, E.ahead); st = go(st, S.tgt.base + 90, w * E.weave);
@@ -94,15 +96,19 @@ globalThis.Sim = (() => {
     move(e, dt);
   }
   function stepOwn(S, dt) {
-    const o = S.own, B = N.boat, want = S.orders.depth === 'scope' ? 1 : 0;
-    o.down = clamp(o.down + (want ? dt / B.diveSeconds : -dt / B.surfaceSeconds), 0, 1);
+    const o = S.own, B = N.boat, want = S.orders.depth, was = { ...o };
+    const rate = o.depth > B.scopeDepth || (o.depth === B.scopeDepth && want > o.depth) ? B.depthRate : B.scopeDepth / (want > o.depth ? B.diveSeconds : B.surfaceSeconds);
+    o.depth += clamp(want - o.depth, -rate * dt, rate * dt); o.down = clamp(o.depth / B.scopeDepth, 0, 1);
+    if (o.depth === want && was.depth !== want) say(S, 'dive', want === 0 ? W.surfaced : want === B.scopeDepth ? W.atScope : W.atDepth, { feet: want });
+    if (S.scope.up && !atScope(S)) { scopeDown(S); say(S, 'xo', W.scopeUnder); }
     const surfaced = o.down < 0.5;
     let max = surfaced ? B.surfaceMax : B.submergedMax;
     if (!surfaced && o.battery <= 1) max = B.flatBatterySpeed;
     const v = Math.min(S.orders.speed, max);
-    o.speed += clamp(v - o.speed, -B.speedChange * dt * (surfaced ? 2 : 1), B.speedChange * dt * (surfaced ? 2 : 1));
-    if (!surfaced && o.speed > max) o.speed = Math.max(max, o.speed - 0.3 * dt);
-    steer(o, S.orders.course, surfaced ? B.turnRateSurface : B.turnRateSubmerged, dt);
+    o.speed += clamp(v - o.speed, -B.speedChange * dt, B.speedChange * dt);
+    if (Math.abs(diff(o.course, S.orders.course)) > 15) S.swinging = true;
+    steer(o, S.orders.course, turnRate(o.speed), dt);
+    if (S.swinging && Math.abs(diff(o.course, S.orders.course)) < 0.1) { S.swinging = false; say(S, 'helm', W.steadyOn, { course: brg3(o.course) }); }
     move(o, dt);
     const perHour = surfaced ? B.chargePerHour : -(B.batterySteady + 100 * (o.speed / B.batteryFullSpeed) ** 3);
     o.battery = clamp(o.battery + perHour * dt / 3600, 0, 100);
@@ -110,12 +116,33 @@ globalThis.Sim = (() => {
     if (o.battery <= 1 && !S.said.flat) { S.said.flat = 1; say(S, 'dive', W.batteryFlat); }
   }
 
+  // Harry's call: she turns faster with more speed on, in a wider circle.
+  function turnRate(kn) {
+    const T = N.boat.turnRate, i = T.findIndex(p => p[0] > kn); if (i < 0) return T.at(-1)[1];
+    const [a, x] = T[i - 1], [b, y] = T[i]; return x + (y - x) * (kn - a) / (b - a);
+  }
+  // Where these orders will take us: points every few seconds, and when she steadies up.
+  function predict(S, course, speed, seconds, dt = 5) {
+    const o = { ...S.own }, pts = [{ t: 0, x: o.x, y: o.y, course: o.course }]; let steady = Math.abs(diff(o.course, course)) < 0.5 ? 0 : null;
+    for (let t = dt; t <= seconds + 1e-6; t += dt) {
+      o.speed += clamp(speed - o.speed, -N.boat.speedChange * dt, N.boat.speedChange * dt);
+      const left = Math.abs(diff(o.course, course)), r = turnRate(o.speed);
+      if (steady == null && left <= r * dt) steady = t - dt + left / (r || 1);
+      steer(o, course, r, dt); move(o, dt); pts.push({ t, x: o.x, y: o.y, course: o.course });
+    }
+    return { pts, steady };
+  }
+  const atScope = S => Math.abs(S.own.depth - N.boat.scopeDepth) <= N.boat.scopeSlack;
+  const isDeep = S => S.own.depth > N.boat.scopeDepth + N.boat.scopeSlack;
+  const deaf = S => S.own.down >= 0.5 && S.own.speed > N.sonar.maxOwnSpeed + 0.25;
+  // The screws are loud as soon as the speed is rung up, and until she has slowed.
+  const noise = S => Math.max(S.own.speed, Math.min(S.orders.speed, S.own.down < 0.5 ? N.boat.surfaceMax : N.boat.submergedMax));
+
   // Chance each second that somebody sees the boat or its scope.
   function risk(S) {
     const P = N.spotted, re = dist(S.own, S.esc), rf = dist(S.own, S.tgt);
     let r = 0;
     const blind = S.esc.sinkAt ? 0 : 1; // a sinking escort isn't looking for you
-    if (S.deep != null) return 0;
     if (S.own.down < 1) r += P.surfaceBase * (blind * Math.exp((P.surfaceAt - re) / P.surfaceFade) + P.freighterShare * Math.exp((P.surfaceAt - rf) / P.surfaceFade));
     else if (S.scope.up) {
       r = P.base * (blind * Math.exp(-re / P.fade) + P.freighterShare * Math.exp(-rf / P.fade));
@@ -141,24 +168,25 @@ globalThis.Sim = (() => {
   // Somebody knows you're here. `where` is the spot he'll head for.
   function raiseAlarm(S, how, where, contact) {
     const first = S.alarm == null;
-    if (first) { S.alarm = S.t; S.alarmHow = how; S.alarmInfo = { knots: S.own.speed, seconds: S.scope.seconds, range: dist(S.own, S.esc) }; say(S, 'xo', { surface: W.spottedSurface, scope: W.spottedScope, wake: W.spottedWake, hit: W.spottedHit }[how]); } else if (how === 'sonar') say(S, 'sonar', W.heardUs);
+    if (first) { S.closest = Infinity; S.alarm = S.t; S.alarmHow = how; S.alarmInfo = { knots: S.own.speed, seconds: S.scope.seconds, range: dist(S.own, S.esc) }; say(S, 'xo', { surface: W.spottedSurface, scope: W.spottedScope, wake: W.spottedWake, hit: W.spottedHit }[how]); } else if (how === 'sonar') { S.heard.push({ t: S.t, knots: noise(S), range: dist(S.own, S.esc) }); say(S, 'sonar', deaf(S) ? W.heardDeaf : W.heardUs); }
     else if (how === 'scope' && S.t - (S.contact ?? -99) > 15) say(S, 'xo', W.spottedAgain);
-    S.datum = { x: where.x, y: where.y }; S.searching = null;
+    S.datum = { x: where.x, y: where.y }; S.searching = null; S.leaving = null; S.searchFor = span(S, N.hunt.searchFor); S.clearing = false;
     if (contact) S.contact = S.t;
   }
   function detect(S, dt) {
     const H = N.hunt, chance = r => rand(S) < 1 - Math.exp(-r * dt);
     if (chance(risk(S))) raiseAlarm(S, S.own.down < 1 ? 'surface' : 'scope', S.own, true);
     if (S.alarm == null) { const w = wakeRisk(S); if (w && chance(w)) raiseAlarm(S, 'wake', S.shots.at(-1).own, false); return; }
-    if (S.deep != null || S.esc.sinkAt) return;
-    const r = dist(S.own, S.esc), G = N.guns;
+    if (S.esc.sinkAt || S.caught != null) return;
+    const r = dist(S.own, S.esc), G = N.guns; S.closest = Math.min(S.closest, r);
     if (S.scope.up && r < G.range && S.contact != null && S.t - S.contact < G.contactFor && S.t - S.salvo > G.every) {
       if (!S.said.guns) { S.said.guns = 1; say(S, 'xo', W.guns); }
       S.salvo = S.t; S.newSalvo = true; S.splash = { t: S.t, off: gauss(S) * 1.6, near: rand(S) };
       if (rand(S) < G.hitChance * Math.exp(-r / G.fade)) { S.blind = S.t; scopeDown(S); say(S, 'xo', W.scopeGone); }
     }
-    if (S.searching != null && r < H.hear + H.hearPerKnot * Math.max(0, S.own.speed - 2) && chance(H.hearChance)) raiseAlarm(S, 'sonar', S.own, true);
-    if (r < H.dropRange && S.t - S.alarm > H.graceSeconds && S.contact != null && S.t - S.contact < H.contactFor) { say(S, 'xo', W.forced); S.forced = true; dive(S); }
+    if (S.searching == null && S.leaving == null && inContact(S) && r > H.blindInside && r < H.hear + H.hearPerKnot * (noise(S) - 2) && noise(S) > H.loudAbove) { S.datum = { x: S.own.x, y: S.own.y }; S.contact = S.t; S.followed = true; }
+    if (S.searching != null && r < H.hear + H.hearPerKnot * Math.max(0, noise(S) - 2) && chance(H.hearChance)) raiseAlarm(S, 'sonar', S.own, true);
+    if (S.leaving == null && r < H.dropRange && S.t - S.alarm > H.graceSeconds && S.contact != null && S.t - S.contact < H.contactFor) { say(S, 'sonar', W.caught); S.caught = S.t; S.clearing = false; scopeDown(S); }
   }
 
   const hits = S => S.torps.filter(k => k.state === 'hit' && k.struck === 'target').length;
@@ -168,15 +196,24 @@ globalThis.Sim = (() => {
     if (S.phase === 'over') return;
     S.phase = 'over'; S.ended = how; S.scope.up = false; record(S);
     for (const s of S.shots) explain(S, s);
-    if (!S.shots.length) { S.outcome = how; S.why = { brokeoff: 'brokeOff', deep: 'deepAlarm', forced: 'forced', escaped: 'passed' }[how]; S.whyText = W.why[S.why]; return; }
+    if (!S.shots.length) { S.outcome = how; S.why = { brokeoff: 'brokeOff', clear: S.alarm != null ? 'deepAlarm' : 'brokeOff', caught: 'forced', escaped: 'passed' }[how]; S.whyText = W.why[S.why]; return; }
     S.outcome = S.tgt.sinkAt ? 'sunk' : hits(S) ? 'damaged' : 'miss';
     S.shot = hits(S) ? S.shots.find(s => s.hits && s.who === 'target') || S.shots[0] : S.shots.findLast(s => s.who === 'target') || S.shots.at(-1); S.why = S.shot.why; S.whyText = S.shot.whyText;
   }
-  // Going deep ends the player's part. Anything still running is heard, not seen.
-  function dive(S) {
-    if (S.deep != null) return;
-    S.deep = S.t; scopeDown(S);
-    if (running(S).length) say(S, 'dive', W.goingDeep); else end(S, S.forced ? 'forced' : S.alarm != null ? 'deep' : 'brokeoff');
+  // Slip away on the captain's own course, speed and depth. Any contact cancels it.
+  const inContact = S => S.alarm != null && !S.esc.sinkAt && S.contact != null && S.t - S.contact < N.hunt.contactFor;
+  function clearArea(S) {
+    if (S.clearing) { S.clearing = false; return true; }
+    if (S.phase === 'over' || S.caught != null || running(S).length) return false;
+    if (inContact(S)) { say(S, 'sonar', W.notYet); return false; }
+    S.clearing = true; scopeDown(S); say(S, 'xo', W.clearing, { course: brg3(S.orders.course), knots: S.orders.speed }); return true;
+  }
+  function isClear(S) {
+    const C = N.clear, e = S.esc, r = dist(S.own, e); if (e.sinkAt) return true;
+    const opening = Math.cos(diff(bearing(S.own, e), e.course) * D) > 0;
+    if (S.alarm == null) return r > C.farRange || (r > C.leftRange && opening);
+    if (S.contact != null && S.t - S.contact < C.quietFor) return false;
+    return r > C.range || (S.leaving != null && r > C.leftRange);
   }
   function confirm(S, how) { if (S.tgt.sinkAt && !S.confirmed) { S.confirmed = how; S.confirmedAt = S.t; say(S, how === 'seen' ? 'xo' : 'sonar', how === 'seen' ? W.sinkSeen : W.sinkHeard); } }
 
@@ -190,36 +227,39 @@ globalThis.Sim = (() => {
       const was = S.scope.seconds; S.scope.seconds += dt; S.scope.total += dt;
       if (was < N.scope.safeSeconds && S.scope.seconds >= N.scope.safeSeconds) say(S, 'xo', W.longLook);
     }
+    if (S.clearing) S.cleared += dt;
     const live = running(S).length;
     if (live) { S.path.push([S.t, S.tgt.x, S.tgt.y, S.tgt.course, S.esc.x, S.esc.y, S.esc.course]); stepTorpedoes(S, dt); dodge(S, dt); }
     detect(S, dt); if (S.phase === 'over') return;
     if (passed(15)) record(S);
     // Sonar sometimes notices a zig, and sometimes imagines one.
-    if (S.deep == null && S.own.speed <= N.sonar.maxOwnSpeed && !g0(S)) {
+    if (S.own.speed <= N.sonar.maxOwnSpeed && !g0(S)) {
       if (passed(60) && rand(S) < N.zigs.falsePerMinute) S.hints.push(S.t);
       if (S.hints.length && S.t >= S.hints[0]) { S.hints.shift(); if (S.sol && S.pendingZig == null) { S.hinted = S.t; say(S, 'sonar', W.zigSonar); } }
     }
-    if (S.alarm != null && S.deep == null) { if (passed(N.sonar.huntedEvery)) screws(S); if (passed(N.sonar.every)) listen(S, false); } else if (S.deep == null && passed(N.sonar.every)) listen(S, passed(N.sonar.speakEvery));
+    if (S.alarm != null && !S.esc.sinkAt) { // hunted: a fresh bearing on him every few seconds
+      if (passed(S.clearing ? N.sonar.every : N.sonar.huntedEvery)) { listen(S, false); if (!deaf(S)) screws(S); else if (passed(N.sonar.every)) say(S, 'sonar', W.sonarDeaf); }
+    } else if (passed(N.sonar.every)) listen(S, passed(N.sonar.speakEvery));
     // Is it over?
     const g = S.tgt, still = !running(S).length;
-    if (live && still) { S.quiet = S.t; if (!g.sinkAt && S.deep == null) say(S, 'tubes', S.tubes ? W.tubesLeft : W.empty, { n: S.tubes }); }
+    if (live && still) { S.quiet = S.t; if (!g.sinkAt) say(S, 'tubes', S.tubes ? W.tubesLeft : W.empty, { n: S.tubes }); }
     if (g.sinkAt && !S.confirmed && S.t - g.sinkAt > N.damage.breakUpAfter && S.own.speed <= N.sonar.maxOwnSpeed) confirm(S, 'heard');
     if (still) {
-      if (S.deep != null) { if (S.t - (S.quiet ?? S.deep) > 4) end(S, S.forced ? 'forced' : 'deep'); return; }
-      if (S.confirmed && S.t - S.confirmedAt > 12) return end(S, 'sunk');
-      if (S.shots.length && !S.tubes && !g.sinkAt && S.t - S.quiet > 12) return end(S, 'empty');
+      if (S.caught != null) { if (S.t - Math.max(S.caught, S.quiet ?? 0) > 4) end(S, 'caught'); return; }
+      if (S.clearing && isClear(S)) { say(S, 'sonar', W.allClear); return end(S, S.alarm != null || S.shots.length ? 'clear' : 'brokeoff'); }
+      if (!S.said.done && ((S.confirmed && S.t - S.confirmedAt > 8) || (S.shots.length && !S.tubes && !g.sinkAt && S.t - S.quiet > 8))) { S.said.done = 1; say(S, 'xo', W.nothingLeft); }
     }
-    if (passed(60) && still && !g.hits) {
+    if (passed(60) && still && !g.hits && (S.alarm == null || S.leaving != null || S.esc.sinkAt || S.t > N.escape.maxMinutes * 60)) {
       const X = N.escape, r = dist(S.own, g), a = Math.abs(aobOf(g, S.own));
-      if (S.t > X.maxMinutes * 60 || r > X.lostRange) { say(S, 'xo', W.gone); return end(S, 'escaped'); }
-      if (a > X.passedAngle && r > X.passedRange) { say(S, 'xo', W.passed); return end(S, 'escaped'); }
+      if (S.t > X.maxMinutes * 60 || r > X.lostRange) { say(S, 'xo', W.gone); return end(S, S.alarm != null && !S.esc.sinkAt ? 'clear' : 'escaped'); }
+      if (a > X.passedAngle && r > X.passedRange) { say(S, 'xo', W.passed); return end(S, S.alarm != null && !S.esc.sinkAt ? 'clear' : 'escaped'); }
     }
   }
   const g0 = S => S.tgt.hits > 0 || S.alarm != null; // no zig hints once he's hit or running
   function screws(S) {
     if (S.esc.sinkAt) return;
     if (S.own.speed > N.sonar.maxOwnSpeed + 0.25) return;
-    const r = dist(S.own, S.esc); say(S, 'sonar', r > 2500 ? W.screwsFaint : r > 1000 ? W.screwsLoud : W.screwsClose, { brg: brg3(bearing(S.own, S.esc) + gauss(S) * N.sonar.error) });
+    const r = dist(S.own, S.esc); say(S, 'sonar', r > 2500 ? W.screwsFaint : r > 1000 ? W.screwsLoud : W.screwsClose, { brg: brg3(S.sonar.at(-1).esc) });
   }
 
   // How far a sonar line sits from your track, in degrees: + is to the right.
@@ -252,7 +292,7 @@ globalThis.Sim = (() => {
 
   // ---- periscope ----
   function scopeUp(S) {
-    if (S.own.down < 1 || S.scope.up || S.deep != null || S.blind) return false;
+    if (!atScope(S) || S.scope.up || S.blind || S.caught != null || S.clearing) return false;
     S.scope = { up: true, seconds: 0, total: S.scope.total, n: (S.scope.n || 0) + 1 };
     if (S.own.speed > 3.5) say(S, 'dive', W.feather);
     return true;
@@ -403,7 +443,7 @@ globalThis.Sim = (() => {
     k.track = Math.abs(diff(sol.course, norm(k.course + 180)));
     k.ok = true;
     if (!S.tubes) Object.assign(k, { ok: false, reason: 'The bow tubes are empty.' });
-    else if (S.own.down < 1) Object.assign(k, { ok: false, reason: 'Get down to periscope depth first.' });
+    else if (!atScope(S)) Object.assign(k, { ok: false, reason: S.own.down < 1 ? 'Get down to periscope depth first.' : 'Come up to periscope depth first.' });
     else if (k.run > T.maxRun) Object.assign(k, { ok: false, reason: `Too far. The run is ${Math.round(k.run / 100) * 100} yards and the torpedo's limit is ${T.maxRun}.` });
     else if (k.run < T.minRun) Object.assign(k, { ok: false, reason: `Too close. The torpedo needs ${T.minRun} yards to be safe and ready.` });
     else if (Math.abs(k.gyro) > T.maxGyro) Object.assign(k, { ok: false, reason: `Bow is ${Math.round(Math.abs(k.gyro))}° off. Come to within ${T.maxGyro}° of ${brg3(k.course)}.` });
@@ -451,7 +491,7 @@ globalThis.Sim = (() => {
     return 9999;
   }
   function fire(S, count, spread, who = 'target') {
-    const plan = shotPlan(S, who), sol = aimOn(S, who); if (!plan.ok || S.deep != null) return false;
+    const plan = shotPlan(S, who), sol = aimOn(S, who); if (!plan.ok || S.caught != null) return false;
     count = Math.min(count, S.tubes);
     const g = who === 'escort' ? S.esc : S.tgt, est = project(sol, S.t);
     S.shots.push({
@@ -553,7 +593,8 @@ globalThis.Sim = (() => {
       spread: s?.spread, run: s ? Math.round(s.plan.run) : null, solution: s?.level ?? null,
       rangeError: s ? Math.round(s.est.range - s.real.range) : null, courseError: s ? Math.round(diff(s.real.course, s.est.course)) : null,
       speedError: s ? +(s.est.speed - s.real.speed).toFixed(1) : null, battery: Math.round(S.own.battery),
+      escapeSeconds: S.alarm != null ? Math.round(S.t - S.alarm) : 0, clearSeconds: Math.round(S.cleared), heard: S.heard.length, closest: S.closest == null || S.closest === Infinity ? '' : Math.round(S.closest), depth: Math.round(S.own.depth),
     };
   }
-  return { sonarFit, sonarSlack, KT, D, norm, diff, clamp, go, dist, bearing, aobOf, brg3, create, step, running, hits, stamp, track, removeLook, callZig, setZig, calledZigs, aimOn, shape, aside, climb, coverage, confirm, scopeUp, scopeDown, mark, angleHint, seeEscort, plotLook, project, quality, intercept, shotPlan, fan, fire, dive, risk, wakeRisk, summary, gauss, rand };
+  return { sonarFit, sonarSlack, KT, D, norm, diff, clamp, go, dist, bearing, aobOf, brg3, create, step, running, hits, stamp, track, removeLook, callZig, setZig, calledZigs, aimOn, shape, aside, climb, coverage, confirm, scopeUp, scopeDown, mark, angleHint, seeEscort, plotLook, project, quality, intercept, shotPlan, fan, fire, clearArea, isClear, inContact, atScope, isDeep, turnRate, predict, noise, deaf, risk, wakeRisk, summary, gauss, rand };
 })();

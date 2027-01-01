@@ -2,7 +2,7 @@
 
 This is the shared memory between work threads. Update it at the end of each thread.
 
-**Status:** milestone 1, the ugly approach, is built and passed by Harry (1 Jan 2027). Milestone 2 waits for Harry's "go". The game is in `game/` ([how it's laid out](../game/README.md)), and what was built is under "Milestone 1 as built" below.
+**Status:** milestone 1, the ugly approach, is built and passed by Harry (1 Jan 2027). Milestone 2 has his "go", and step 1 is built and waiting for his playtest. The game is in `game/` ([how it's laid out](../game/README.md)), and what was built is under "Milestone 1 as built" below.
 
 **Milestone paper:** [MILESTONES.md](MILESTONES.md) holds the version 1 scope, the agreed done line, the milestones and the target numbers. Approved by Harry, 30 Dec 2026.
 
@@ -202,6 +202,29 @@ Harry's verdict (17 Dec 2026): a good start, and the real-time periscope works. 
 - The after-action screen is worded as a report. Sending it from the radio room waits for that room.
 
 **Guesses that need Harry:** submerged turning rate (0.7 degrees a second), how fast she gains and loses speed (about 5 knots a minute), 50 seconds to dive, our sonar going deaf above 5 knots, and how far off the escort can hear you (about 850 yards at 3 knots). All are in `game/data/numbers.js`.
+
+### Milestone 2, step 1 as built: she handles like a boat (1 Jan 2027)
+
+Waiting for Harry's playtest. Same playable link as milestone 1. This replaces the milestone 1 rules for turning, speeding up and going deep.
+
+- **Turning depends on speed (Harry's call).** The rates are the game table in [escorts-and-handling.md](research/escorts-and-handling.md). A 90 degree turn takes about 2.8 minutes at 2 knots and 1.2 at 8. The plot draws the curve she will really take, and the panel says how long the turn will be.
+- **A speed change takes a few seconds (Harry's call):** 1 knot a second. Claude's choice: the escort hears the new speed as soon as it is ordered, and the old one until she has slowed.
+- **Depth is an order:** surface, periscope depth (64 feet), 100, 200 or 300. Below 64 feet she changes 1.75 feet a second. Going deep no longer ends the attack, and she can come back up to look and shoot. **Depth itself doesn't protect her yet.** It starts to matter with depth charges.
+- **Clear the area (slipping away).** The clock runs 40 times as fast on the captain's own course, speed and depth. It ends when she's clear, and drops to real time if the escort gets contact. Sonar refuses the order while he still has contact.
+- **The escort is a stand-in until step 2.** He runs in at where he last had you, deaf to a quiet boat, then searches outward for 7 to 15 minutes. He gives up after that, or after hearing you four times. If he gets within 120 yards while he has contact, he has caught you and the attack ends.
+- **The report** adds how close he came, and when he heard you, at what range and speed.
+- **Fixed:** in milestone 1 the escort could vanish from the attack if the alarm was raised when he was already on the spot.
+
+**Simulated, 1,000 attacks each.** The good captain now hits 64% (66% before) and the new player 48% (49% before), so slower turning barely changes the approach. Slipping away takes about 22 seconds of play, and 27 or less nine times in ten (target: under 1 minute).
+
+| Once the alarm is raised | He hears you at least once | He catches you |
+| --- | --- | --- |
+| Run while he's loud, creep when he slows | 34% | 10% |
+| Creep all the way at 2 knots | 52% | 16% |
+| Steady 4 knots | 87% | 6% |
+| Flat out | 93% | 3% |
+
+**Known weakness, for step 2 to fix:** running flat out is nearly always heard but rarely caught, because nothing punishes being heard yet.
 
 ### Surface or submerged (agreed 31 Dec 2026)
 
