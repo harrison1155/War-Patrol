@@ -1,22 +1,28 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Scope and button sketches</title>
-<meta name="claude:search" content="A throwaway control sketch for a WWII submarine game: one captain's screen with every order beside a paper plot. Push a brass lever, or turn a ring for 1945, and the periscope lens fills the screen as it breaks the water. Mark a bearing, slide the range tape and pull the lever down to return to the plot.">
+<meta name="claude:search" content="A throwaway control sketch for a WWII submarine game: one captain's screen with every order beside a paper plot. Push a brass lever and the periscope takes the plot's place as it breaks the water, with range and angle calls beside it. Plot the look and pull the lever down to return.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Courier+Prime:wght@400;700&family=Jost:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"></head><body>
 <main>
-  <div class="top"><p id="how"></p><div class="pick" id="eras" role="group" aria-label="Scope gear"><button id="era-lever" data-v="lever">Lever</button><button id="era-ring" data-v="ring">Ring, 1945</button></div></div>
+  <p id="how">Push the brass lever up and let go. Pull it down to lower. It stays in the same corner, so your hand never moves.</p>
   <div id="mock">
     <div id="board"><canvas id="plot" aria-label="The plot, for show. The line from your boat follows your orders."></canvas></div>
-    <aside id="panel"><div id="orders"></div></aside>
+    <aside id="panel"><div id="orders"></div>
+      <div id="calls" hidden>
+        <div class="two"><button id="mark" class="go">Mark bearing <kbd>Space</kbd></button><button id="power">High power <kbd>Z</kbd></button></div>
+        <p id="markNote" aria-live="polite"></p>
+        <div class="two" id="who" role="group" aria-label="This call is for"><button data-v="target">Target</button><button data-v="escort">Escort</button></div>
+        <div class="grp"><div class="lab"><h2>Range</h2><output id="rng"></output></div><canvas id="tape" aria-label="Range tape. Drag it, or use the up and down arrows."></canvas><div id="nudges"><button data-r="-500">−500</button><button data-r="-50">−50</button><button data-r="50">+50</button><button data-r="500">+500</button></div></div>
+        <div class="grp"><div class="lab"><label for="angle"><h2>Angle on the bow</h2></label><output id="angleOut"></output></div><div id="aobBox"><canvas id="aob" width="150" height="150" aria-label="Turn the ship to match what you see"></canvas><div><input id="angle" type="range" min="-180" max="180" value="0"><p class="note">Point him the way he's heading. You're at the bottom.</p></div></div></div>
+        <div class="grp short"><button id="plotIt" class="go">Plot this look</button><div class="two"><button id="discard">Throw away</button><button id="snap">Snapshot</button></div></div>
+      </div></aside>
     <div id="scopeUp" hidden>
       <canvas id="rig" aria-label="Periscope. Drag, or use the left and right arrows, to turn it."></canvas>
-      <div id="look"><b id="sec"></b><span id="brg"></span><button id="mark">Mark <kbd>Space</kbd></button><span id="markNote" aria-live="polite"></span><button id="power">High power <kbd>Z</kbd></button></div>
-      <div id="tapeBox"><output id="rng"></output><canvas id="tape" aria-label="Range tape. Drag it, or use the up and down arrows."></canvas></div>
+      <div id="look"><b id="sec"></b><span id="brg"></span></div>
     </div>
     <div id="gear"><span id="gearNote"></span><canvas id="lever" width="40" height="62" tabindex="0" role="button" aria-label="Scope lever. Press Enter or X to raise or lower the scope."></canvas></div>
-    <canvas id="ring" width="200" height="40" tabindex="0" role="button" aria-label="Scope ring. Press Enter or X to raise or lower the scope."></canvas>
   </div>
   <div class="top"><div class="pick small" id="scenes" role="group" aria-label="Situation"></div><button id="sound" aria-pressed="true">Sound on</button></div>
   <p class="note">A sketch, so nothing here attacks you. The X key also raises and lowers the scope. Crew lines are placeholders, and silent running and the four depths are guesses at what the escape needs.</p>
