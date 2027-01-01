@@ -2,7 +2,7 @@
 // during an attack, only what the crew could know.
 globalThis.Plot = (() => {
   const { go, dist, bearing, project, brg3, stamp, KT, fan, intercept, D } = Sim, N = NUMBERS;
-  const TURNS = 5, INK = '#23292b', PAPER = '#e9ece8', PRINT = '#2f7560', HAND = '15px "Architects Daughter", Barlow, sans-serif', RED = '#a83a26', BLUE = '#2f5c8f', GOLD = '#80611a', CALL = '#5a2f7d';
+  const TURNS = 5, INK = '#23292b', PAPER = '#e9ece8', PRINT = '#2f7560', HAND = '500 15px Jost, Futura, Barlow, sans-serif', RED = '#a83a26', BLUE = '#2f5c8f', GOLD = '#80611a', CALL = '#5a2f7d';
   const yd = n => (Math.round(n / 100) * 100).toLocaleString('en-US');
   const arrowYards = kn => kn * KT * N.turnSeconds * TURNS;
 
@@ -155,7 +155,7 @@ globalThis.Plot = (() => {
       const o = ui.drag || S.orders, tip = P(go(S.own, o.course, arrowYards(o.speed)));
       line(c, me, tip, INK, 2.2); ticks(c, v, S.own, o.course, o.speed, INK);
       c.fillStyle = '#d8b13c'; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.arc(tip.x, tip.y, 9, 0, 7); c.fill(); c.stroke();
-      if (ui.drag) text(c, `${brg3(o.course)}  ${o.speed} knots`, tip.x + 16, tip.y - 16, INK, '19px "Architects Daughter", Barlow, sans-serif');
+      if (ui.drag) text(c, `${brg3(o.course)}  ${o.speed} knots`, tip.x + 16, tip.y - 16, INK, '500 19px Jost, Futura, Barlow, sans-serif');
     }
     hull(c, me, S.own.course, 26, 8, surfaced ? INK : PAPER, INK);
     // Planned fan, or torpedoes in the water
