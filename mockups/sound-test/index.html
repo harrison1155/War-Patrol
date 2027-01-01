@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The hunter's sounds</title>
-<meta name="claude:search" content="A listening test for a WWII submarine game, round two. Play one escort attack as heard inside the boat, then compare three versions of the depth charge click and three sonar pings. Rate each and copy your verdict. Dark steel page with a pencil sound chart; a soundboard.">
+<meta name="claude:search" content="A listening test for a WWII submarine game, round three. Play one escort attack as heard inside the boat, then compare three versions of the depth charge click and three sonar pings. Rate each and copy your verdict. Dark steel page with a pencil sound chart; a soundboard.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
 :root{color-scheme:dark;--paper:#e9ece8;--pencil:#23292b;--steel:#20282b;--steel2:#2c3639;--line:#5b696b;--ink:#e6e9e6;--dim:#b0bab8;--go:#d8b13c;--red:#c4432f}
@@ -43,7 +43,7 @@ footer{padding-bottom:48px}
 <body>
 <header>
   <h1>The hunter's sounds</h1>
-  <p>Round two. Your picks are locked in: fans cut off at once, swishing screws, and 10 seconds for the charges to sink. Only the click and the pings have changed. Start at a low volume, because the charges are loud.</p>
+  <p>Round three. The xylophone is out of the charges: no more musical notes in the click, the blast or the loose gear afterward. Everything else is as you last heard it. Start at a low volume, because the charges are loud.</p>
 </header>
 <main>
   <div id="chart"><canvas id="wave" tabindex="0" role="slider" aria-label="Position in the pass, in seconds" aria-valuemin="0" aria-valuenow="0"></canvas></div>
@@ -55,19 +55,19 @@ footer{padding-bottom:48px}
   <div id="ratePass" style="padding:18px 0 34px;display:grid;gap:12px;max-width:640px"></div>
 
   <section>
-    <div><h2>The click</h2>
-      <p>You said it sounded bad and fake. It was built from two pure notes, and struck steel doesn't do that. These are built from dozens of clashing notes that die at different speeds.</p>
+    <div><h2>The charges</h2>
+      <p>Every ringing and tinkling part is gone, from the click and from the blast. Real hull plating has the sea pressed against it, which deadens it, so you should hear knocks and thuds and no chimes.</p>
       <p class="dim">Crews described two small nuts dropped on the hull, a child's toy hammer, and a hard metallic click-bang up close. Source: <a href="https://ibiblio.org/hyperwar/NHC/WarDamageReports/SummWarDamageSub7DEC41-12AUG45Vol.II/SummWarDamageSub7DEC41-12AUG45Vol.II.html">Navy war damage summary</a>. The dry crack is my own idea.</p></div>
     <div><div class="row" data-pick="click"></div>
       <div id="gap" aria-hidden="true"></div>
-      <div><label for="close">How close</label><input id="close" type="range" min="0" max="100" step="5" value="25"><div class="ends" style="margin-top:0"><span>He's guessing</span><span>He has you</span></div></div>
+      <div><label for="close">How close</label><input id="close" type="range" min="0" max="100" step="5" value="85"><div class="ends" style="margin-top:0"><span>He's guessing</span><span>He has you</span></div></div>
       <div class="row"><button class="play" data-play="charge">Drop it</button><button class="play" data-play="clicks">Three clicks, no boom</button></div>
       <div data-rate="charges"></div></div>
   </section>
 
   <section>
     <div><h2>Pings</h2>
-      <p>Two new peeps beside the one you heard. In the first, the sea throws the sound back after each ping. In the second, a shorter, harder ping strikes the plating.</p>
+      <p>Same three as last time. In the first, the sea throws the sound back after each ping. In the second, a shorter, harder ping strikes the plating.</p>
       <p class="dim">The Navy's manual only says "shrill peeps", so the rest is my reading. Source: <a href="https://legacy.maritime.org/doc/fleetsub/sonar/chap4.php">Sonar Operator's Manual</a>.</p></div>
     <div><div class="row" data-pick="ping"></div><div class="row"><button class="play" data-play="long">Long scale</button><button class="play" data-play="short">Short scale</button></div><div data-rate="pings"></div></div>
   </section>
@@ -84,13 +84,13 @@ footer{padding-bottom:48px}
 {
   const N = SOUND_NUMBERS, $ = id => document.getElementById(id), all = q => [...document.querySelectorAll(q)];
   const PICKS = {
-    click: { name: 'Click', options: { nuts: 'Nuts on the hull', hammer: 'Hammer on steel', crack: 'Dry crack' } },
+    click: { name: 'Click', options: { nuts: 'Two light taps', hammer: 'Heavy knock', crack: 'Dry crack' } },
     ping: { name: 'Pings', options: { sea: 'With the sea\'s echo', hull: 'Hard, on the hull', peep: 'Last round\'s peep' } },
   };
-  const RATED = { pass: 'The whole pass', charges: 'The click', pings: 'The pings' };
+  const RATED = { pass: 'The whole pass', charges: 'The charges', pings: 'The pings' };
   const FEELS = ['Rattled me', 'A little', 'Left me cold'], REAL = ['Sounds real', 'Getting there', 'Still fake'];
-  const KEY = 'hunter-sounds-2';
-  let state = { picks: { click: 'nuts', ping: 'sea' }, rate: {}, notes: {} };
+  const KEY = 'hunter-sounds-3';
+  let state = { picks: { click: 'hammer', ping: 'sea' }, rate: {}, notes: {} };
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) for (const k in state) Object.assign(state[k], s[k]); } catch { /* start fresh */ }
 
   // ---- sound ----
@@ -192,7 +192,7 @@ footer{padding-bottom:48px}
 
   // ---- choices, ratings and the verdict ----
   const verdict = () => {
-    const lines = ['My verdict on the hunter\'s sounds, round two'];
+    const lines = ['My verdict on the hunter\'s sounds, round three'];
     for (const k in PICKS) lines.push(`${PICKS[k].name}: ${PICKS[k].options[state.picks[k]]}`);
     for (const k in RATED) lines.push(`${RATED[k]}: ${state.rate[k] ?? 'not rated'}${state.notes[k] ? `. ${state.notes[k]}` : ''}`);
     return lines.join('\n');

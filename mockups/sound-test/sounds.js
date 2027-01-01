@@ -205,25 +205,28 @@ globalThis.makeSounds = (ctx, N, out) => {
   const C = N.charge;
   const gapFor = near => mix(C.gapFar, C.gapNone, clamp(near / C.gapGoneAt));
   const built = new Map();
-  const CLICKS = { // near: 0 far, 1 close. Each grows heavier as he closes
+  // HARRY'S CALL: nothing in a charge may ring or tinkle ("sounds like a xylophone").
+  // So every part is made of noise, plus thumps too low to hear as notes. Water
+  // against the plating deadens a hull, which is why a thud is right and a chime isn't.
+  const CLICKS = { // n: 0 far, 1 close. Each grows heavier as he closes
     nuts(d, n, seed) { // SOURCE: Salmon, "two small nuts had been dropped" on the hull
-      const blow = { from: mix(520, 210, n), to: 7500, modes: 70, long: mix(0.035, 0.09, n), touch: mix(0.00018, 0.0005, n) };
-      addStruckSteel(d, 0, seed, { ...blow, loud: mix(1.1, 1.3, n) });
-      if (n < 0.7) addStruckSteel(d, 0.085, seed + 1, { ...blow, from: blow.from * 1.15, loud: 0.7 * (1 - n) });
+      const tap = { rise: 0.0005, decay: mix(0.005, 0.014, n), from: mix(2600, 3600, n), to: 500, low: 260 };
+      addNoise(d, 0, seed, { ...tap, loud: 1 }); addTone(d, 0, 165, 0.012, 0.5);
+      if (n < 0.7) { addNoise(d, 0.085, seed + 1, { ...tap, loud: 0.65 * (1 - n) }); addTone(d, 0.085, 150, 0.01, 0.3 * (1 - n)); }
     },
     hammer(d, n, seed) { // SOURCE: "a child playing with a toy hammer", up to a "hard metallic" blow
-      addStruckSteel(d, 0, seed, { from: mix(230, 120, n), to: 5200, modes: 80, long: mix(0.08, 0.2, n), touch: mix(0.0006, 0.0009, n), loud: mix(1.1, 1.3, n) });
+      addNoise(d, 0, seed, { rise: 0.0008, decay: mix(0.014, 0.035, n), from: mix(1500, 3200, n), to: 260, low: 110, loud: 1 });
+      addTone(d, 0, 105, 0.035, 1, 1.5);
     },
-    crack(d, n, seed) { // the pressure front itself: a dry snap with almost no ring
-      addNoise(d, 0, seed, { rise: 0.0003, decay: mix(0.0035, 0.008, n), from: 9000, to: 1500, low: 250, loud: mix(1.6, 2, n) });
-      addStruckSteel(d, 0.0008, seed + 1, { from: 150, to: 2600, modes: 50, long: mix(0.02, 0.05, n), touch: 0.0004, loud: 0.5 });
+    crack(d, n, seed) { // the pressure front itself: a dry snap
+      addNoise(d, 0, seed, { rise: 0.0003, decay: mix(0.0035, 0.008, n), from: 9000, to: 1200, low: 250, loud: 1 });
+      addTone(d, 0, 120, 0.015, 0.35);
     },
   };
-  const chargeSound = (near, click = 'nuts') => {
+  const chargeSound = (near, click = 'hammer') => {
     const n = clamp(Math.round(near * 20) / 20), key = click + n.toFixed(2);
     if (!built.has(key)) built.set(key, draw(n < C.waterFrom ? 5.5 : 9, d => {
       const gap = gapFor(n), seed = 100 + Math.round(n * 20) * 7;
-      if (n > 0.6) addHullRing(d, 0, seed + 1, 0.16 * n, mix(0.15, 0.7, n));
       // the boom: far off it swells and rolls, close in it hits
       const waves = n >= C.threeWavesFrom ? C.waves : [0];
       waves.forEach((w, i) => {
@@ -231,11 +234,11 @@ globalThis.makeSounds = (ctx, N, out) => {
         addNoise(d, at, seed + 2 + i, { rise, decay: mix(0.75, 0.38, n), from: mix(480, 5200, n ** 2), to: mix(90, 130, n), loud: mix(1.7, 2.1, n) * big });
         addNoise(d, at, seed + 6 + i, { rise, decay: mix(1.1, 0.8, n), from: 210, to: 70, loud: 1.5 * big });
         addTone(d, at, mix(58, 47, n), mix(0.5, 0.42, n), big * n, 1.9); addTone(d, at, 118, 0.2, 0.8 * big * n, 1.8);
-        if (n > 0.6) addHullRing(d, at, seed + 10 + i, 0.3 * (n - 0.5) * big, 0.9);
+        if (n > 0.6) addNoise(d, at + 0.05, seed + 10 + i, { rise: 0.12, decay: 0.7, from: 330, to: 110, low: 60, loud: 0.9 * (n - 0.5) * big }); // the hull groans
       });
-      if (n > 0.7) { // loose gear and gauge glass
+      if (n > 0.7) { // loose gear and deck plates: dull knocks, thinning out
         const r = dice(seed + 20);
-        for (let k = 0; k < 26 * n; k++) addTone(d, gap + 0.15 + r() ** 2 * 1.9, 1100 + r() * 4200, 0.01 + r() * 0.05, 0.16 * r() * n);
+        for (let k = 0; k < 20 * n; k++) addNoise(d, gap + 0.2 + r() ** 2 * 1.9, seed + 40 + k, { rise: 0.001, decay: 0.01 + r() * 0.035, from: 450 + r() * 900, to: 200, low: 120, loud: (0.1 + 0.3 * r()) * n });
       }
       for (let i = 0; i < d.length; i++) d[i] = Math.tanh(d[i] * mix(0.9, 1.9, n)); // overload, as the ear does
       const click1 = new Float32Array(rate); CLICKS[click](click1, n, seed); // kept out of the overload, so it stays clean
@@ -253,7 +256,7 @@ globalThis.makeSounds = (ctx, N, out) => {
   const charge = (at, near, click) => play(chargeSound(near, click), at, sweep(C.loudFar, C.loudNear, clamp(near)), mix(0.5, 0.35, near), chargeBus);
 
   // ---- one whole pass ----
-  const pass = (at, { fans: how = 'cut', ping: kind = 'sea', screws: turnKind = 'swish', click = 'nuts', real = false } = {}) => {
+  const pass = (at, { fans: how = 'cut', ping: kind = 'sea', screws: turnKind = 'swish', click = 'hammer', real = false } = {}) => {
     const P = N.pass, moments = [], note = (t, text) => moments.push({ at: t, text });
     const nearAt = t => { const s = P.screws; let i = 1; while (i < s.length - 1 && s[i][0] < t) i++; return mix(s[i - 1][1], s[i][1], clamp((t - s[i - 1][0]) / (s[i][0] - s[i - 1][0]))); };
     const first = P.splashes[0] + (real ? P.sinkReal : P.sinkShort), last = first + P.charges.at(-1)[0];
