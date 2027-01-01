@@ -45,9 +45,9 @@ From the patrol reports of Drum (first eight patrols) [1], Wahoo's fifth [2] and
 | Going deeper | 1.5 to 2 feet a second once under [7] | A general figure for Axis boats, not ours |
 | Our own check | Drum went from 64 feet to about 295 in no more than 6.5 minutes [1] | Patrol report, worked out by Claude |
 | Dive from the surface | 45 to 50 seconds early in the war, 30 to 35 later [8] | Wikipedia |
-| Speeding up and slowing down | Not found | **Ask Harry** |
+| Speeding up | A ramp of a few seconds | Harry, 1 Jan 2027. No wartime figure found |
 
-**What she can do in the blind minute** before his charges go off (the going-deep paper explains it). Claude's estimate. The circle is 450 yards at 6 knots [6]. How much it changes is borrowed from a German Type VIIC, listed at 180 to 280 meters submerged "depending on speed" [9]. The source doesn't say which end is which. Claude assumes slower means tighter, so **Harry should check the direction**:
+**What she can do in the blind minute** before his charges go off (the going-deep paper explains it). Claude's estimate. The circle is 450 yards at 6 knots [6]. How much it changes is borrowed from a German Type VIIC, listed at 180 to 280 meters submerged "depending on speed" [9]. The source doesn't say which end is which, but Harry confirmed that the circle is tighter when slow, and that these times sound right (1 Jan 2027). **This is the realistic table:**
 
 | Speed | Circle across | Turns in 60 seconds | 20° turn | 90° turn | 180° turn |
 | --- | --- | --- | --- | --- | --- |
@@ -58,23 +58,29 @@ From the patrol reports of Drum (first eight patrols) [1], Wahoo's fifth [2] and
 
 These leave out the few seconds before the rudder bites.
 
+**For the game, Harry suggested turning about 20% faster,** so it's easier to play. Claude read that as 20% more degrees per second at the same speed, which also makes the circle a sixth smaller:
+
+| Speed | Circle across | Degrees a second | 20° turn | 90° turn | 180° turn |
+| --- | --- | --- | --- | --- | --- |
+| 2 knots | 240 yards | 0.53 | 35 seconds | 2.8 minutes | 5.6 minutes |
+| 4 knots | 315 yards | 0.81 | 25 seconds | 1.8 minutes | 3.7 minutes |
+| 6 knots | 375 yards | 1.03 | 20 seconds | 1.5 minutes | 2.9 minutes |
+| 8 knots | 410 yards | 1.26 | 15 seconds | 1.2 minutes | 2.4 minutes |
+
+**Speeding up (Harry's call, 1 Jan 2027):** a ramp that takes only a few seconds. The game now takes 75 seconds from 2 to 8 knots. Claude's rough estimate from the boat's weight and motor power is 20 to 30 seconds from 2 to 6 knots, and 35 to 60 to reach 8. So a few seconds fits the screws and their noise better than the whole boat. Build it Harry's way, and lengthen it only if last-second dodges prove too easy in testing.
+
 She can also change depth by about 90 to 120 feet in that minute. **So depth is the quicker escape when creeping, and turning needs speed first.**
 
 **In the game now,** she turns 0.7° a second at any speed. That is about right at 4 knots, well over one and a half times too fast at 2, and too slow at 8 (commit ab07877).
 
 ## What it could become (proposals)
 
-1. **Turning depends on speed (Harry's call).** Small. Both the rate and the radius change, as in the table. Do this first in milestone 2, because it makes speed a real choice in the escape. It would also make the milestone 1 approach slower to line up at creeping speed, so that needs a fresh simulation run.
+1. **Turning depends on speed (Harry's call).** Small. Both the rate and the radius change, as in the game table above. Do this first in milestone 2, because it makes speed a real choice in the escape. It would also make the milestone 1 approach slower to line up at creeping speed, so that needs a fresh simulation run.
 2. **Three kinds of hunter.** Medium. A listener, who stops and drops a few. A pinger, who keeps hold of you longer. A rusher, who charges the periscope at once. The player works out which one from sound. This uses one set of rules with different numbers, not smarter AI.
 3. **Two or three passes, then he starts to lose you.** Small. First charges 3 to 7 minutes after firing, in groups of 2 to 9.
 4. **He sometimes leaves early, or comes back.** Small. It keeps the quiet tense: is he gone, or listening?
 
 **Where I'd bend history.** Real hunts ran around 40 minutes from first charge to last, with long empty gaps. Harry wants real time, and a whole attack should take 8 to 15 minutes of play. So I'd keep the real order of events and shorten the gaps. **The strongest case against:** the waiting was the worst part for the crews, and cutting it loses something true. One long silence per escape could keep it.
-
-## Questions only Harry can answer
-
-1. How quickly does a boat answer when you ring up more speed from a creep: seconds, or a minute or more?
-2. Does the turning table feel right? He has handled a boat, though a very different one.
 
 ## Not found, or weak
 
