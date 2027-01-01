@@ -1,6 +1,6 @@
 # Milestone 2 plan: the escape
 
-**Status:** Harry gave the go for milestone 2 on 1 Jan 2027, played step 1 the same day, and then asked to rethink the hunt before step 2. He chose **the attack in reverse** (below). A playable sketch of it is in `mockups/hunt-reversed/` and waits for his verdict. Step 2 isn't built into the game until he accepts it. Points marked as proposals are still open to change. [MILESTONES.md](MILESTONES.md) has the short version.
+**Status:** Harry gave the go for milestone 2 on 1 Jan 2027, played step 1 the same day, and then asked to rethink the hunt before step 2. He chose **the attack in reverse** (below). A playable sketch of the whole attack, with the scope and controls he approved, is in `mockups/whole-attack/` and waits for his verdict. Step 2 isn't built into the game until he accepts it. Points marked as proposals are still open to change. [MILESTONES.md](MILESTONES.md) has the short version.
 
 **Goal:** make firing have a cost. Harry should be more worried about the escort than he is now. Today the escort can't hurt him: if he reaches you, the attack just ends.
 
@@ -23,6 +23,9 @@
 - **The layer.** Layers aren't everywhere. In milestone 2 each attack has a sharp one, a weak one or none, at a depth you don't know. It blocks sound both ways, so you still hear him, but less sharply. The diving officer can tell you the odds.
 - **Depth charges and damage must be interesting to live through,** and being shot at with guns is part of this.
 - **One set of controls on the right, always.** The scope, the plot and a new ballast view (the boat from the side) swap beside them, and all three are open through the whole attack, not tied to a phase.
+- **The same tools for attack and escape.** "It shouldn't feel disjointed and the captain should have the same tools for both attack and escape." So there is no separate escape mode: you plot the escort with the calls you use on the target.
+- **Coming to scope depth in a heavy swell takes speed.** More speed leaves more wake and noise; too little, and she may break the surface. There is no penalty for simply coming up fast.
+- **The ballast view isn't approved.** Harry wants it better looking, set in water instead of on paper, and depth driven by speed, pumping and air, not by a choice of boxes. It's being redesigned separately.
 - **"Until dark" moves out of milestone 2** to make room for the layer.
 
 ## Build order

@@ -1,0 +1,106 @@
+/* A white chart under lamp light, in a dark steel control room. */
+:root{color-scheme:dark;--paper:#e9ece8;--pencil:#23292b;--steel:#20282b;--steel2:#2c3639;--line:#566366;--ink:#e6e9e6;--dim:#a5b0ae;--go:#d8b13c;--red:#c4432f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--steel);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,label,button,legend,dt{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+h1{font-size:30px;line-height:1.05;margin:0;font-weight:700}
+h2{font-size:24px;line-height:1.1;margin:0 0 6px;font-weight:700}
+p{margin:0}
+#game{display:grid;grid-template-columns:minmax(0,1fr) 372px;height:100vh;height:100dvh;min-height:600px}
+#board{position:relative;background:var(--paper);overflow:hidden}
+#plot{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#zoom{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
+#zoom button{background:#f4f6f3;color:var(--pencil);border-color:#879391;min-width:44px;padding:0 10px}
+#banner{position:absolute;top:0;left:0;right:0;background:var(--red);color:#fff;font:600 21px/1.25 "Barlow Condensed",sans-serif;padding:6px 8px 6px 16px;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#banner button{background:#fff;color:#8a2314;border-color:#fff}
+#scope{flex:1;width:100%;min-height:0;touch-action:none;cursor:ew-resize}
+#panel{display:flex;flex-direction:column;gap:12px;padding:14px 16px;overflow-y:auto;border-left:1px solid #000}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#clock{color:var(--dim);text-align:right}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}
+dl div{background:var(--steel2);border:1px solid var(--line);padding:6px 8px}
+dt{font-size:14px;color:var(--dim)}dd{margin:0;font:700 17px/1.35 "Courier Prime",monospace;white-space:nowrap}#boat{grid-template-columns:repeat(3,minmax(0,1fr)) 104px}#boat div:last-child dd{font-size:16px;letter-spacing:-.3px}
+#solution{border:1px solid var(--line);border-left-width:5px;background:var(--steel2);padding:8px 10px;font-weight:500}
+section:not(#board){display:flex;flex-direction:column;gap:8px}
+label,legend{display:flex;justify-content:space-between;font-size:17px;font-weight:600;padding:0;width:100%}
+output{color:var(--go);font:700 18px/1.3 "Courier Prime",monospace}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--go)}
+.nudge{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center}
+.nudge button{padding:0}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
+button{min-height:44px;border:1px solid #5b696b;background:var(--steel2);color:var(--ink);font-size:18px;font-weight:600;padding:0 14px;cursor:pointer;border-radius:2px;white-space:nowrap}
+button:hover{filter:brightness(1.12)}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.42;cursor:not-allowed;filter:none}
+.go{background:var(--go);border-color:var(--go);color:#1b1a12}
+.danger{background:var(--red);border-color:var(--red);color:#fff;font-size:22px;min-height:52px}
+.wide{width:100%}.quiet{background:none;color:var(--dim)}
+kbd{font:500 13px Barlow,sans-serif;border:1px solid currentColor;padding:0 5px;border-radius:3px;opacity:.7;margin-left:4px}
+.hint,#card,#marked{color:var(--dim);font-size:14px}
+#aobBox{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}
+#aob{width:120px;height:120px;background:var(--paper);touch-action:none;cursor:grab}
+fieldset{border:0;margin:0;padding:0;display:flex;gap:6px;flex-wrap:wrap}
+fieldset button{flex:1;padding:0 6px;min-width:44px}fieldset button[aria-pressed=true]{background:var(--ink);color:var(--steel)}
+#shotFacts{grid-template-columns:1fr 1fr}
+.quiet{border-color:#5b696b}
+header{align-items:center}#pause{min-height:36px;font-size:16px;padding:0 10px}#clock{margin-left:auto;font-variant-numeric:tabular-nums}
+#pace{font-weight:600;font-size:15px;margin-top:-6px;color:var(--go)}
+#layers{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:3px}
+#layers button{min-height:32px;font:600 15px Barlow,sans-serif;background:#f4f6f3;color:var(--pencil);border-color:#879391;display:flex;align-items:center;gap:8px;padding:0 10px;text-align:left}
+#layers button[aria-pressed=false]{opacity:.5;text-decoration:line-through}
+#layers i{width:22px;border-top:3px solid}
+#callMenu{position:absolute;z-index:4;background:#f7f9f6;color:var(--pencil);border:2px solid var(--pencil);padding:10px;display:grid;gap:6px;width:230px;font-weight:500}
+#callMenu button{background:var(--pencil);color:#fff}#callMenu .quiet{background:none;color:var(--pencil)}
+#scopeView,#fishBar{color:#e6e8e1}#fishBar{position:absolute;right:12px;top:12px;z-index:3;background:#161c1df2;padding:8px 14px;text-align:right;display:grid}
+#fishTime{font:700 54px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}#fishText{font-size:14px;color:#c6cdca}
+.alarm #fishBar,.alarm #layers{top:68px}
+#paused{position:absolute;inset:0;background:var(--steel);z-index:5;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font-size:20px}
+#spreadView{width:100%;height:92px;background:var(--paper)}
+#covers{font-size:15px}
+#range{width:100%;height:78px;border:1px solid var(--ink);touch-action:none;cursor:ew-resize}#nudges{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#nudges button{min-height:38px;padding:0}
+.lab{display:flex;justify-content:space-between;font:600 17px "Barlow Condensed",sans-serif}.two{display:grid;grid-template-columns:1fr 1fr}.two button{padding:0 6px}
+#call{min-height:46px;font:17px/1.35 "Courier Prime",monospace;text-align:center;max-width:60ch}
+.row:has(>[hidden]:only-child){display:none}#newLeg[aria-pressed=true]{background:var(--ink);color:var(--steel)}.hinted{border-color:var(--go);color:var(--go)}
+#helm{margin-top:-4px;min-height:20px}#depth button{flex:1 1 auto;padding:0 4px;font-size:16px}#depth legend{margin-bottom:4px}
+#fireWhy{min-height:24px;font-weight:500}
+#log{font:15px/1.4 "Courier Prime",Courier,monospace;border-top:1px solid var(--line);padding-top:10px;gap:7px}
+#log p:not(:nth-child(-n+3)){color:var(--dim)}
+#log b{color:var(--go);font-weight:700}#log .new{animation:new .8s}
+@keyframes new{from{background:#d8b13c55}}
+dialog{background:var(--steel);color:var(--ink);border:1px solid #5b696b;padding:22px;width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto}
+dialog::backdrop{background:#000a}
+dialog[open]{display:flex;flex-direction:column;gap:12px}
+#intro{max-width:620px}#intro ul{margin:0;padding-left:20px;display:grid;gap:8px}
+#result{font-size:36px;margin:0}#why{font-size:18px}
+#replay{width:100%;height:340px;background:var(--paper);flex:none}
+#legend{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px}
+#legend span::before{content:"";display:inline-block;width:20px;height:0;border-top:3px solid;margin-right:6px;vertical-align:middle}
+.yours::before{border-color:#a57cc9!important;border-top-style:dashed!important}.his::before{border-color:#d2563f!important}.boat::before{border-color:#e6e8e1!important}.esc::before{border-color:#b08a3e!important;border-top-style:dotted!important}
+table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}
+#truth h3{font:600 18px "Barlow Condensed",sans-serif;margin:0 0 2px}
+#after .row{position:sticky;bottom:-22px;background:var(--steel);padding:10px 0;margin-bottom:-10px}
+textarea{width:100%;height:120px;font:14px "Courier Prime",monospace}
+
+/* One screen: three views on the left, one set of controls on the right. */
+#game{overflow:hidden}#board{background:#0a0c0c}#plotView,#ballastView{position:absolute;inset:0}#ballastView{display:flex;flex-direction:column}#ballast{flex:1;width:100%;min-height:0}#lamp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#scopeView{position:absolute;inset:0;background:#040606;z-index:2}#scope{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none;cursor:ew-resize}
+#look{position:absolute;left:12px;top:10px;display:grid;font-weight:600;text-shadow:0 1px 3px #000,0 0 8px #000;pointer-events:none}#sec{font:700 46px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+#call{position:absolute;left:50%;bottom:14px;translate:-50%;min-height:0;width:max-content;max-width:min(60ch,calc(100% - 24px));background:#12181ae6;padding:5px 12px}#call:empty{display:none}
+#tabs{position:absolute;left:50%;top:10px;translate:-50%;z-index:1;display:flex}#tabs button{background:#f4f6f3;color:#23292b;border-color:#879391;min-width:104px}#tabs button[aria-pressed=true]{background:#23292b;color:#f4f6f3}#tabs .wants::after{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--red);margin-left:8px}
+#layers,#zoom{z-index:1}#layers button{min-height:30px}
+#acts{background:var(--steel);display:grid;grid-template-columns:1fr 1.25fr;gap:8px 20px;padding:10px 14px;border-top:1px solid #000}#acts h2{font-size:18px;margin-bottom:4px}#acts button{padding:0 4px;font-size:17px}#acts p{font-size:15px;line-height:1.3}#acts .costs p{font-size:14px;color:var(--dim);margin-top:4px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#boatState{color:var(--dim);margin-top:4px!important}#acts [aria-pressed=true]{background:var(--ink);color:var(--steel)}#trimSays button{display:block;margin-top:5px;min-height:36px;padding:0 12px!important}
+#panel{position:relative;gap:7px;padding:8px 14px;overflow:hidden auto}header{gap:6px}#clock{margin:0 auto 0 0;color:var(--ink);font:700 20px "Courier Prime",monospace}header button{min-height:34px!important;font-size:16px;padding:0 10px}
+dl{gap:5px}dl div{padding:3px 7px}#boat,#shotFacts{grid-template-columns:repeat(4,1fr)}#shotFacts{grid-template-columns:1fr 1fr}dd{font-size:16px}#boat div:last-child dd{font-size:15px}
+#panel>section{flex:1;gap:7px;min-height:0}.grp{display:grid;gap:5px;border-top:1px solid var(--line);padding-top:6px}.five{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#orders button,.five button{min-height:36px;padding:0 3px;font-size:16px}.five button[aria-pressed=true],#who button[aria-pressed=true],#silent[aria-pressed=true],#sheet button[aria-pressed=true]{background:var(--ink);color:var(--steel)}.five .asked{border-color:var(--go);box-shadow:inset 0 0 0 1px var(--go)}
+#orders button.hinted{border-color:var(--go);color:var(--go)}label small{font:400 14px Barlow,sans-serif;color:var(--dim);margin-left:6px}#layer:empty{display:none}#layer{font-size:14.5px;line-height:1.3}
+#panel #log{flex:1;min-height:96px;overflow-y:auto;display:block;padding-top:7px}#log p{margin-bottom:6px;line-height:1.32}#solution{border:0;background:none;padding:0;font-size:15px;line-height:1.3;color:var(--dim)}
+.foot{margin-top:auto;padding-right:92px;min-height:132px;align-content:end;display:grid;gap:6px}.two{gap:6px}.both{grid-column:1/-1}.foot .two button{font-size:16px;padding:0 3px;white-space:nowrap}#estimate{gap:7px}#estimate kbd{margin-left:2px}
+#gear{position:absolute;right:14px;bottom:8px;z-index:3;display:grid;justify-items:center;font:600 16px/1.2 "Barlow Condensed",sans-serif}#lever{width:80px;height:118px;image-rendering:pixelated;touch-action:none;cursor:grab}.deep:not(.up) #lever{opacity:.4;cursor:not-allowed}
+.bet::before{border-top-color:#d2563f!important;border-top-style:dashed!important}#firing h2{font-size:20px;margin:0}#firing{gap:6px!important}#spreadView{height:84px}.ballast #fishBar{top:110px}
+@media(max-height:690px){#panel{padding-top:5px}#panel #log{min-height:60px}}
+@media(max-width:1100px) and (min-width:861px){#tabs{left:auto;right:12px;translate:none}#fishBar{top:64px}}
+@media(max-width:860px){#game{grid-template-columns:minmax(0,1fr);height:auto;overflow:visible}#board{height:60vh;min-height:400px}#panel{border:0;overflow:visible}#panel #log{max-height:180px}#tabs{left:auto;right:8px;translate:none}#tabs button{min-width:0}#ballastView #acts{grid-template-columns:1fr;gap:6px;padding:8px 10px}#acts .costs{display:none}#layers button{min-height:28px;font-size:13px;padding:0 6px}#fishBar{top:60px}.ballast #board{height:640px}#estimate{min-height:600px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#layers{top:auto!important;bottom:66px}output{white-space:nowrap}
+.lab label{width:auto}
