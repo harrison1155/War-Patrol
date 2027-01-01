@@ -47,7 +47,7 @@ From the patrol reports of Drum (first eight patrols) [1], Wahoo's fifth [2] and
 | Dive from the surface | 45 to 50 seconds early in the war, 30 to 35 later [8] | Wikipedia |
 | Speeding up and slowing down | Not found | **Ask Harry** |
 
-**What she can do in the blind minute** before his charges go off (the going-deep paper explains it). Claude's estimate. The circle is 450 yards at 6 knots [6]. Its growth with speed follows the German Type VIIC, which turned in about 180 meters at its slowest and 280 at its fastest [9]:
+**What she can do in the blind minute** before his charges go off (the going-deep paper explains it). Claude's estimate. The circle is 450 yards at 6 knots [6]. How much it changes is borrowed from a German Type VIIC, listed at 180 to 280 meters submerged "depending on speed" [9]. The source doesn't say which end is which. Claude assumes slower means tighter, so **Harry should check the direction**:
 
 | Speed | Circle across | Turns in 60 seconds | 20° turn | 90° turn | 180° turn |
 | --- | --- | --- | --- | --- | --- |
