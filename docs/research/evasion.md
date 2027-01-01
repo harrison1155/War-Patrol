@@ -1,6 +1,6 @@
 # Going deep: how boats really evaded, and what it means for milestone 2
 
-**Status:** research and proposals, 31 Dec 2026. Nothing here is decided except lines marked "Harry's call". No game code. It feeds milestone 2 ("the escape") in [MILESTONES.md](../MILESTONES.md) and changes nothing in milestone 1.
+**Status:** research and proposals, 31 Dec 2026. Nothing here is decided except what is marked as Harry's call or agreed by him. The build order and target numbers are still proposals. No game code. It feeds milestone 2 ("the escape") in [MILESTONES.md](../MILESTONES.md) and changes nothing in milestone 1.
 
 **Harry's call (31 Dec 2026):** going deep has to make the captain think about the best direction to evade, how much battery is left, and what speed to use. Later that evening he added:
 
@@ -121,7 +121,7 @@ So the hour you attack and the charge you carry become one decision. Firing at 1
 
 **Harry's expectation (1 Jan 2027):** captains in the game will lean toward chasing and being aggressive.
 
-**What that changes (proposal):** chase or charge is then a weak choice, because most players will always chase. So chasing should be the normal, often right thing to do, in line with "don't polish the cannonball". It creates a debt, and the real decision comes at contact: attack now on a thin battery, or trail him and attack nearer dark. To check in testing: if over about 80% of players pick the same answer at contact, the tradeoff isn't working.
+**What that changes (Harry agreed, 1 Jan 2027: "sounds right"):** chasing is free to choose, and the battery bill comes due at the attack. Chase or charge is then a weak choice, because most players will always chase. So chasing should be the normal, often right thing to do, in line with "don't polish the cannonball". It creates a debt, and the real decision comes at contact: attack now on a thin battery, or trail him and attack nearer dark. To check in testing: if over about 80% of players pick the same answer at contact, the tradeoff isn't working.
 
 **Size: small to medium** for the rule and the jump. The nightly charging choice belongs to the map (milestone 5). Until then, milestone 2 can start each attack with a set charge and hour.
 
