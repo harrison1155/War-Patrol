@@ -1,13 +1,13 @@
 # What escorts did after a shot, and how the boat handled
 
-**Status:** research and proposals, 1 Jan 2027. Nothing here is decided, and there is no game code. It feeds milestone 2 (the escape) and builds on the going-deep paper (`evasion.md`, [PR 8](https://github.com/harrison1155/war-patrol/pull/8)).
+**Status:** research and proposals, 1 Jan 2027. **Harry's call (1 Jan 2027): turning must depend on speed.** Small turns are fairly quick, a 180° turn at slow speed takes a long time, and the radius changes with speed too. The rest is proposal. No game code. It feeds milestone 2 (the escape) and builds on the going-deep paper (`evasion.md`, [PR 8](https://github.com/harrison1155/war-patrol/pull/8)).
 
 ## The short version
 
 1. **He came fast.** The middle case is a first depth charge 7 minutes after firing.
 2. **He didn't drop many.** The middle case is 11 charges in all. Passes came anywhere from 1 to 30 minutes apart.
 3. **Escorts hunted differently.** Some never pinged and only listened. One pair only pinged. So "what kind of hunter is this?" is a fair question to put to the player.
-4. **A creeping boat can't dodge.** At 2 knots she turns about 17° in a minute. At 6 knots, about 50°. To get out of the way she has to speed up, and speed is noise.
+4. **A creeping boat can't dodge.** At 2 knots she turns about 25° in a minute. At 6 knots, about 50°. To get out of the way she has to speed up, and speed is noise.
 5. **The game turns her equally fast at any speed.** That should change before milestone 2, because it removes that choice.
 
 ## After the shot
@@ -47,22 +47,24 @@ From the patrol reports of Drum (first eight patrols) [1], Wahoo's fifth [2] and
 | Dive from the surface | 45 to 50 seconds early in the war, 30 to 35 later [8] | Wikipedia |
 | Speeding up and slowing down | Not found | **Ask Harry** |
 
-**What she can do in the blind minute** before his charges go off (the going-deep paper explains it). Claude's arithmetic, assuming a 450 yard circle at every speed:
+**What she can do in the blind minute** before his charges go off (the going-deep paper explains it). Claude's estimate. The circle is 450 yards at 6 knots [6]. Its growth with speed follows the German Type VIIC, which turned in about 180 meters at its slowest and 280 at its fastest [9]:
 
-| Speed | Turns in 60 seconds | Time to turn 90° |
-| --- | --- | --- |
-| 2 knots | 17° | 5 minutes |
-| 4 knots | 34° | 2.6 minutes |
-| 6 knots | 52° | 1.7 minutes |
-| 8 knots | 69° | 1.3 minutes |
+| Speed | Circle across | Turns in 60 seconds | 20° turn | 90° turn | 180° turn |
+| --- | --- | --- | --- | --- | --- |
+| 2 knots | 290 yards | 27° | 45 seconds | 3.4 minutes | 6.7 minutes |
+| 4 knots | 380 yards | 41° | 30 seconds | 2.2 minutes | 4.4 minutes |
+| 6 knots | 450 yards | 52° | 25 seconds | 1.7 minutes | 3.5 minutes |
+| 8 knots | 490 yards | 63° | 20 seconds | 1.4 minutes | 2.8 minutes |
+
+These leave out the few seconds before the rudder bites.
 
 She can also change depth by about 90 to 120 feet in that minute. **So depth is the quicker escape when creeping, and turning needs speed first.**
 
-**In the game now,** she turns 0.7° a second at any speed. That is about right at 5 knots, more than twice too fast at 2, and too slow at 8 (commit ab07877).
+**In the game now,** she turns 0.7° a second at any speed. That is about right at 4 knots, well over one and a half times too fast at 2, and too slow at 8 (commit ab07877).
 
 ## What it could become (proposals)
 
-1. **Turning depends on speed.** Small. Do this first, because it makes speed a real choice in the escape. It would also make the milestone 1 approach slower to line up at creeping speed, so that needs a fresh simulation run.
+1. **Turning depends on speed (Harry's call).** Small. Both the rate and the radius change, as in the table. Do this first in milestone 2, because it makes speed a real choice in the escape. It would also make the milestone 1 approach slower to line up at creeping speed, so that needs a fresh simulation run.
 2. **Three kinds of hunter.** Medium. A listener, who stops and drops a few. A pinger, who keeps hold of you longer. A rusher, who charges the periscope at once. The player works out which one from sound. This uses one set of rules with different numbers, not smarter AI.
 3. **Two or three passes, then he starts to lose you.** Small. First charges 3 to 7 minutes after firing, in groups of 2 to 9.
 4. **He sometimes leaves early, or comes back.** Small. It keeps the quiet tense: is he gone, or listening?
@@ -90,5 +92,6 @@ She can also change depth by about 90 to 120 feet in that minute. **So depth is 
 6. [Subsim forum, quoting Norman Friedman](https://www.subsim.com/radioroom/archive/index.php/t-221290.html?login=1).
 7. [Axis Submarine Manual, ONI 220-M](https://www.ibiblio.org/hyperwar/USN/ref/AxisSubs/index.html), questions 10 and 18.
 8. [Gato class (Wikipedia)](https://en.wikipedia.org/wiki/Gato-class_submarine).
+9. [Hobby project notes citing uboatarchive.net](https://github.com/thegreystone/searobots/blob/master/docs/physics-research.md) (secondhand).
 
 Read through a tool that quotes short passages and summarizes the rest. Check exact wording before using any of it in the game.
