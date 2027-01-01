@@ -73,7 +73,7 @@ A second escort, aircraft, fires, jammed planes, wounds, the bottom, and surfaci
 **On the later list (Harry, 1 Jan 2027):**
 - **Until dark:** one jump to nightfall, paid for in battery.
 - **The layer on the patrol map:** region and season set the odds. Harry likes this one.
-- **The temperature instrument.** The submarine version dates from 1942, and the first patrol report found praising it is Herring's, June 1943 ([Naval Submarine League](https://archive.navalsubleague.org/?p=1648)). When each boat got one isn't known. So patrol 1 shows none, and the crew notices a layer because colder, denser water makes the boat ride lighter.
+- **The temperature instrument.** The submarine version dates from 1942, and the earliest use found is Wahoo's, off Honshu in May 1943, a month before Herring's report praising it ([Naval Submarine League](https://archive.navalsubleague.org/?p=1648)). When each boat got one isn't known. So patrol 1 shows none, and the crew notices a layer because colder, denser water makes the boat ride lighter.
 
 ## Target numbers
 

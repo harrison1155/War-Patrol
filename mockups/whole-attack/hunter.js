@@ -9,18 +9,19 @@ globalThis.HUNTER = {
   silent: { noise: .75, plug: .5, top: 3 }, // rigged for silent running: quieter, slower repairs, no pump. GUESS
   // How far off he can hear you when he has stopped to listen. SOURCE: 2,000 meters or more (escorts-and-handling.md). Shape is a GUESS.
   heardAt: [[0, 250], [2, 380], [3, 640], [4, 1100], [5, 1600], [6, 2100], [8, 2800], [20, 3200]],
-  quieter: [[64, 1], [100, .94], [200, .8], [300, .68], [420, .62]], // deeper water presses on the screws, so the same speed is quieter. GUESS at how much
+  quieter: [[64, 1], [100, .85], [200, .65], [300, .54], [420, .47]], // deeper water presses on the screws, so the same speed is quieter. Worked out from physics, no wartime figure found (research/guns-sonar-layers.md)
   // HARRY'S CALLS: layers aren't everywhere, you don't know the depth, they dull both sides,
   // and the diving officer gives you the odds. All numbers here are GUESSES.
   layer: {
-    odds: { sharp: .4, weak: .3, none: .3 }, depth: [130, 270],   // feet
+    odds: { sharp: .2, weak: .35, none: .45 }, depth: [85, 155],  // feet. SOURCE: shallow off Japan in the warm months. The tropics run deeper, 130 to 270
+    near: 500, far: 1000,                // yards: little help when he is close, full help beyond
     ping: { sharp: .3, weak: .65 }, hear: { sharp: .6, weak: .85 }, // what gets through, both ways
     officer: .55,                        // how often the diving officer reads the water right
     light: 8,                            // colder water is denser, so she rides lighter under it
   },
   hearsWhile: { listen: 1, cast: .45, come: .2, run: .2, blind: 0, open: 0, leave: .2 }, // his own screws drown you out
   listenFor: 15, listenKnots: 4, runKnots: 18,
-  ping: { every: 3.2, far: 1500, chance: .95, endOn: .25, deep: 900, error: 38 }, // endOn: how much echo your bow or stern gives
+  ping: { every: 3.2, far: 1500, chance: .95, endOn: .25, error: 38 }, // endOn: how much echo your bow or stern gives
   losesAt: [150, .7],                    // yards, plus this much per foot of depth. SOURCE for the idea: ASW-51 ch. 11, the beam passes over a deep boat
   pattern: [[-70, 0], [-25, 22], [20, -22], [65, 0]],
   settings: [98, 197, 295], third: .5,   // SOURCE: WDR 58. 295 came later in the war, date not found
@@ -29,7 +30,9 @@ globalThis.HUNTER = {
   hurt: [[35, 48, 2], [80, 22, 1], [150, 8, 0]], again: .35, // later hits in the same run count this much, so one run can't sink a sound boat. GUESS
   // burst within feet: hull lost, leaks
   seam: .45,                             // chance a near burst opens a leak below 250 feet
-  guns: { range: 2000, every: 6.5, walk: [900, 560, 320, 190, 120, 85], hit: [0, 0, .08, .2, .35, .5] }, // yards short of you, and the chance of a hit, by salvo. GUESS. SOURCE that it happened: Rock's scope was hit by a destroyer's shell (WDR 58)
+  // Yards short of you, and the chance of a hit, by salvo. SOURCE: ships often fired at scopes, and no raised scope was found hit
+  // (research/guns-sonar-layers.md). So it is rare here: his splashes cost you the view, and he has you fixed.
+  guns: { range: 2000, every: 6.5, walk: [900, 560, 320, 190, 120, 85], hit: [0, 0, .01, .01, .02, .02] },
   leak: .2, plug: [80, 150],             // weight a second at 200 feet, seconds to plug
   pump: 1, pumpHeard: [1300, 2.5],       // weight a second; heard at yards, plus this much per foot
   air: { lifts: 32, shots: 2, bubble: .55 }, men: 12,
@@ -43,7 +46,7 @@ globalThis.Hunter = (() => {
   const on = (T, v) => { if (v <= T[0][0]) return T[0][1]; const i = T.findIndex(p => p[0] > v); if (i < 0) return T.at(-1)[1]; const [a, x] = T[i - 1], [b, y] = T[i]; return x + (y - x) * (v - a) / (b - a); };
   const relOf = S => diff(S.own.course, bearing(S.own, S.esc)); // + is to starboard
   const side = r => { const a = Math.abs(r), s = r > 0 ? 'starboard' : 'port'; return a < 20 ? 'dead ahead' : a < 70 ? `on the ${s} bow` : a < 110 ? `on the ${s} beam` : a < 160 ? `on the ${s} quarter` : 'right astern'; };
-  const isUnder = S => S.boat.water.kind !== 'none' && S.own.depth > S.boat.water.depth, through = (S, what) => isUnder(S) ? H.layer[what][S.boat.water.kind] : 1;
+  const isUnder = S => S.boat.water.kind !== 'none' && S.own.depth > S.boat.water.depth, through = (S, what, r = dist(S.own, S.esc)) => isUnder(S) ? 1 - (1 - H.layer[what][S.boat.water.kind]) * clamp((r - H.layer.near) / (H.layer.far - H.layer.near), 0, 1) : 1;
   function water(S) { // what the sea is like today, and what the diving officer makes of it
     const O = H.layer.odds, k = rand(S), kind = k < O.sharp ? 'sharp' : k < O.sharp + O.weak ? 'weak' : 'none', right = rand(S) < H.layer.officer, says = right ? (kind === 'sharp' ? 2 : kind === 'weak' ? 1 : 0) : Math.floor(rand(S) * 3);
     return { kind, depth: H.layer.depth[0] + rand(S) * (H.layer.depth[1] - H.layer.depth[0]), says, found: false };
@@ -60,7 +63,7 @@ globalThis.Hunter = (() => {
   const deaf = S => loud(S) > NUMBERS.sonar.maxOwnSpeed + .25 || S.t < S.boat.sonarOut, sternDeaf = S => loud(S) > H.sternDeafAbove;
   const hears = S => !deaf(S) && !(Math.abs(relOf(S)) > 180 - H.sternDeaf && sternDeaf(S));
   // How far off he could hear you if he stopped, and right now.
-  const noiseYards = S => Math.max(on(H.heardAt, Sim.noise(S) * on(H.quieter, S.own.depth)), S.boat.pump ? H.pumpHeard[0] + H.pumpHeard[1] * S.own.depth : 0) * through(S, 'hear') * (S.boat.silent ? H.silent.noise : 1);
+  const noiseYards = S => { const R = openYards(S); return R * through(S, 'hear', R); }, openYards = S => Math.max(on(H.heardAt, Sim.noise(S) * on(H.quieter, S.own.depth)), S.boat.pump ? H.pumpHeard[0] + H.pumpHeard[1] * S.own.depth : 0) * (S.boat.silent ? H.silent.noise : 1);
   const nowYards = S => noiseYards(S) * (S.hunt ? H.hearsWhile[S.hunt.phase] ?? 0 : H.screen);
   const losesAt = S => H.losesAt[0] + H.losesAt[1] * S.own.depth;
   const estNow = S => { const q = S.hunt.est; return go(q, q.c, q.v * KT * Math.min(90, S.t - q.t)); };
@@ -95,7 +98,7 @@ globalThis.Hunter = (() => {
     const h = S.hunt, e = S.esc, o = S.own, P = H.ping, r = dist(o, e); if (S.t - h.pingAt < P.every) return false; h.pingAt = S.t; h.events.push({ kind: 'ping', r });
     if (r > P.far || r < losesAt(S) || Math.abs(diff(e.course, bearing(e, o))) > 65) return false;
     const aspect = P.endOn + (1 - P.endOn) * Math.abs(Math.sin(diff(o.course, bearing(o, e)) * D)), look = near ? dist(estNow(S), o) < 450 ? 1 : .35 : .55;
-    if (rand(S) > P.chance * aspect * look * (1 - r / (P.far * 1.4)) * (1 - Math.max(0, o.depth - 64) / P.deep) * through(S, 'ping')) return false;
+    if (rand(S) > P.chance * aspect * look * (1 - r / (P.far * 1.4)) * through(S, 'ping')) return false;
     learn(S, P.error, h.echoes++ > 0); h.source = 'echo'; return true;
   }
   // What he believed on this run, kept for the report.
