@@ -1,5 +1,5 @@
 // One screen: every order beside the plot, and the lens filling the screen when the scope is up.
-// Throwaway sketch. Nothing attacks you, and orders only change the readouts and the plot line.
+// Throwaway sketch. The escort is a stand-in. His charges only fall when you press a test button.
 {
   const $ = i => document.getElementById(i), { norm, brg3 } = Sim, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const HOIST = 4, BREAK = .58, CLEAR = .74; // seconds to raise, as in the game; how far up the lens meets the surface, and leaves it
@@ -20,6 +20,8 @@
   }
   function hush() { if (!hoist) return; const h = hoist, a = ac.currentTime; hoist = null; for (const n of h) { n.g.gain.cancelScheduledValues(a); n.g.gain.setTargetAtTime(0, a, .07); if (n.l.frequency.value > 200) n.l.frequency.setTargetAtTime(n.l.frequency.value * .5, a, .15); n.s.stop(a + .7); } if (snd) clunk(ac, a + .02, .22); }
   function hum(up) { if (!snd) return; try { ac ??= new AudioContext(); ac.resume(); hush(); hoist = motor(ac, up); } catch { /* no sound is fine */ } }
+  // Depth charges come from the sound test Harry has heard (mockups/sound-test), not made again here.
+  let kit; const booms = () => { if (!snd) return null; try { ac ??= new AudioContext(); ac.resume(); return kit ??= makeSounds(ac, SOUND_NUMBERS, ac.destination); } catch { return null; } };
   function splash() { if (!snd || !ac) return; try { const n = noise(900, .5); const a = ac.currentTime; n.g.gain.linearRampToValueAtTime(.3, a + .08); n.g.gain.exponentialRampToValueAtTime(.001, a + 1.5); n.l.frequency.linearRampToValueAtTime(350, a + 1.4); n.s.stop(a + 1.6); } catch { /* fine */ } }
 
   // ---- what the lens sees: dark water, the surface sweeping down the glass, then drops running off
@@ -100,12 +102,12 @@
   function done(text) { marked = null; if (want) order(false); said = text; paint(); show(); }
 
   const SPEEDS = [[2, 'Creep 2'], [4, '4'], [6, '6'], [9, 'Flat out 9']], DEPTHS = [[0, 'Surface'], [60, 'Periscope'], [150, '150 ft'], [300, '300 ft']];
-  let O, said, S, who = 'target', b, view3 = 'plot', hunt, heard, lastPaint = 0, lastSonar = 0, told = '';
+  let O, said, S, who = 'target', b, view3 = 'plot', hunt, heard, run = 0, drop = null, blasts = [], lastPaint = 0, lastSonar = 0, told = '';
   function begin() {
     S = Sim.create(23); const look = (r, a) => { Sim.scopeUp(S); const m = Sim.mark(S, Sim.bearing(S.own, S.tgt)); Sim.scopeDown(S); Sim.plotLook(S, m, Sim.dist(S.own, S.tgt) * r, Sim.aobOf(S.tgt, S.own) + a); };
     S.orders.speed = 4; const p = Sim.go(S.own, S.own.course + 14, 4700); Object.assign(S.tgt, { x: p.x, y: p.y, speed: 9, zig: 0, nextZig: 1e9 }); S.tgt.base = S.tgt.course = norm(Sim.bearing(p, S.own) - 48); S.sonar = []; look(1.08, 6); for (let i = 0; i < 2; i++) { for (let j = 0; j < 150 && S.phase === 'live'; j++) { S.alarm = null; Sim.step(S, 1); } look(1 - i * .03, -3); } S.alarm = null; S.sonar = [];
     const q = Sim.go(S.own, S.own.course + 60, 2600); Object.assign(S.esc, { x: q.x, y: q.y, course: S.tgt.course, speed: 9 });
-    O = { course: Math.round(S.own.course), speed: 4, depth: 60, silent: false }; b = Ballast.create(); hunt = { on: false, mode: 'away', t: 0 }; heard = 0; marked = null; if (want) order(false); lastSonar = -9;
+    O = { course: Math.round(S.own.course), speed: 4, depth: 60, silent: false }; b = Ballast.create(); hunt = { on: false, mode: 'away', t: 0 }; heard = 0; drop = null; blasts = []; marked = null; if (want) order(false); lastSonar = -9;
     who = 'target'; called = 5000; $('angle').value = 0; aimScope(); brg = norm(ship.tgtBrg - 2); said = ['XO', 'On the track, Captain.']; paint();
   }
   function aimScope() { const o = S.tgt, a = Sim.aobOf(o, S.own); Object.assign(ship, { aob: Math.round(Math.abs(a) / 2) * 2, side: a < 0 ? -1 : 1, range: Math.round(Sim.dist(S.own, o) / 50) * 50, tgtBrg: Sim.bearing(S.own, o) }); }
@@ -113,7 +115,7 @@
   // ---- everything keeps moving, whichever view is open
   const deaf = () => b.v > 6.5, KT = Sim.KT;
   function live(dt) {
-    Ballast.step(b, O, dt); S.t += dt; S.own.speed = b.v; const T = Ballast.B.turn, i = Math.min(3, b.v / 2 | 0), rate = b.v > 8 ? T[4] : T[i] + (T[i + 1] - T[i]) * (b.v / 2 - i); S.own.course = norm(S.own.course + Math.max(-rate * dt, Math.min(rate * dt, Sim.diff(S.own.course, O.course))));
+    O.hunted = hunt.on; Ballast.step(b, O, dt); run += b.v * 1.69 * dt; bombs(dt); S.t += dt; S.own.speed = b.v; const T = Ballast.B.turn, i = Math.min(3, b.v / 2 | 0), rate = b.v > 8 ? T[4] : T[i] + (T[i + 1] - T[i]) * (b.v / 2 - i); S.own.course = norm(S.own.course + Math.max(-rate * dt, Math.min(rate * dt, Sim.diff(S.own.course, O.course))));
     for (const o of [S.own, S.tgt]) Object.assign(o, Sim.go(o, o.course, o.speed * KT * dt)); const e = S.esc, d = Sim.dist(e, S.own); hunt.t += dt;
     // Once he has dropped on you he runs in, loses you close in, opens out, stops and listens. A stand-in until the real hunter is built.
     if (hunt.on) { if (hunt.mode === 'run') { e.speed = 15; if (d > 250) e.course = Sim.bearing(e, S.own); else if (!hunt.near) hunt.near = hunt.t; if (hunt.near && hunt.t - hunt.near > 40) hunt = { on: true, mode: 'listen', t: 0 }; } else { e.speed = 3; e.course = norm(e.course + 1.5 * dt); if (hunt.t > 35) hunt = { on: true, mode: 'run', t: 0 }; } }
@@ -121,18 +123,29 @@
     if (S.t - lastSonar > 8 && !deaf()) { lastSonar = S.t; S.sonar = [{ t: S.t, x: S.own.x, y: S.own.y, tgt: Sim.bearing(S.own, S.tgt), esc: Sim.bearing(S.own, S.esc) }]; }
     if (S.trail.own.length && S.t - S.trail.own.at(-1)[0] > 5) S.trail.own.push([S.t, S.own.x, S.own.y]); aimScope();
     if (b.depth > 450) { const keep = view3; begin(); view3 = keep; said = ['XO', 'She went past 450 feet. In the game that could be the end of her. Starting again.']; }
-    if (view3 === 'ballast' && !showing()) BallastView.draw($('ballast'), b, O, { course: S.own.course, esc: deaf() ? null : S.sonar[0]?.esc, scope: k > 0 }, t);
+    if (view3 === 'ballast' && !showing()) BallastView.draw($('ballast'), b, O, { course: S.own.course, esc: deaf() ? null : S.sonar[0]?.esc, scope: k, run, blasts, shake: still ? 0 : Math.max(0, ...blasts.map(q => q.near * q.near * (1 - q.age / 1.4))) }, t);
     if (S.t - lastPaint > .5) { lastPaint = S.t; fresh(); }
   }
+  // A pattern of four, ten seconds after the splashes. You never see them fall, only what they do when they go off.
+  const SINK = 10, PATTERN = [[0, .4, -46], [2.8, .7, 34], [5.4, 1, 0], [8.8, .3, 70]];
+  function bombs(dt) {
+    for (const q of blasts) q.age += dt; blasts = blasts.filter(q => q.age < 8); if (!drop) return; drop.t += dt;
+    while (drop.i < 4 && drop.t > SINK + PATTERN[drop.i][0]) {
+      const [, near, dx] = PATTERN[drop.i++], x = (drop.where === 'aft' ? 72 : 228) + dx; blasts.push({ x, y: near === 1 ? -17 : near > .6 ? 62 : -60 - 60 * (1 - near), near, age: 0 }); kit && snd && kit.charge(ac.currentTime + .02, near, 'hammer');
+      if (near === 1) { Ballast.act.leak(b, drop.where); said = ['XO', drop.where === 'aft' ? 'Flooding in maneuvering!' : 'Flooding in the forward battery!']; paint(); }
+    }
+    if (drop.i === 4) { drop = null; buttons(); }
+  }
+  const buttons = () => { for (const q of $('tests').children) if (q.dataset.v && q.dataset.v !== 'again') q.disabled = !!drop; };
   // The crew call out what matters in every view. Each man knows only his own half.
   const sonar = () => deaf() ? "Can't hear a thing over our own speed, Captain." : !hunt.on ? `Fast screws at ${brg3(S.sonar[0]?.esc ?? 0)}, steady. Slow, heavy screws at ${brg3(S.sonar[0]?.tgt ?? 0)}.` : hunt.mode === 'run' ? hunt.near ? 'Close aboard, passing over us!' : `He's speeding up, ${brg3(S.sonar[0]?.esc ?? 0)}. Running in.` : `He's slowed down at ${brg3(S.sonar[0]?.esc ?? 0)}. I think he's listening.`;
   const LOUD = ['', 'faint', 'some', 'loud'];
   function fresh() { // update the words and numbers without rebuilding the buttons under your finger
     const set = (id, v) => { const e = $(id); if (e && e.textContent !== v) e.textContent = v; }; const r = Ballast.report(b, O), n = Ballast.noises(b, O), worst = Math.max(0, ...n.map(q => q[1]));
-    set('v-Course', brg3(S.own.course)); set('v-Knots', b.v.toFixed(1)); set('v-Depth', b.depth < 3 ? 'Up' : Math.round(b.depth) + ' ft'); set('diveSays', r); set('sonarSays', sonar()); set('noise', n.length ? n.map(q => `${q[0]} (${LOUD[q[1]]})`).join(', ') : 'nothing he could pick out'); $('noiseRow').dataset.loud = worst;
+    set('v-Course', brg3(S.own.course)); set('v-Knots', b.v.toFixed(1)); set('v-Depth', b.depth < 20 ? 'Up' : Math.round(b.depth) + ' ft'); set('diveSays', r); set('sonarSays', sonar()); set('noise', n.length ? n.map(q => `${q[0]} (${LOUD[q[1]]})`).join(', ') : 'nothing he could pick out'); $('noiseRow').dataset.loud = worst;
     $('tab-ballast').classList.toggle('wants', view3 !== 'ballast' && !/good|Passing/.test(r)); set('heard', hunt.on ? `You have been noisy while he listened for ${Math.round(heard)} seconds.` : ''); $('mock').classList.toggle('deep', b.depth > 75); set('gearNote', b.depth > 75 ? 'Too deep' : 'Scope');
-    for (const [id, on] of [['b-pump', b.pump], ['b-men', !!b.menGo], ...['easy', 'normal', 'fast'].map(v => ['b-pace-' + v, b.pace === v])]) { $(id).classList.toggle('on', on); $(id).setAttribute('aria-pressed', on); }
-    $('b-air').disabled = Ballast.airLift(b) > 39000; if (view3 === 'plot') plot();
+    const air = Ballast.airLift(b), to = Ballast.goal(O); for (const [id, on] of [['b-pump', b.pump], ['b-neg', b.negGo], ['b-vent', b.venting]]) { $(id).classList.toggle('on', on); $(id).setAttribute('aria-pressed', on); }
+    $('b-air').disabled = air > Ballast.B.safety - 1500 || b.depth < 30; $('b-vent').disabled = !air; $('b-neg').disabled = !b.negGo && to - b.depth < 25; if (view3 === 'plot') plot();
   }
   function setView(v) { view3 = v; $('ballastView').hidden = v !== 'ballast'; $('plotView').hidden = v !== 'plot'; for (const x of ['plot', 'ballast']) $('tab-' + x).setAttribute('aria-pressed', x === v); if (O) { fresh(); plot(); } }
 
@@ -153,7 +166,7 @@
   $('orders').onclick = e => {
     const q = e.target.closest('button'); if (!q) return; const a = q.dataset.a, v = q.dataset.v;
     if (a === 'turn') { O.course = norm(O.course + +v); said = ['Helm', `Come to ${brg3(O.course)}, aye.`]; } else if (aye[a]) { O[a] = +v; said = aye[a](+v); }
-    else if (a === 'silent') { O.silent = !O.silent; b.pump = !O.silent; said = ['XO', O.silent ? 'Rig for silent running, aye.' : 'Secure from silent running, aye.']; }
+    else if (a === 'silent') { O.silent = !O.silent; if (O.silent) b.pump = false; said = ['XO', O.silent ? 'Rig for silent running, aye.' : 'Secure from silent running, aye.']; }
     else said = { tubes: ['Torpedo room', 'This opens the shot screen, as it does now.'], zig: ['Plot', 'Aye, zig. We need a look for his new course.'], time: ['XO', 'Three minutes, aye.'] }[a]; paint();
   };
   $('orders').oninput = e => { if (e.target.id !== 'crs') return; O.course = +e.target.value; $('crsOut').textContent = brg3(O.course); plot(); };
@@ -180,11 +193,12 @@
   $('tab-plot').onclick = () => setView('plot'); $('tab-ballast').onclick = () => setView('ballast');
   $('ballastView').onclick = e => {
     const q = e.target.closest('button'); if (!q) return; const [, a, v] = q.id.split('-');
-    if (a === 'pace') { b.pace = v; said = ['Diving officer', { easy: 'Easy on the planes, aye.', normal: 'Normal angles, aye.', fast: 'Fast as she will go, aye.' }[v]]; } else if (a === 'pump') { b.pump = !b.pump; said = ['Diving officer', b.pump ? 'Pumping when she needs it, aye.' : 'No pumps, aye.']; }
-    else if (a === 'men') { const high = b.own > 0 ? 1 : -1; b.menGo = b.menGo ? 0 : high; said = ['XO', b.menGo ? `All spare hands ${high > 0 ? 'forward' : 'aft'}, aye.` : 'All hands back to their stations, aye.']; } else if (a === 'air') { Ballast.act.air(b); said = ['Diving officer', 'Air in safety.']; } paint();
+    if (a === 'pump') { b.pump = !b.pump; said = ['Diving officer', b.pump ? 'Pumping to sea, aye.' : 'Secure the pump, aye.']; } else if (a === 'air') { Ballast.act.air(b); said = ['Diving officer', 'Blow safety, aye.']; }
+    else if (a === 'vent') { b.venting = !b.venting; said = ['Diving officer', b.venting ? 'Vent safety, aye.' : 'Secure venting, aye.']; } else if (a === 'neg') { b.negGo = !b.negGo; said = ['Diving officer', b.negGo ? 'Flood negative, aye.' : 'Blow negative, aye.']; } paint();
   };
   $('tests').onclick = e => {
-    const v = e.target.dataset.v; if (!v) return; if (v === 'again') return begin(); { Ballast.act.leak(b, v); if (!hunt.on) { hunt = { on: true, mode: 'listen', t: 0 }; const q = Sim.go(S.own, S.own.course + 150, 700); Object.assign(S.esc, q); } said = ['XO', v === 'aft' ? 'Close aboard! Leak in maneuvering!' : 'Close aboard! Leak in the forward battery!']; } paint();
+    const v = e.target.dataset.v; if (!v) return; if (v === 'again') { begin(); return buttons(); } if (drop) return; drop = { where: v, t: 0, i: 0 }; const a = booms(); if (a) { for (let i = 0; i < 4; i++) a.splash(ac.currentTime + .05 + i * .9); for (const q of PATTERN) setTimeout(() => a.prepare(q[1]), 1500); }
+    if (!hunt.on) { hunt = { on: true, mode: 'run', t: 0, near: .1 }; Object.assign(S.esc, Sim.go(S.own, S.own.course + 150, 200)); } said = ['Sonar', 'Splashes! Charges in the water!']; buttons(); paint();
   };
   b = Ballast.create(); setView('plot'); begin(); show(); addEventListener('resize', plot); document.fonts?.ready.then(plot); requestAnimationFrame(frame);
   globalThis.Sketch = { motor, clunk, ship, get b() { return b; }, get O() { return O; }, get k() { return k; }, get want() { return want; }, get scale() { return scale; } };

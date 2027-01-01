@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Scope and button sketches</title>
-<meta name="claude:search" content="A throwaway control sketch for a WWII submarine game: one captain's screen with every order beside a paper plot. Push a brass lever and the periscope takes the plot's place as it breaks the water, with range and angle calls beside it. A ballast view shows the boat from the side with her tanks, leaks, angle and depth, and the orders that hold her up when she is heavy.">
+<meta name="claude:search" content="A throwaway control sketch for a WWII submarine game: one captain's screen with every order beside a paper plot. Push a brass lever and the periscope takes the plot's place as it breaks the water, with range and angle calls beside it. A ballast view shows the boat under water at true scale, with her ballast tanks, flooding, angle and depth, and close depth charges.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Courier+Prime:wght@400;700&family=Jost:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"></head><body>
@@ -12,11 +12,11 @@
       <div id="tabs" role="group" aria-label="View"><button id="tab-plot">Plot</button><button id="tab-ballast">Ballast</button></div>
       <div id="plotView"><canvas id="plot" aria-label="The plot. The line from your boat follows your orders."></canvas></div>
       <div id="ballastView" hidden>
-        <canvas id="ballast" aria-label="Side view of the boat: her angle, depth, water aboard, tanks and men."></canvas>
+        <canvas id="ballast" aria-label="The boat from the side, under water: her angle, depth, ballast tanks, flooding and nearby depth charges."></canvas>
         <div id="acts">
-          <div><h2>How she changes depth</h2><div class="three"><button id="b-pace-easy">Easy</button><button id="b-pace-normal">Normal</button><button id="b-pace-fast">Fast</button></div><p>Fast saves time, but she can overshoot. At periscope depth that means breaking the surface.</p></div>
-          <div><h2>If she gets heavy</h2><div class="three"><button id="b-pump">Pump</button><button id="b-men">Shift the men</button><button id="b-air">Air in safety</button></div>
-            <div class="three costs"><p>Loud. The only way to get water out.</p><p>Silent. Levels her, lifts nothing.</p><p>Quick. Rising fast may send up a bubble.</p></div></div>
+          <div><button id="b-pump">Pump to sea</button><p>Slow and loud. Gets water out, and helps her up.</p></div>
+          <div><div class="two"><button id="b-air">Blow safety</button><button id="b-vent">Vent safety</button></div><p>Quick lift, but loud. The air swells as she rises, so vent it in time.</p></div>
+          <div><button id="b-neg">Flood negative</button><p>Takes her down fast. Blowing it dry to level off is loud.</p></div>
         </div>
       </div>
     </div>
@@ -35,9 +35,9 @@
     </div>
     <div id="gear"><span id="gearNote"></span><canvas id="lever" width="40" height="62" tabindex="0" role="button" aria-label="Scope lever. Press Enter or X to raise or lower the scope."></canvas></div>
   </div>
-  <div class="top"><div class="pick small" id="tests" role="group" aria-label="Make something happen"><span>Make it happen:</span><button data-v="aft">Close charge aft</button><button data-v="fwd">Close charge forward</button><button data-v="again">Start again</button></div><button id="sound" aria-pressed="true">Sound on</button></div>
+  <div class="top"><div class="pick small" id="tests" role="group" aria-label="Make something happen"><span>Make it happen:</span><button data-v="aft">Drop charges aft</button><button data-v="fwd">Drop charges forward</button><button data-v="again">Start again</button></div><button id="sound" aria-pressed="true">Sound on</button></div>
   <p id="heard" aria-live="polite"></p>
-  <p class="note">A sketch. The escort is a stand-in that listens and runs in by turns, and he never drops on you again. Crew lines are placeholders. Keys: X for the scope, B for ballast.</p>
+  <p class="note">A sketch. The escort is a stand-in that listens and runs in by turns, and he only drops when you press the buttons above. Crew lines are placeholders. Keys: X for the scope, B for ballast.</p>
 </main>
 <script src="../pixel-style-test/scope.js"></script>
 <script src="../../game/data/numbers.js"></script>
@@ -45,6 +45,9 @@
 <script src="../../game/sim.js"></script>
 <script src="../../game/plot.js"></script>
 <script src="../../game/tape.js"></script>
+<script src="../sound-test/sound-numbers.js"></script>
+<script src="../sound-test/sounds.js"></script>
+<script src="boat.js"></script>
 <script src="ballast.js"></script>
 <script src="ballast-view.js"></script>
 <script src="screen.js"></script>
