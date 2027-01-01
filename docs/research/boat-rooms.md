@@ -1,0 +1,173 @@
+# The boat from the side: what each room looked like and what to show
+
+**Status:** research and proposals, 1 Jan 2027. Asked for by Harry. Nothing here is decided, no room has been drawn, and there is no game code. It feeds milestone 4 (the boat).
+
+![Labelled side view of the boat](boat-rooms-layout.png)
+
+## The short version
+
+1. **Let the picture be the status screen.** Torpedoes on the racks, battery cells under the floor and men in their bunks were all really there to see. If the drawing shows them, the player reads the boat by looking. That is the best answer I have to milestone 4's main risk, "a spreadsheet with a picture".
+2. **The radio room was a closet at the back of the control room** [1]. I'd draw it inside the conn picture, not as a room of its own.
+3. **The maneuvering room is missing from our list, and it matters.** Electricians there chose between engines and battery and set the speed [2]. Underwater, the diesels are off and this is the room doing the work.
+4. **Swapping those two keeps the count at six rooms.**
+
+## Which boat to copy
+
+**USS Cod is the best model.** She is a Gato-class boat and her museum describes nearly every room. Patrol 1 is in summer 1942, and the next class, Balao, had no boat in commission until February 1943 [3]. So the player's boat should be a Gato.
+
+**Museum boats show late-war equipment.** Haddock was the first boat to take the new surface radar on patrol, leaving on 28 July 1942 [4]. So on patrol 1 radar should be missing or brand new. The conning tower can gain equipment between patrols, which would also show the war moving on.
+
+## How to show it
+
+**View from starboard, with the bow on the right.** The bow and stern plane wheels [1][5] and the wardroom [6] were on the port side, so looking that way shows them. Looking the other way would hide both.
+
+**Use two zoom levels (proposal).** The boat was about 312 feet long [5]. Stretched across a 1,200-pixel screen, a six-foot man is about 23 pixels tall, too small for the dense pixel art you approved. So: a thin strip of the whole boat for getting around, and one room at a time drawn large.
+
+| Option | Effort | Risk |
+| --- | --- | --- |
+| **Strip plus one large room (my pick)** | Large | You never see every room in detail at once |
+| Whole boat on one screen, squeezed to fit like XCOM 2's base | Large | The shape stops being true, and men stay small |
+| Whole boat true to scale, scrolling sideways | Very large | Most screens show pipes, not decisions |
+
+**The strongest case against my pick:** XCOM 2's base works because you see everything at once, like an ant farm. Opening one room at a time can feel like menus with a backdrop. The strip has to carry real information (light, smoke, water, men at stations) to prevent that.
+
+## The rooms
+
+"What it tells the player" is proposal throughout. The rest is sourced.
+
+### 1. Conn: conning tower above, control room below, radio at the back
+
+**Conning tower.** A cylinder about 8 feet across and 14 feet long [7]. Helm at the forward end with no view out, then the plotting table, then sonar a few feet aft [7]. Also two periscopes, the torpedo data computer, radar, and the firing panel: six red switches for the bow tubes, four for the stern, and two large round firing buttons [7].
+
+**Who was there in an attack.** USS Flasher, December 1944 [8]:
+- the captain at the periscope, with the quartermaster keeping the log
+- the executive officer as safety officer
+- an officer on the torpedo data computer, an assistant, and an officer behind them watching the solution
+- an officer leading the plotting party
+- the helmsman, and a radar and sonar operator
+- below in the control room, the engineer as diving officer
+
+Sources disagree on the head count: up to seven [9] or up to a dozen [7]. Flasher's list supports the higher figure.
+
+**Control room.** Two large brass plane wheels on the port side with depth gauges [1]. The "Christmas tree", a panel of red and green lights showing every hull opening, where all green means ready to dive [10]. Chart table in the center [10]. A spare steering wheel, used under depth charge attack and in silent running [1]. Trim and air controls [10]. Pump room below [1].
+
+**Radio room.** At the after end, with space for about two people [11]. The code machine sat in a locked safe just inside the door, and only officers could use it [1].
+
+| Show | What it tells the player |
+| --- | --- |
+| Christmas tree, red to green | The boat is ready to dive, or isn't |
+| Depth gauge and plane wheels | Depth, and whether the men are holding it |
+| Who is standing at each station | Who will back you up, or who is exhausted |
+| A message on the radio desk | Orders or a contact report waiting |
+
+### 2. Wardroom
+
+Port side, aft of the pantry [6]. A table with a white linen cloth, books, a radio, a record player and charts [6]. At least two stewards served there [6]. In 1942 an appendectomy was done on Seadragon's wardroom table (source in DESIGN.md).
+
+**The captain's cabin is close by**, and was the only private one. It had a compass and a depth gauge at the foot of the bunk [6][12]. It would make a good place to save, rest or read reports, because the captain can lie down but not stop watching the depth.
+
+| Show | What it tells the player |
+| --- | --- |
+| Officers at the table or absent | Who is off watch |
+| Cribbage board, or a hospital lamp | Normal life, or casualties aboard |
+| Battery cells under the floor, filling and draining | How long you can stay down |
+
+**On the stewards.** Most Black sailors in submarines served as stewards (DESIGN.md), so an accurate wardroom shows that. They should have names and faces like everyone else.
+
+### 3. Engine room
+
+Four diesels in two rooms, with about half of each engine below the platform [13]. The engines only make electricity. Motors turn the propellers [13]. Stills at the forward end made fresh water, at least 600 gallons a day on patrol [13]. The battery came first, and any extra went to showers, laundry and cooking [13].
+
+| Show | What it tells the player |
+| --- | --- |
+| Engines running or still | Surface or submerged, and how many are on charge |
+| One engine opened up, parts on the deck | A repair in progress, so less speed if you attack now |
+
+One drawing can serve for both engine rooms.
+
+### 4. Maneuvering room (proposed addition)
+
+A wire cage around live electrical gear, a row of levers, and two dials that pass speed orders [2]. Two electricians ran it [5]. Full speed underwater drains the battery quickly and is easily heard. Creeping gives more than 30 hours [2].
+
+| Show | What it tells the player |
+| --- | --- |
+| Speed dials and battery meters | What your last order is costing |
+| Men stripped down and sweating | How long you've been under (130°F was recorded, see atmosphere.md) |
+
+### 5. Torpedo room
+
+Forward: six tubes, ten spare torpedoes and 15 bunks fitted between and above them [14]. Aft: four tubes and four spares [14]. At sea the forward room was kept dark, with a few red lights [14].
+
+| Show | What it tells the player |
+| --- | --- |
+| Torpedoes on the racks | What's left. The room visibly empties, and the men get more space |
+| Tube doors: loaded, empty, flooded | Which end can fire now |
+| Bunks cleared and chain hoists out | A reload under way |
+
+One drawing can serve both ends, with four tubes aft.
+
+### 6. Crew's mess and bunks (still the first to cut)
+
+Four tables seating 24, so meals ran in sittings [15]. It was also the cinema and library [12]. 36 bunks, used by up to 54 men in turns [16]. Checkers and backgammon boards were set into the tables on USS Cavalla [17]. The second battery is below [6].
+
+| Show | What it tells the player |
+| --- | --- |
+| Full or empty bunks | How rested the crew is |
+| Lively tables or silent men | Morale and fear |
+
+## Lighting for free
+
+The Navy's February 1944 doctrine orders red light after sunset in every space forward of the forward engine room [18]. So at night the boat would be red at the front and, by my reading, white at the back. It is accurate, striking and cheap. Whether it was already done in summer 1942 I haven't confirmed.
+
+## What to draw, and the cost
+
+Six drawings: conn (two levels plus radio), wardroom, engine, maneuvering, torpedo, mess. Each is a **medium** piece of art. Each also needs different states (day or night, quiet or at stations, damaged), which is where the cost grows. Together they are **large**.
+
+**Proposal:** draw the conn first, alone, as a style test. It is the hardest and the most used. If it doesn't look right, the other five shouldn't be started.
+
+## Questions for Harry
+
+1. Walking into a control room, what did you look at first to know whether things were all right? That should be the brightest thing in the picture.
+2. Does swapping the radio room for the maneuvering room sound right?
+3. Where would you want the captain to be between attacks: the conn, or his cabin?
+
+## Other research that could run now
+
+| Topic | What it would change | Needed by | My view |
+| --- | --- | --- | --- |
+| **Real orders and reports** (the Navy's wartime phrase book) | The words in every attack and escape | Milestone 2 | **First.** It is used soonest. The site hosting it is blocked from here |
+| **Risk of sending a radio report** | Whether the radio room gets a real decision | Milestone 4 | Second. It is a known gap in DESIGN.md |
+| **Crew structure:** watches, titles, qualification | The watchbill, and replacing a weak source | Milestones 3 and 4 | Third |
+| **Japanese ships seen by patrols 1 to 3** | Which silhouettes to draw, and their real lengths and speeds | Milestone 6 | Useful, not urgent |
+| **Patrol areas:** shipping lanes, air patrols, weather | The map | Milestone 5 | Wait until the map is designed |
+| **Music rights** | Which songs can be used in a public release | Milestone 10 | Can wait |
+
+**A caution.** The attack is still being tuned and milestones 2 and 3 come before the boat. Research is cheap, but anything for milestone 5 and later may go stale.
+
+## Weak spots
+
+- Nearly all room detail comes from museum pages, which show boats as restored, not as they were in 1942.
+- The Navy's own fleet submarine manual has the best drawings and hasn't been read. Nor has the USS Pampanito museum's room tour. Both are on maritime.org, which this workspace can't reach yet.
+- I found no good wartime source for interior paint colors. Get one before the style test.
+- Most pages were read through a tool that quotes short passages and summarises the rest, so check exact wording before using it in the game.
+
+## Sources
+
+1. [USS Cod: control room](https://usscod.org/control.html)
+2. [USS Cod: maneuvering room](https://usscod.org/maneuvering.html)
+3. [Navy history: Balao](https://history.navy.mil/research/histories/ship-histories/danfs/b/balao.html), commissioned 4 Feb 1943
+4. [Navy history: Haddock](https://history.navy.mil/research/histories/ship-histories/danfs/h/haddock-i.html)
+5. [USS Silversides museum walk-through guide](https://silversidesmuseum.org/wp-content/uploads/Museum-Walk-Through-Guide.pdf)
+6. [USS Cod: officers' quarters](https://usscod.org/forwardbattery_offq.html)
+7. [USS Cod: conning tower](https://usscod.org/conningtower.html)
+8. [Night orders of USS Flasher, December 1944](https://archive.navalsubleague.org/2008/cdr-george-griders-night-orders-uss-flasher-ss-249-fifth-war-patrol-december-1944)
+9. [USS Cavalla: conning tower](https://cavalla.org/tour_conntower.html)
+10. [USS Cavalla: control room](https://cavalla.org/tour_controlroom.html)
+11. [Amateur radio visit to USS Pampanito](https://k6df.fists.uk/ss383/njvtboat.html)
+12. [Naval History: museum report on USS Cod](https://www.usni.org/magazines/naval-history/2009/april/museum-report-uss-cod)
+13. [USS Cod: forward engine room](https://usscod.org/forwardengine.html)
+14. [USS Cod: forward torpedo room](https://usscod.org/forwardtorpedo.html)
+15. [USS Cod: crew's mess](https://www.usscod.org/afterbattery_crewmess.html)
+16. [USS Cod: crew sleeping quarters](https://usscod.org/afterbattery_crewsleep.html)
+17. [USS Cavalla: crew's mess](https://cavalla.org/tour_mess.html)
+18. [Current Doctrine, Submarines, chapter 2](https://www.ibiblio.org/hyperwar/USN/ref/SS-Doct/SS-Doct-2.html), paragraph 2501; [dated February 1944](https://history.navy.mil/research/library/online-reading-room/title-list-alphabetically/c/current-doctrine-submarines.html)

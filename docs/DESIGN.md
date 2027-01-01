@@ -191,6 +191,8 @@ Order drills, set the watchbill (two or three shifts), handle events such as pro
 
 **The conn is drawn as a two-level cutaway** (Harry's call): the conning tower above, the control room below. On the real boats the conning tower held the periscopes, torpedo data computer, radar and sonar. The control room held the diving controls, with a chart table in the middle.
 
+**Research on how each room looked, and proposals for what to show:** [research/boat-rooms.md](research/boat-rooms.md). Not decided.
+
 The wardroom as hospital is historical: on 11 Sep 1942 an appendectomy was done on USS Seadragon's wardroom table.
 
 ### The people
