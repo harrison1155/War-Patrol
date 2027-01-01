@@ -38,14 +38,16 @@ Each step is playable. Harry plays it before the next one starts.
 - **Simple rules, not smart AI.** He goes to where he last had you, runs in, drops, loses you for a while, and searches outward. After two to four passes he starts to lose interest, and sometimes he comes back once.
 - **Time is squeezed.** In the patrol reports we read, mostly Drum's, the first charge fell about 7 minutes after firing and the passes were spread over about 40. In the game the first charges fall 2 to 4 minutes after firing, and the passes come 1 to 2 minutes apart, with one long silence. The order of events stays true.
 
-### Optional, with my recommendation
+### Screens and extras
 
-| Extra | Size | Recommendation |
+**Harry's call (1 Jan 2027):** the scope motion and the button layout are in milestone 2. The full redesign waits until the conn is drawn. Stern tubes are still a proposal.
+
+| Extra | Size | Where it goes |
 | --- | --- | --- |
-| **Scope raised in one motion,** with the view breaking the water | Small | Yes, in step 1. Harry's own memory of it, and he'll use it in every attack |
-| **Buttons grouped by who you're talking to:** helm, diving officer, sonar, torpedo room | Small to medium | Yes, in step 2. The new orders need a place to go anyway |
+| **Scope raised in one motion,** with the view breaking the water | Small | In, step 1. Harry's own memory of it, and he'll use it in every attack |
+| **Buttons grouped by who you're talking to:** helm, diving officer, sonar, torpedo room | Small to medium | In, step 2. The new orders need a place to go anyway |
 | **Stern tubes** | Small to medium | Wait for milestone 3. They're a good idea, but they add a second way to fight while we're testing running away |
-| **The full redesign of the screens** | Large | Wait until the conn is drawn (milestone 4 or 10) |
+| **The full redesign of the screens** | Large | Waits until the conn is drawn |
 
 ## Left out on purpose
 
@@ -89,7 +91,8 @@ Set before tuning, and reported against. Computer captains play 1,000 attacks of
 
 1. Is 10 to 16 minutes right for a whole attack with its escape, or did "6 to 12" mean everything? If everything, the approach has to get shorter.
 2. Is losing the boat in about 2% of a good captain's escapes scary enough? More than that breaks the patrol limit.
-3. Are the two recommended extras in?
+
+**Answered:** the two screen changes are in (1 Jan 2027).
 
 ## Research behind this
 
