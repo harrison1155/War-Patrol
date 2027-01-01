@@ -17,7 +17,7 @@ globalThis.NUMBERS = {
   freighter: {
     speed: [7.5, 11],
     zigAngle: [18, 30],      // each leg is this far either side of his average course
-    zigEvery: [420, 840],    // seconds on each leg, steady through one attack
+    zigEvery: [180, 600],    // seconds on each leg, steady through one attack (SOURCE: patrol reports, docs/research/attack-numbers.md)
     turnRate: 1.2,           // degrees a second
     length: 140, beam: 19,   // 420 feet long
     mastHeight: 30,          // 90 feet, waterline to masthead
@@ -62,8 +62,10 @@ globalThis.NUMBERS = {
     freighterShare: 0.35,             // merchant lookouts are less alert
     feather: [[3, 1], [5, 1.8], [7, 3], [99, 5]], // up to this speed, multiply by
     // Harry's call: risk climbs steadily, and climbs faster after safeSeconds.
-    // The multiplier goes from 1 to climbBy30, then up by climbAfter a second.
-    climbBy30: 1.5, climbAfter: 0.05, climbMax: 5,
+    // Risk multiplier by seconds the scope has been up, with a straight line
+    // between points. Short looks are rarely seen (patrol reports); a long look
+    // is fully dangerous by 45 seconds.
+    climb: [[0, 0.33], [30, 0.5], [45, 2.25], [100, 5]],
     // Harry's call: surfaced by day is as good as seen. This is about 65% in
     // 3 minutes at 10,000 yards, and near certain at 8,000.
     surfaceAt: 10000, surfaceBase: 0.006, surfaceFade: 1400,

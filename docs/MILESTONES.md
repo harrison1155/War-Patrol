@@ -316,22 +316,23 @@ These are **starting proposals** for Harry to change. Results get reported again
 
 Losing the boat returns the player to the save before that attack, so a loss costs one attack, not a patrol.
 
-**Milestone 1 round three, simulated (31 Dec 2026).** 1,000 attacks for each kind of captain, from `node tools/playtest.js 1000`. These are computer players with set habits, not people. They show the rules reward the right things, not that the game is fun.
+**Milestone 1, simulated (1 Jan 2027).** After Harry approved cutting the risk of short looks and having the target zig every 3 to 10 minutes, to match patrol reports. 1,000 attacks for each kind of captain, from `node tools/playtest.js 1000`. These are computer players with set habits, not people.
 
 | Captain | Hit | Sunk | Reached by the escort |
 | --- | --- | --- | --- |
-| Good, fires four (target: about half hit) | 52% | 37% | 5% |
-| Good, fires three and saves three | 52% | 28% | 4% |
-| Same estimates, never calls a zig | 42% | 20% | 4% |
-| New player, rougher estimates | 33% | 17% | 5% |
-| Fires too early | 28% | 12% | 1% |
-| Looks somewhat too much | 21% | 14% | 4% |
-| Looks far too much | 5% | 1% | 3% |
-| Good, but stays too long after firing | 53% | 34% | 19% |
+| Good, fires four (target: about half hit) | 61% | 46% | 3% |
+| Good, fires three and saves three | 63% | 41% | 4% |
+| Same estimates, never calls a zig | 53% | 25% | 3% |
+| New player, rougher estimates | 49% | 26% | 4% |
+| Fires too early | 24% | 10% | 1% |
+| Looks somewhat too much | 39% | 28% | 3% |
+| Looks far too much | 8% | 4% | 5% |
+| Good, but stays too long after firing | 65% | 48% | 13% |
 
-- **Snapshots at the escort** sink him 15% of the time (218 fired). Fired at him coming straight in, the odds are about 38% at 800 yards and 14% from 1,200 yards out.
-- **Hits by torpedo run, single salvos:** under 1,000 yards 88%, 1,000s 82%, 2,000s 76%, 3,000s 45%, 4,000s 24%.
-- **Escort guns** fire in 19% of a good captain's attacks and wreck the scope in 2%.
+- **The good captain is above the target of about half.** Harry was told about 61% and chose it. Torpedo failures, which come later, will pull it down.
+- **His scope gives him away** in 23% of attacks, against 52% before. An attack takes about 32 game minutes, up from 26.
+- **Snapshots at the escort** sink him 16% of the time (235 fired).
+- **Hits by torpedo run, single salvos:** under 1,000 yards 82%, 1,000s 85%, 2,000s 76%, 3,000s 51%, 4,000s 34%.
 
 ---
 

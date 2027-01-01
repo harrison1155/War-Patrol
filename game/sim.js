@@ -127,8 +127,10 @@ globalThis.Sim = (() => {
   }
   // Harry's call: a steady climb that gets steeper after 30 seconds.
   function climb(t) {
-    const P = N.spotted, safe = N.scope.safeSeconds;
-    return Math.min(P.climbMax, t < safe ? 1 + (P.climbBy30 - 1) * t / safe : P.climbBy30 + (t - safe) * P.climbAfter);
+    const C = N.spotted.climb, i = C.findIndex(p => p[0] > t);
+    if (i < 0) return C.at(-1)[1];
+    const [t0, v0] = C[i - 1], [t1, v1] = C[i];
+    return v0 + (v1 - v0) * (t - t0) / (t1 - t0);
   }
   // Chance each second that somebody sees a wake. Every extra torpedo adds to it.
   function wakeRisk(S) {

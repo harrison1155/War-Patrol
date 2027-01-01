@@ -183,14 +183,14 @@ Harry's verdict (17 Dec 2026): a good start, and the real-time periscope works. 
 
 - **Two contacts, named Target and Escort.** Each has its own calls, track and speed. The target is the focus of the plot. The escort is drawn faintly, with only his latest call, until he hunts you or you aim at him.
 - **Only the captain calls a zig.** Sonar and the XO hint, and can be wrong. A called zig is marked on the track with its time and starts a new leg. Earlier calls still count towards his speed, but not his new course. If you never call it, the plot averages his old and new courses together.
-- **Scope risk climbs steadily, and faster after 30 seconds.** It also depends on your speed, the distance, the sea and the sky. With the escort at 2,000 yards on a clear, calm day, the chance of being seen is about 6% after 10 seconds, 18% after 30, and 44% after 60.
+- **Scope risk climbs steadily, and faster after 30 seconds.** It also depends on your speed, the distance, the sea and the sky. With the escort at 2,000 yards on a clear, calm day, the chance of being seen is about 2% after 10 seconds, 7% after 30, 16% after 45 and 33% after 60. Harry cut the risk of short looks to about a third on 1 Jan 2027, because patrol reports show boats were rarely seen before firing. By 45 seconds a look is as dangerous, second for second, as it was before.
 - **The escort's guns.** He fires at the scope inside 2,000 yards if he has seen it. A hit wrecks the scope and you are blind. Depth charges come next, in milestone 2.
 - **A snapshot at the escort, to survive.** Three torpedoes, tight, aimed on your last sighting as if he's coming straight at you. He may see the wakes and turn away.
 
 **Claude's working choices, for Harry to change**
 
 - One hit sinks the escort. Sea and sky are drawn at random for each attack; a rough sea hides the scope but makes the marks harder to read.
-- He turns 36 to 60 degrees at each zig, more than in round two, so that missing one matters.
+- He turns 36 to 60 degrees at each zig. He zigs every 3 to 10 minutes (Harry's call, 1 Jan 2027, to match patrol reports), on a steady rhythm within one attack.
 - One hit cripples the freighter and two sink him. Six bow torpedoes, no reloading.
 - The escort goes to where he last saw you, or where the wakes began, then slows down and circles outward, listening. Moving away from the firing point works.
 - The attack ends when you go deep, the escort reaches you, or he sinks. Depth charges are milestone 2.
