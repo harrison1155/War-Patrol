@@ -1,6 +1,6 @@
 # Milestone 2 plan: the escape
 
-**Status:** waiting for Harry to approve, 1 Jan 2027. This is not a "go" to build. It will be folded into [MILESTONES.md](MILESTONES.md) once PR 7 is merged. "Harry's call" means decided. Everything else is a proposal.
+**Status:** waiting for Harry to approve, 1 Jan 2027. This is not a "go" to build. [MILESTONES.md](MILESTONES.md) has the short version. "Harry's call" means decided. Everything else is a proposal.
 
 **Goal:** make firing have a cost. Harry should be more worried about the escort than he is now. Today the escort can't hurt him: if he reaches you, the attack just ends.
 
@@ -108,4 +108,4 @@ Set before tuning, and reported against. Computer captains play 1,000 attacks of
 
 ## Research behind this
 
-[Going deep](research/evasion.md), [sights and sounds](research/atmosphere.md), [damage](research/damage.md), and "What escorts did after a shot, and how the boat handled" ([PR 9](https://github.com/harrison1155/war-patrol/pull/9)).
+[Going deep](research/evasion.md), [sights and sounds](research/atmosphere.md), [damage](research/damage.md), and "What escorts did after a shot, and how the boat handled" ([handling](research/escorts-and-handling.md)).

@@ -131,7 +131,7 @@ Why it's worded this way:
 
 Things that came up and are **not** in version 1 unless Harry moves them. Anything new that comes up goes here first.
 
-- **Hands-on controls (Harry, 1 Jan 2027).** Raising, lowering and turning the scope should feel like the real thing, and the button layout should improve. Needs ideas and mockups first; which milestone is not decided. How Harry remembers it: you raise and lower the scope by turning a control above your head that works the hydraulics, and you see the scope break the water. It's all one motion, so **not** a key you hold down.
+- **Hands-on controls (Harry, 1 Jan 2027).** Raising, lowering and turning the scope should feel like the real thing, and the button layout should improve. **Split (Harry's call, 1 Jan 2027):** the scope motion and a button layout for the new orders are in milestone 2. The full redesign waits until the conn is drawn, and needs ideas and mockups first. How Harry remembers it: you raise and lower the scope by turning a control above your head that works the hydraulics, and you see the scope break the water. It's all one motion, so **not** a key you hold down.
 - Tokyo Rose radio channel (period music can carry the mood without it; it also needs careful handling of real propaganda).
 - More than three patrols, or a free-play mode.
 - A downloadable save file and cloud saves.
@@ -221,6 +221,10 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 
 **Size: large.** Escort behaviour is the hardest technical part of the game.
 
+**The detailed plan is in [milestone-2-plan.md](milestone-2-plan.md)**: build order, target numbers and what's left out. Where the two differ, that plan is newer. It needs Harry's approval, and then his "go".
+
+**Build order, each step played before the next:** (1) she handles like a boat, (2) the hunter, then stop and judge whether he's frightening, (3) the heavy boat, (4) until dark.
+
 **What's in it:**
 
 - Harry, 1 Jan 2027: the escort should get more engaging here, through escape, evasion and damage.
@@ -231,13 +235,15 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 - Simple damage: hull damage, a leak or two, and one damage-control decision under pressure.
 - Outcomes: escape, damaged but away, or lost. Losing the boat ends the run (with a plain, respectful screen).
 - Whole attack joined up: sighting, approach, fire, run, evade.
+- Two kinds of escape (Harry, 1 Jan 2027): slipping away is quick, and being hunted can take about as long as the attack.
+- The scope raised in one motion, and buttons grouped for the new orders (Harry, 1 Jan 2027).
 - Try it with and without a pause, and decide.
 
 **Done when:**
 
 1. A whole attack, from first sighting to escape or loss, plays without anyone explaining it.
 2. Harry gets "rattled" (his word) at least once in five evasions, and can describe what he did that saved or lost the boat.
-3. Escape rates in testing land near the targets in section 8 (to be set before tuning).
+3. Escape rates in testing land near the targets in section 8 (Harry agreed the good-captain numbers on 1 Jan 2027).
 4. The pause question is settled.
 5. Harry gives the full fun verdict on the whole attack: tense, reactive, a well-planned shot, then getting away.
 
@@ -302,7 +308,8 @@ These are **starting proposals** for Harry to change. Results get reported again
 
 | Number | Proposed target | Why |
 | --- | --- | --- |
-| Time for one whole attack, sighting to escape (from milestone 2) | 8 to 15 minutes | 4 to 5 attacks plus map and boat time in 1.5 hours |
+| Time for one whole attack, sighting to escape (from milestone 2) | 7 to 13 minutes if you slip away, 11 to 20 if hunted, no more than 14 on average | An easy escape is quick and a hunted one is not (Harry, 1 Jan 2027). 4 to 5 attacks plus map and boat time in 1.5 hours |
+| Good captain, once hunted | 60% away clean, 38% damaged, 2% lost | Harry's call, 1 Jan 2027: a good target, and it should depend on skill. Other kinds of captain are in milestone-2-plan.md |
 | Share of a patrol spent in attacks | Half to two-thirds | The attack is the heart of the game; the rest is boat and map |
 | Attacks in milestone 1 where a good player gets a hit | More than half is fine | Harry's call, 1 Jan 2027 (it was about half). Damage, depth charges, night and faulty torpedoes will pull it down later |
 | Hit rate per torpedo, Patrol 1 (with Mark 14 failures) | 20 to 35% | Hard on purpose; historically worse than later in the war |
