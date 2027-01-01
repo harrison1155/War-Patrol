@@ -4,6 +4,12 @@
 
 ![Labelled side view of the boat](boat-rooms-layout.png)
 
+![The Navy's own side view](navy-manual-side-view.jpg)
+
+*The Navy's own side view, from its fleet submarine manual [19]. It is drawn from the starboard side with the bow on the right.*
+
+**Checked against that manual on 1 Jan 2027.** It confirms the room order, the plane wheels on the port side and the radio room at the back of the control room. It corrected the bunk counts in the torpedo rooms and the order of the cabins.
+
 ## The short version
 
 1. **Let the picture be the status screen.** Torpedoes on the racks, battery cells under the floor and men in their bunks were all really there to see. If the drawing shows them, the player reads the boat by looking. That is the best answer I have to milestone 4's main risk, "a spreadsheet with a picture".
@@ -19,7 +25,7 @@
 
 ## How to show it
 
-**View from starboard, with the bow on the right.** The bow and stern plane wheels [1][5] and the wardroom [6] were on the port side, so looking that way shows them. Looking the other way would hide both.
+**View from starboard, with the bow on the right.** The bow and stern plane wheels [1][5] and the wardroom [6] were on the port side, so looking that way shows them. Looking the other way would hide both. The Navy's own section drawing uses the same view [19].
 
 **Use two zoom levels (proposal).** The boat was about 312 feet long [5]. Stretched across a 1,200-pixel screen, a six-foot man is about 23 pixels tall, too small for the dense pixel art you approved. So: a thin strip of the whole boat for getting around, and one room at a time drawn large.
 
@@ -30,6 +36,10 @@
 | Whole boat true to scale, scrolling sideways | Very large | Most screens show pipes, not decisions |
 
 **The strongest case against my pick:** XCOM 2's base works because you see everything at once, like an ant farm. Opening one room at a time can feel like menus with a backdrop. The strip has to carry real information (light, smoke, water, men at stations) to prevent that.
+
+**How the conn fits a screen.** The control room is about 27 feet long and the hull about 16 feet high [19]. With the conning tower on top, the conn picture is about 27 feet wide and 24 feet high, so it is nearly square. On a wide screen that leaves about a third of the width free, which is a natural place for orders and messages. At 300 art pixels across (the periscope's density), a man would be about 42 pixels tall. That arithmetic is mine.
+
+**Room lengths, in feet** (worked out from the manual's frame numbers [19]): after torpedo 36, maneuvering 19, each engine room 27, after battery 44, control room 27, forward battery 30, forward torpedo 38.
 
 ## The rooms
 
@@ -96,7 +106,7 @@ One engine room stands for both.
 
 ### 4. Torpedo room
 
-Forward: six tubes, ten spare torpedoes and 15 bunks fitted between and above them [14]. Aft: four tubes and four spares [14]. At sea the forward room was kept dark, with a few red lights [14].
+Forward: six tubes, ten spare torpedoes and bunks fitted between and above them [14]. Aft: four tubes and four spares [14]. The manual's drawing shows 13 bunks forward and 11 aft [19]. USS Cod's museum says 15 forward. At sea the forward room was kept dark, with a few red lights [14].
 
 | Show | What it tells the player |
 | --- | --- |
@@ -115,9 +125,25 @@ Four tables seating 24, so meals ran in sittings [15]. It was also the cinema an
 | Full or empty bunks | How rested the crew is |
 | Lively tables or silent men | Morale and fear |
 
+## Who was in the conn on an ordinary watch
+
+From the manual's patrol routine [19]. This is the cast for the home screen.
+
+| Man | Where | What he did |
+| --- | --- | --- |
+| Officer of the deck | Bridge when surfaced, periscope when submerged | Ran the watch |
+| Junior officer of the deck | Conning tower or bridge. Normally the diving officer when submerged | Backed him up |
+| Steersman | Conning tower | Held the course |
+| Talker | Conning tower | Passed orders by phone |
+| Quartermaster | Bridge aft. At the periscope when submerged | An extra lookout, and kept the log |
+| Chief of the watch | Control room | Ran everything below, and started each dive |
+| Planesmen and manifold men | Control room | Depth and trim |
+
+The lookouts came down and took the diving stations when the boat dived, so the same tired men did both jobs. **That is a real link between lookout rest and how well she dives**, and a good candidate for the watchbill decision.
+
 ## Lighting for free
 
-The Navy's February 1944 doctrine orders red light after sunset in every space forward of the forward engine room [18]. So at night the boat would be red at the front and, by my reading, white at the back. It is accurate, striking and cheap. Whether it was already done in summer 1942 I haven't confirmed.
+The Navy's February 1944 doctrine orders red light after sunset in every space forward of the forward engine room [18]. So at night the boat would be red at the front and, by my reading, white at the back. It is accurate, striking and cheap. The manual has the same habit: half an hour before surfacing, the control room's white lights went out and the red ones came on [19]. Whether it was already done in summer 1942 I haven't confirmed.
 
 ## What to draw, and the cost
 
@@ -134,10 +160,10 @@ Harry, 1 Jan 2027: today he would look at the sonar picture, but he isn't sure w
 | Moment | Brightest thing | Why |
 | --- | --- | --- |
 | Diving | Christmas tree | All green meant ready to dive [10] |
-| Submerged | Depth gauge | It was the planesmen's focus [10], and the captain had another at the foot of his bunk [6] |
+| Submerged | Depth gauge | The manual puts it at the center of the panel, "visible both to planesmen and the diving officer" [19]. The captain had another at the foot of his bunk [6] |
 | Hunting or hunted | The sonarman | There was no modern sonar picture. Sonarmen worked largely by ear and called out bearings (atmosphere.md) |
 
-The captain's bunk is the best clue found: depth and heading are what he could check without getting up. No source read so far says outright what a wartime captain looked at first.
+The captain's bunk is the best clue found: depth and heading are what he could check without getting up. No source read so far says outright what a wartime captain looked at first. The manual does say the conning tower was his battle station [19], so in an attack he was upstairs at the periscope, and the diving officer watched the depth for him.
 
 ## The home screen
 
@@ -147,7 +173,7 @@ The captain's bunk is the best clue found: depth and heading are what he could c
 
 | Topic | What it would change | Needed by | My view |
 | --- | --- | --- | --- |
-| **Real orders and reports** (the Navy's wartime phrase book) | The words in every attack and escape | Milestone 2 | **First.** It is used soonest. The site hosting it was down on 1 Jan 2027 |
+| **Real orders and reports** | The words in every attack and escape | Milestone 2 | **Done in part.** See [orders.md](orders.md) |
 | **Risk of sending a radio report** | Whether the radio room gets a real decision | Milestone 4 | Second. It is a known gap in DESIGN.md |
 | **Crew structure:** watches, titles, qualification | The watchbill, and replacing a weak source | Milestones 3 and 4 | Third |
 | **Japanese ships seen by patrols 1 to 3** | Which silhouettes to draw, and their real lengths and speeds | Milestone 6 | Useful, not urgent |
@@ -159,7 +185,8 @@ The captain's bunk is the best clue found: depth and heading are what he could c
 ## Weak spots
 
 - Nearly all room detail comes from museum pages, which show boats as restored, not as they were in 1942.
-- The Navy's own fleet submarine manual has the best drawings and hasn't been read. Nor has the USS Pampanito museum's room tour. Both are on maritime.org, whose document server was down on 1 Jan 2027.
+- The Navy manual is from 1946, so it shows a late-war boat. The 1942 differences (radar above all) still need a source.
+- The USS Pampanito museum's room tour is still unread. Its site was down all day on 1 Jan 2027.
 - I found no good wartime source for interior paint colors. Get one before the style test.
 - Most pages were read through a tool that quotes short passages and summarises the rest, so check exact wording before using it in the game.
 
@@ -183,3 +210,4 @@ The captain's bunk is the best clue found: depth and heading are what he could c
 16. [USS Cod: crew sleeping quarters](https://usscod.org/afterbattery_crewsleep.html)
 17. [USS Cavalla: crew's mess](https://cavalla.org/tour_mess.html)
 18. [Current Doctrine, Submarines, chapter 2](https://www.ibiblio.org/hyperwar/USN/ref/SS-Doct/SS-Doct-2.html), paragraph 2501; [dated February 1944](https://history.navy.mil/research/library/online-reading-room/title-list-alphabetically/c/current-doctrine-submarines.html)
+19. *The Fleet Type Submarine*, NavPers 16160, chapters 1, 3, 18 and 20 and figure A-28, read in full text from [a copy on the Internet Archive](https://archive.org/details/fleet-type-submarine-manuals). It is a US Navy publication, so it should be public domain
