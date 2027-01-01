@@ -68,7 +68,7 @@ Real wording from the sonar manual [2]:
 
 | Source | What's there | Rights |
 | --- | --- | --- |
-| [USC sound effects, tape 45](https://archive.org/details/GOLD_TAPE_45_Submarine_Effects) | Alarms, pings, depth charges, motors, hatch, engine room | Marked public domain (CC0) by the Internet Archive. These are film effects, not wartime recordings |
+| [USC sound effects, tape 45](https://archive.org/details/GOLD_TAPE_45_Submarine_Effects) | Alarms, pings, depth charges, motors, hatch, engine room | Marked public domain (CC0) by the Internet Archive. These are film effects, not wartime recordings. **Don't ship these:** the Archive's own notes say some clips come from the films *The Enemy Below* and *Bismarck*, so the CC0 label can't be relied on |
 | [Navy training records](https://maritime.org/sound/) | Wartime recordings: propellers, pinging, depth charges, torpedoes, sea life | Navy-made, so probably public domain, but the page doesn't say. Check each one |
 | [Pampanito recordings](https://maritime.org/sound/) | Her real dive alarm, engines and pumps, recorded in 1995 | **Non-commercial use only.** Ask before any release |
 | [Sealion, November 1944](https://maritime.org/sound/) | Recorded in the conning tower during the attack that sank the battleship Kongo | Not stated, and hard to make out. Best used to study how the men really spoke |
