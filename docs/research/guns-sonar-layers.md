@@ -4,6 +4,13 @@
 
 **Harry's calls already made (1 Jan 2027):** being shot at is part of the hunt. Sonar acts realistically at each depth. Layers aren't everywhere, you don't know the depth, they dull sound both ways, and the diving officer can tell you the odds.
 
+**Harry's calls after reading this (1 Jan 2027):**
+1. A hit on the scope from gunfire is rare but possible, and the splashes blot out the view.
+2. Yes to going deeper letting you move faster without being heard.
+3. Yes to layers helping you slip away but not protecting you once he's on top of you, to none in nearly half of attacks, and to no layer instrument on the first patrol.
+
+The exact numbers below are still Claude's suggestions, to be tuned in testing.
+
 ## The short version
 
 1. **Ships often fired at periscopes. I found no case where a raised scope was hit.** The hits on record struck boats that were surfaced or just diving.
