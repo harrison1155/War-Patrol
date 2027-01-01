@@ -222,6 +222,10 @@ globalThis.Sim = (() => {
     const r = dist(S.own, S.esc); say(S, 'sonar', r > 2500 ? W.screwsFaint : r > 1000 ? W.screwsLoud : W.screwsClose, { brg: brg3(bearing(S.own, S.esc) + gauss(S) * N.sonar.error) });
   }
 
+  // How far a sonar line sits from your track, in degrees: + is to the right.
+  function sonarFit(S, s) { return !S.sol || S.pendingZig != null || s.t < S.sol.t ? null : diff(bearing(s, project(S.sol, s.t)), s.tgt); }
+  // How much of that could just be sonar's own error.
+  const sonarSlack = (S, s) => 1.6 * (s.sight ? 1 : N.sonar.error + N.sonar.errorPer1000 * dist(s, project(S.sol, s.t)) / 1000);
   function listen(S, speak = true) {
     const L = N.sonar, up = S.own.down < 0.5;
     if (!up && S.own.speed > L.maxOwnSpeed + 0.25) { S.sonarOff = false; if (speak) say(S, 'sonar', W.sonarDeaf); return; }
@@ -549,5 +553,5 @@ globalThis.Sim = (() => {
       speedError: s ? +(s.est.speed - s.real.speed).toFixed(1) : null, battery: Math.round(S.own.battery),
     };
   }
-  return { KT, D, norm, diff, clamp, go, dist, bearing, aobOf, brg3, create, step, running, hits, stamp, track, removeLook, callZig, setZig, calledZigs, aimOn, shape, aside, climb, coverage, confirm, scopeUp, scopeDown, mark, angleHint, seeEscort, plotLook, project, quality, intercept, shotPlan, fan, fire, dive, risk, wakeRisk, summary, gauss, rand };
+  return { sonarFit, sonarSlack, KT, D, norm, diff, clamp, go, dist, bearing, aobOf, brg3, create, step, running, hits, stamp, track, removeLook, callZig, setZig, calledZigs, aimOn, shape, aside, climb, coverage, confirm, scopeUp, scopeDown, mark, angleHint, seeEscort, plotLook, project, quality, intercept, shotPlan, fan, fire, dive, risk, wakeRisk, summary, gauss, rand };
 })();

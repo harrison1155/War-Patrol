@@ -12,7 +12,7 @@ globalThis.autoplay = async seed => {
     for (let i = 0; i < 20 && Game.ui.scopeOpen; i++) { Game.ui.brg = bearing(Game.S.own, Game.S.tgt); await wait(.25); }
     if (!Game.ui.scopeOpen) break;
     $('mark').click(); $('down').click(); const S = Game.S, r = dist(S.own, S.tgt) * Math.exp(g() * .12);
-    set('range', 1000 * Math.log(r / 500) / Math.log(28)); set('angle', Math.round(aobOf(S.tgt, S.own) + g() * 10)); if (S.sol && Math.abs(diff(S.sol.course, bearing(S.own, S.tgt) + 180 - +$('angle').value)) > 26 && !$('newLeg').disabled) { $('newLeg').click(); notes.push('called a zig'); } $('plotIt').click(); await wait(.3);
+    Game.setRange(r); set('angle', Math.round(aobOf(S.tgt, S.own) + g() * 10)); if (S.sol && Math.abs(diff(S.sol.course, bearing(S.own, S.tgt) + 180 - +$('angle').value)) > 26 && !$('newLeg').disabled) { $('newLeg').click(); notes.push('called a zig'); } $('plotIt').click(); await wait(.3);
     if (S.looks.length === 3 && !S.removed.length && notes.push('removed a call')) { Game.ui.menu = { who: 'target', i: 0 }; $('rub').click(); }
     const k = shotPlan(S);
     if (k.ok && S.looks.length > 1 && (k.run < 2200 || S.alarm != null)) {

@@ -173,6 +173,9 @@ Harry's verdict (17 Dec 2026): a good start, and the real-time periscope works. 
 
 - **Time always runs**, on the plot and with the scope up. A button speeds through 3 minutes and stops early if something happens. This replaces the turn-based approach, as a test. There is no speed-up while torpedoes run or the escort is hunting.
 - **The track comes only from the captain's calls.** Sonar never moves it. The plot team works out speed from the calls, and warns when sonar disagrees.
+- **The plot looks like a wartime maneuvering board** (Harry's ask, 1 Jan 2027): chart paper with printed range circles, bearing lines and a compass ring, and pencil marks. Submarine [radar plotting manuals](https://ibiblio.org/hyperwar/USN/ref/RADFIVE/RADFIVE-3.html) used the same kind of printed board.
+- **Range is called on a sliding tape**, a log scale like the [approach omnimeter](https://cdn08.usni.org/magazines/proceedings/1922/june/approach-omnimeter), a slide rule submariners used. Yards along the top, scope marks along the bottom, in 50-yard steps.
+- **Only the newest sonar line is drawn.** Its label says whether it fits your track, allowing for sonar's own error. A small blue ring shows where your track had him when it was heard.
 - **Calls can be removed** by right-clicking them. The track is then reworked as if the call was never made. Your calls, the track, sonar and escort sightings each have their own look and can be hidden.
 - **Named spreads, with width and number both counting.** The shot screen draws the spread against his length and says how wrong your speed or angle can be and still hit.
 - **Surfaced in daylight is as good as seen.** Night is different, and comes in milestone 3.

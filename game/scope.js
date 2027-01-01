@@ -54,6 +54,7 @@ globalThis.Scope = (() => {
     c.fillStyle = '#d8b13c'; c.font = '600 14px Barlow, sans-serif'; c.beginPath(); c.arc(bx, by, 5, 0, 7); c.fill(); c.lineWidth = 3; c.strokeStyle = '#111'; const tx = cx + Math.cos(k) * (R - 34), ty = cy + Math.sin(k) * (R - 34); c.strokeText('bow', tx, ty); c.fillText('bow', tx, ty);
     // Seconds of exposure
     const sec = S.scope.seconds, hot = sec > N.scope.safeSeconds; c.fillStyle = hot ? '#e2654f' : '#e6e8e1'; c.font = '700 34px "Barlow Condensed", sans-serif'; c.textAlign = 'left'; c.fillText(Math.floor(sec) + 's', Math.max(12, cx - R), Math.max(28, cy - R + 20));
+    c.fillStyle = '#e6e8e1'; c.font = '600 19px "Barlow Condensed", sans-serif'; c.fillText(ui.rangeText || '', Math.max(12, cx - R), Math.max(54, cy - R + 46));
   }
 
   function ship(c, eye, o, shape, brg, cx, hor, px, time, now) {

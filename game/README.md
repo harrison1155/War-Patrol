@@ -7,7 +7,7 @@ Open `index.html` in a browser. Nothing to install.
 | Any number: speeds, zigzag, detection, spreads | `data/numbers.js` |
 | Any line the crew says, or the after-action reasons | `data/words.js` |
 | The rules of an attack | `sim.js` |
-| The plot, the periscope, the buttons | `plot.js`, `scope.js`, `main.js` |
+| The plot, the periscope, the buttons | `plot.js`, `scope.js`, `tape.js`, `main.js` |
 
 Tests, run from the repo root:
 
