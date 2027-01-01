@@ -2,7 +2,7 @@
 
 This is the shared memory between work threads. Update it at the end of each thread.
 
-**Status:** milestone 1, the ugly approach, is built and waiting for Harry's playtests. The game is in `game/` ([how it's laid out](../game/README.md)), and what was built is under "Milestone 1 as built" below.
+**Status:** milestone 1, the ugly approach, is built and passed by Harry (1 Jan 2027). Milestone 2 waits for Harry's "go". The game is in `game/` ([how it's laid out](../game/README.md)), and what was built is under "Milestone 1 as built" below.
 
 **Milestone paper:** [MILESTONES.md](MILESTONES.md) holds the version 1 scope, the agreed done line, the milestones and the target numbers. Approved by Harry, 30 Dec 2026.
 

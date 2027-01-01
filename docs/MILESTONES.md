@@ -131,7 +131,7 @@ Why it's worded this way:
 
 Things that came up and are **not** in version 1 unless Harry moves them. Anything new that comes up goes here first.
 
-- **Hands-on controls (Harry, 1 Jan 2027).** Raising, lowering and turning the scope should feel like the real thing, and the button layout should improve. Needs ideas and mockups first.
+- **Hands-on controls (Harry, 1 Jan 2027).** Raising, lowering and turning the scope should feel like the real thing, and the button layout should improve. Needs ideas and mockups first; which milestone is not decided. How Harry remembers it: you raise and lower the scope by turning a control above your head that works the hydraulics, and you see the scope break the water. It's all one motion, so **not** a key you hold down.
 - Tokyo Rose radio channel (period music can carry the mood without it; it also needs careful handling of real propaganda).
 - More than three patrols, or a free-play mode.
 - A downloadable save file and cloud saves.
@@ -176,7 +176,7 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 
 ### Milestone 1: the ugly approach (core loop, part 1)
 
-**Status: round three built 31 Dec 2026 from Harry's feedback, waiting for his next playtest.** What changed is in DESIGN.md, "Milestone 1 as built". Steering and follow-up shots after firing were moved up from milestone 2; depth charges were not. [Playable link](https://claude.ai/artifact/DJQ8MqVVhkTGV1BBUx9JxU) (private to Harry). None of the "done when" checks can be ticked until Harry has played it. Simulated results are in section 8.
+**Status: passed, 1 Jan 2027.** Harry, after 9 logged attacks: the core loop and planning is engaging, and "it seems fairly tense and reactive". The escort is still too mild, and becomes a real threat in milestone 2. What changed is in DESIGN.md, "Milestone 1 as built". Steering and follow-up shots after firing were moved up from milestone 2; depth charges were not. [Playable link](https://claude.ai/artifact/DJQ8MqVVhkTGV1BBUx9JxU) (private to Harry). Simulated results are in section 8.
 
 **Goal:** find out whether the approach and the shot are fun with nothing but boxes, lines and text.
 
@@ -206,7 +206,7 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 
 **Done when:**
 
-1. Harry can play an attack from first sighting to hit or miss in **8 to 12 minutes** (target, to be measured).
+1. Harry can play an attack from first sighting to hit or miss in **6 to 12 minutes** (Harry's call, 1 Jan 2027; it was 8 to 12).
 2. After a miss, Harry can say **why** he missed from the after-action screen.
 3. "Another look" is **not always** the right move: in Harry's playtests, at least some attacks are lost by looking too much, and some by firing too early. (Measured from a log the game keeps.)
 4. Harry has played it at least 5 times and says whether the planning is tense and reactive. **If it isn't, milestone 1 repeats with changes, and nothing else gets built.**
@@ -223,6 +223,7 @@ Each milestone ends with: a plain-English explanation, test steps, a playable li
 
 **What's in it:**
 
+- Harry, 1 Jan 2027: the escort should get more engaging here, through escape, evasion and damage.
 - Harry's test (30 Dec 2026): escaping "needs to be gamified as well to feel exciting, and surviving depth charges and minimizing damage depends on good decisions."
 - Real-time evasion against one escort: it searches, gets contact, makes depth-charge runs.
 - The player's choices: depth, speed, silent running, turns. Simple ideas only: going deep and slow is quieter but slower; turning away changes your aspect.
@@ -303,7 +304,7 @@ These are **starting proposals** for Harry to change. Results get reported again
 | --- | --- | --- |
 | Time for one whole attack, sighting to escape (from milestone 2) | 8 to 15 minutes | 4 to 5 attacks plus map and boat time in 1.5 hours |
 | Share of a patrol spent in attacks | Half to two-thirds | The attack is the heart of the game; the rest is boat and map |
-| Attacks in milestone 1 where a good player gets a hit | About half | Harry's call. No torpedo failures yet |
+| Attacks in milestone 1 where a good player gets a hit | More than half is fine | Harry's call, 1 Jan 2027 (it was about half). Damage, depth charges, night and faulty torpedoes will pull it down later |
 | Hit rate per torpedo, Patrol 1 (with Mark 14 failures) | 20 to 35% | Hard on purpose; historically worse than later in the war |
 | Hit rate per torpedo, Patrol 2 and 3 | 40 to 55% | Torpedoes fixed, but the enemy is better |
 | Difference in hit rate, rested skilled team against tired green team | At least 15 points | The crew has to matter, and it has to be noticeable |
@@ -332,7 +333,7 @@ Losing the boat returns the player to the save before that attack, so a loss cos
 
 - **The good captain is above the target of about half.** Harry was told about 61% and chose it. Torpedo failures, which come later, will pull it down.
 - **His scope gives him away** in 23% of attacks, against 52% before. An attack takes about 32 game minutes, up from 26.
-- **Later the same day,** sonar lines were made to drift instead of jumping about. The good captain then hit 66% and sank him in 50%, possibly because false sonar warnings held him back less often. Not retuned yet.
+- **Later the same day,** sonar lines were made to drift instead of jumping about. The good captain then hit 66% and sank him in 50%, possibly because false sonar warnings held him back less often. Harry said more than half is fine for so simple a scenario, so it was not retuned.
 - **Snapshots at the escort** sink him 16% of the time (235 fired).
 - **Hits by torpedo run, single salvos:** under 1,000 yards 82%, 1,000s 85%, 2,000s 76%, 3,000s 51%, 4,000s 34%.
 
