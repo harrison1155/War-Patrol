@@ -59,7 +59,7 @@ Each real patrol behind these has 4 to 5 attacks or encounters, which is the tar
 
 ### Sources
 
-- Mark 14 torpedo failures: [NHHC H-Gram 008](https://history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-008/h-008-3.html)
+- Mark 14 torpedo failures: [NHHC H-Gram 008](https://history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-008/h-008-3.html). Failure rates, captains' workarounds and proposals: [torpedo-failures.md](research/torpedo-failures.md)
 - [DANFS: Guardfish](https://history.navy.mil/research/histories/ship-histories/danfs/g/guardfish-i.html), [DANFS: Silversides](https://www.history.navy.mil/research/histories/ship-histories/danfs/s/silversides-i.html)
 - [DANFS: Harder](https://history.navy.mil/research/histories/ship-histories/danfs/h/harder-i.html), [DANFS: Tang](https://www.history.navy.mil/research/histories/ship-histories/danfs/t/tang-i.html), [National Archives, Prologue: Submarine lifeguards](https://www.archives.gov/publications/prologue/2014/fall/submarine-lifeguards)
 - [NHHC H-Gram 041: Barb](https://history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-041/h-041-2.html)
