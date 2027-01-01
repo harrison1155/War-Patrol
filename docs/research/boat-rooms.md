@@ -139,9 +139,9 @@ Harry, 1 Jan 2027: today he would look at the sonar picture, but he isn't sure w
 
 The captain's bunk is the best clue found: depth and heading are what he could check without getting up. No source read so far says outright what a wartime captain looked at first.
 
-## Still open for Harry
+## The home screen
 
-- Where the captain should be between attacks: the conn, or his cabin.
+**Harry's call, 1 Jan 2027:** between attacks, the player's home screen is the conn.
 
 ## Other research that could run now
 
