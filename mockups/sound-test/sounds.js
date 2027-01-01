@@ -3,13 +3,13 @@
 //
 // How to use it (this file is meant to be lifted into the game):
 //   const kit = makeSounds(audioContext, SOUND_NUMBERS, whereItPlaysInto);
-//   kit.charge(time, near)              one depth charge: click, gap, boom
+//   kit.charge(time, near, 'nuts')      one depth charge: click, gap, boom ('nuts', 'hammer' or 'crack')
 //   kit.prepare(near)                 build a charge early (about a quarter second of work)
-//   kit.ping(time, near, 'thud')        one ping ('thud' or 'peep')
+//   kit.ping(time, near, 'thud')        one ping ('sea', 'hull', 'peep' or 'thud')
 //   kit.splash(time)                    a charge hitting the water
 //   const s = kit.screws('swish');      his screws, running until s.stop(time)
 //     s.near(value, time)               move him closer or farther (0 to 1)
-//   const f = kit.fans(); f.stop(time, 'down' or 'cut')
+//   const f = kit.fans(); f.stop(time, 'cut' or 'down')
 //   kit.pass(time, picks)               one whole pass, returns its moments
 // "near" runs from 0 (barely heard) to 1 (right on top of you).
 globalThis.makeSounds = (ctx, N, out) => {
@@ -65,29 +65,46 @@ globalThis.makeSounds = (ctx, N, out) => {
 
   const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
 
+  const addStruckSteel = (d, at, seed, { from, to, modes, long, touch, loud }) => {
+    // Real steel has no single note: dozens of them, unrelated, the high ones gone first.
+    // "touch" is how long the blow is in contact. A longer touch sounds duller and heavier.
+    const r = dice(seed), hit = new Float32Array(Math.ceil((long * 7 + 0.02) * rate));
+    for (let k = 0; k < modes; k++) {
+      const hz = from * (to / from) ** ((k + r()) / modes), decay = long * (from / hz) ** 0.55 * (0.5 + r());
+      const a = (0.3 + r()) / (1 + (hz * touch * 2) ** 2), turn = r() * TAU, step = TAU * hz / rate;
+      for (let i = 0, n = Math.min(hit.length, decay * 7 * rate); i < n; i++) hit[i] += a * Math.sin(turn + step * i) * Math.exp(-i / rate / decay);
+    }
+    for (let i = 0, n = touch * 2 * rate; i < n; i++) hit[i] += 2.5 * (r() * 2 - 1) * (1 - i / n); // the contact itself
+    let top = 0; for (const v of hit) top = Math.max(top, Math.abs(v));
+    for (let i = 0, o = at * rate | 0; i < hit.length && o + i < d.length; i++) d[o + i] += hit[i] / top * loud * Math.min(1, i / (0.0002 * rate));
+  };
+
   // ---- the steel room you hear it all in ----
-  const roomSound = draw(0.9, d => {
-    noise(d, 11);
+  const roomSound = (seed, ring) => draw(0.9, d => {
+    noise(d, seed);
     for (let i = 0, y = 0; i < d.length; i++) { const t = i / rate; y += 0.25 * (d[i] - y); d[i] = y * Math.exp(-t / 0.13) * 0.5; }
-    addHullRing(d, 0, 12, 0.05, 0.3);
+    if (ring) addHullRing(d, 0, 12, 0.05, 0.3);
   });
   const seaSound = draw(4, d => { rumble(d, 13); for (let i = 0; i < d.length; i++) d[i] *= Math.exp(-i / rate / 1.1) * Math.min(1, i / rate * 30); });
   const bus = ctx.createGain(), room = ctx.createConvolver(), sea = ctx.createConvolver();
   const toRoom = ctx.createGain(), toSea = ctx.createGain(), limit = ctx.createDynamicsCompressor();
-  room.buffer = roomSound; sea.buffer = seaSound; toRoom.gain.value = 0.3; toSea.gain.value = 0.3;
+  room.buffer = roomSound(11, true); sea.buffer = seaSound; toRoom.gain.value = 0.3; toSea.gain.value = 0.3;
   limit.threshold.value = -5; limit.ratio.value = 12; limit.attack.value = 0.002; limit.release.value = 0.2;
   bus.connect(limit); bus.connect(toRoom).connect(room).connect(limit); toSea.connect(sea).connect(limit); 
   // A last safety net, so nothing ever clips or jumps past full volume.
   const ceiling = ctx.createWaveShaper(), curve = new Float32Array(2049);
   for (let i = 0; i < 2049; i++) curve[i] = 0.95 * Math.tanh((i / 1024 - 1) * 1.25);
   ceiling.curve = curve; limit.connect(gain(0.8, ceiling)); ceiling.connect(out);
+  // Charges get the same room without its ring, which made the click sound like a chime.
+  const chargeBus = ctx.createGain(), plainRoom = ctx.createConvolver();
+  plainRoom.buffer = roomSound(14, false); chargeBus.connect(limit); chargeBus.connect(gain(0.3, plainRoom)); plainRoom.connect(limit);
 
   const long = { noise: draw(5, d => noise(d, 21)), rumble: draw(7, d => rumble(d, 22)) };
   const filter = (type, hz, q, to) => { const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = hz; f.Q.value = q; f.connect(to); return f; };
   const loop = (buffer, to, speed = 1) => { const s = ctx.createBufferSource(); s.buffer = buffer; s.loop = true; s.playbackRate.value = speed; s.connect(to); return s; };
   const tone = (type, hz, to) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = hz; o.connect(to); return o; };
-  const play = (buffer, at, loud, wet = 0) => {
-    const s = ctx.createBufferSource(), g = gain(loud, bus); s.buffer = buffer; s.connect(g);
+  const play = (buffer, at, loud, wet = 0, into = bus) => {
+    const s = ctx.createBufferSource(), g = gain(loud, into); s.buffer = buffer; s.connect(g);
     if (wet) g.connect(gain(wet, toSea));
     s.start(at); return s;
   };
@@ -100,7 +117,7 @@ globalThis.makeSounds = (ctx, N, out) => {
     all.gain.setValueAtTime(0, at); all.gain.linearRampToValueAtTime(F.loud, at + 0.4);
     parts.forEach(p => p.start(at));
     return {
-      stop(when, how = 'down') {
+      stop(when, how = 'cut') {
         const lasts = how === 'cut' ? F.cutOff : F.windDown;
         all.gain.setValueAtTime(F.loud, when);
         if (how === 'cut') all.gain.linearRampToValueAtTime(0, when + lasts);
@@ -133,7 +150,23 @@ globalThis.makeSounds = (ctx, N, out) => {
     }
     if (kind === 'thud') { addTone(d, 0, 170, 0.06, 0.7); addNoise(d, 0, 41, { decay: 0.02, from: 700, loud: 0.5 }); }
   })]));
-  const ping = (at, near, kind = 'thud') => play(pingSounds[kind], at, sweep(N.pings.loudFar, N.pings.loudNear, clamp(near)) * (kind === 'peep' ? 0.45 : 1), 0.25);
+  // "sea": the pulse, then the sea throwing it back from everywhere at once, which is what an operator calls reverberation.
+  pingSounds.sea = draw(2.6, d => {
+    const P = N.pings.sea, r = dice(43), k = 1 - Math.exp(-TAU * P.smear / rate); let a = 0, b = 0;
+    for (let i = 0; i < d.length; i++) {
+      const t = i / rate, w = TAU * P.pitch * t, tail = Math.min(1, t / P.lasts) * Math.exp(-Math.max(0, t - P.lasts) / P.echo);
+      a += k * (r() * 2 - 1 - a); b += k * (r() * 2 - 1 - b);
+      const pulse = t < P.lasts ? Math.min(1, t / 0.014, (P.lasts - t) / 0.03) : 0;
+      d[i] = 0.62 * pulse * (Math.sin(w) + 0.12 * Math.sin(2 * w)) + P.echoLoud * tail * (a * Math.sin(w) + b * Math.cos(w)) / Math.sqrt(k);
+    }
+  });
+  // "hull": a short hard pulse striking the plating, heard as steel more than as a note.
+  pingSounds.hull = draw(0.8, d => {
+    const P = N.pings.hull;
+    for (let i = 0; i < P.lasts * rate; i++) { const t = i / rate; d[i] = 0.55 * Math.min(1, t / 0.002, (P.lasts - t) / 0.012) * Math.sin(TAU * P.pitch * t + 0.5 * Math.sin(TAU * P.pitch * 0.5 * t)); }
+    addStruckSteel(d, 0, 44, { from: P.pitch * 0.45, to: P.pitch * 1.9, modes: 46, long: 0.11, touch: 0.0002, loud: 0.4 });
+  });
+  const ping = (at, near, kind = 'sea') => play(pingSounds[kind], at, sweep(N.pings.loudFar, N.pings.loudNear, clamp(near)) * (kind === 'thud' ? 1 : 0.45), 0.25);
 
   // ---- his screws ----
   const turn = draw(1, d => { // one turn of one shaft: CHUG, chug, chug
@@ -172,15 +205,25 @@ globalThis.makeSounds = (ctx, N, out) => {
   const C = N.charge;
   const gapFor = near => mix(C.gapFar, C.gapNone, clamp(near / C.gapGoneAt));
   const built = new Map();
-  const chargeSound = near => {
-    const n = clamp(Math.round(near * 20) / 20), key = n.toFixed(2);
+  const CLICKS = { // near: 0 far, 1 close. Each grows heavier as he closes
+    nuts(d, n, seed) { // SOURCE: Salmon, "two small nuts had been dropped" on the hull
+      const blow = { from: mix(520, 210, n), to: 7500, modes: 70, long: mix(0.035, 0.09, n), touch: mix(0.00018, 0.0005, n) };
+      addStruckSteel(d, 0, seed, { ...blow, loud: mix(1.1, 1.3, n) });
+      if (n < 0.7) addStruckSteel(d, 0.085, seed + 1, { ...blow, from: blow.from * 1.15, loud: 0.7 * (1 - n) });
+    },
+    hammer(d, n, seed) { // SOURCE: "a child playing with a toy hammer", up to a "hard metallic" blow
+      addStruckSteel(d, 0, seed, { from: mix(230, 120, n), to: 5200, modes: 80, long: mix(0.08, 0.2, n), touch: mix(0.0006, 0.0009, n), loud: mix(1.1, 1.3, n) });
+    },
+    crack(d, n, seed) { // the pressure front itself: a dry snap with almost no ring
+      addNoise(d, 0, seed, { rise: 0.0003, decay: mix(0.0035, 0.008, n), from: 9000, to: 1500, low: 250, loud: mix(1.6, 2, n) });
+      addStruckSteel(d, 0.0008, seed + 1, { from: 150, to: 2600, modes: 50, long: mix(0.02, 0.05, n), touch: 0.0004, loud: 0.5 });
+    },
+  };
+  const chargeSound = (near, click = 'nuts') => {
+    const n = clamp(Math.round(near * 20) / 20), key = click + n.toFixed(2);
     if (!built.has(key)) built.set(key, draw(n < C.waterFrom ? 5.5 : 9, d => {
-      const gap = gapFor(n), far = 1 - n, seed = 100 + Math.round(n * 20) * 7;
-      // the click: two small nuts dropped on the hull, growing into a hammer blow
-      addTone(d, 0, mix(1900, 900, n), mix(0.018, 0.05, n), mix(1.5, 0.9, n)); addTone(d, 0, mix(3150, 1530, n), 0.012, 0.6);
-      addNoise(d, 0, seed, { decay: mix(0.004, 0.02, n), from: 6000, loud: mix(0.3, 1, n) });
-      if (n < 0.6) { addTone(d, 0.09, 1720, 0.014, far); addTone(d, 0.09, 2900, 0.01, 0.5 * far); }
-      if (n > 0.3) addHullRing(d, 0, seed + 1, 0.16 * n, mix(0.15, 0.7, n));
+      const gap = gapFor(n), seed = 100 + Math.round(n * 20) * 7;
+      if (n > 0.6) addHullRing(d, 0, seed + 1, 0.16 * n, mix(0.15, 0.7, n));
       // the boom: far off it swells and rolls, close in it hits
       const waves = n >= C.threeWavesFrom ? C.waves : [0];
       waves.forEach((w, i) => {
@@ -195,6 +238,9 @@ globalThis.makeSounds = (ctx, N, out) => {
         for (let k = 0; k < 26 * n; k++) addTone(d, gap + 0.15 + r() ** 2 * 1.9, 1100 + r() * 4200, 0.01 + r() * 0.05, 0.16 * r() * n);
       }
       for (let i = 0; i < d.length; i++) d[i] = Math.tanh(d[i] * mix(0.9, 1.9, n)); // overload, as the ear does
+      const click1 = new Float32Array(rate); CLICKS[click](click1, n, seed); // kept out of the overload, so it stays clean
+      let top = 0; for (const v of click1) top = Math.max(top, Math.abs(v));
+      for (let i = 0; i < click1.length; i++) d[i] += click1[i] / top * (click === 'nuts' ? 1.7 : 1) * mix(C.clickFar, C.clickNear, n);
       if (n >= C.waterFrom) { // water falling back through the superstructure
         const q = (n - C.waterFrom) / (1 - C.waterFrom);
         addNoise(d, gap + 0.9, seed + 30, { rise: 0.7, decay: 1.25, from: 2300, to: 700, low: 260, loud: 0.1 + 0.2 * q });
@@ -204,10 +250,10 @@ globalThis.makeSounds = (ctx, N, out) => {
     }));
     return built.get(key);
   };
-  const charge = (at, near) => play(chargeSound(near), at, sweep(C.loudFar, C.loudNear, clamp(near)), mix(0.5, 0.35, near));
+  const charge = (at, near, click) => play(chargeSound(near, click), at, sweep(C.loudFar, C.loudNear, clamp(near)), mix(0.5, 0.35, near), chargeBus);
 
   // ---- one whole pass ----
-  const pass = (at, { fans: how = 'down', ping: kind = 'thud', screws: turnKind = 'swish', real = false } = {}) => {
+  const pass = (at, { fans: how = 'cut', ping: kind = 'sea', screws: turnKind = 'swish', click = 'nuts', real = false } = {}) => {
     const P = N.pass, moments = [], note = (t, text) => moments.push({ at: t, text });
     const nearAt = t => { const s = P.screws; let i = 1; while (i < s.length - 1 && s[i][0] < t) i++; return mix(s[i - 1][1], s[i][1], clamp((t - s[i - 1][0]) / (s[i][0] - s[i - 1][0]))); };
     const first = P.splashes[0] + (real ? P.sinkReal : P.sinkShort), last = first + P.charges.at(-1)[0];
@@ -222,7 +268,7 @@ globalThis.makeSounds = (ctx, N, out) => {
     for (let t = P.screws[0][0]; t <= end; t += 0.25) s.near(nearAt(t), at + t, 0.2);
     s.stop(at + end); note(P.splashes[0], 'Overhead');
     P.splashes.forEach(t => splash(at + t));
-    P.charges.forEach(([t, near]) => charge(at + first + t, near)); note(first, 'Charges'); note(last + 5, 'Quiet');
+    P.charges.forEach(([t, near]) => charge(at + first + t, near, click)); note(first, 'Charges'); note(last + 5, 'Quiet');
     return { moments, total, splashes: P.splashes.map(t => t), charges: P.charges.map(([t, near]) => ({ at: first + t, near })) };
   };
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The hunter's sounds</title>
-<meta name="claude:search" content="A listening test for a WWII submarine game. Play one escort attack as heard inside the boat, then each sound alone: fans stopping, sonar pings, propeller screws, and depth charges with a click and a boom. Choose versions, rate what rattles you, and copy your verdict. Dark steel page with a pencil sound chart; a soundboard.">
+<meta name="claude:search" content="A listening test for a WWII submarine game, round two. Play one escort attack as heard inside the boat, then compare three versions of the depth charge click and three sonar pings. Rate each and copy your verdict. Dark steel page with a pencil sound chart; a soundboard.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
 :root{color-scheme:dark;--paper:#e9ece8;--pencil:#23292b;--steel:#20282b;--steel2:#2c3639;--line:#5b696b;--ink:#e6e9e6;--dim:#b0bab8;--go:#d8b13c;--red:#c4432f}
@@ -43,7 +43,7 @@ footer{padding-bottom:48px}
 <body>
 <header>
   <h1>The hunter's sounds</h1>
-  <p>Put headphones on, start at a low volume, and play one pass with your eyes closed. The charges are much louder than everything before them.</p>
+  <p>Round two. Your picks are locked in: fans cut off at once, swishing screws, and 10 seconds for the charges to sink. Only the click and the pings have changed. Start at a low volume, because the charges are loud.</p>
 </header>
 <main>
   <div id="chart"><canvas id="wave" tabindex="0" role="slider" aria-label="Position in the pass, in seconds" aria-valuemin="0" aria-valuenow="0"></canvas></div>
@@ -52,41 +52,24 @@ footer{padding-bottom:48px}
     <div id="volBox"><label for="vol" style="padding:0">Volume</label><input id="vol" type="range" min="0" max="100" value="50"></div>
   </div>
   <p id="noSound" role="status" hidden>The browser isn't giving this page any sound. Check that speakers or headphones are connected, then press play again.</p>
-  <fieldset style="margin:18px 0 10px"><legend>How long the charges take to sink</legend><div class="row" data-pick="sink"></div></fieldset>
-  <p class="dim">The usual Japanese charge sank about 6 feet a second, so one set for 197 feet took about 33 seconds (<a href="https://navweaps.com/Weapons/WAMJAP_ASW.php">NavWeaps</a>). Everything else in this pass is squeezed for play.</p>
   <div id="ratePass" style="padding:18px 0 34px;display:grid;gap:12px;max-width:640px"></div>
 
   <section>
-    <div><h2>The fans stop</h2>
-      <p>The boat's own background goes away, and you notice how loud it was. Captains usually shut off the ventilation to run silent.</p>
-      <p class="dim">Source: <a href="https://www.ibiblio.org/hyperwar/USN/rep/WDR/WDR58/WDR58-21.html">War Damage Report 58</a>. How the fans sounded is my guess.</p></div>
-    <div><div class="row" data-pick="fans"></div><div class="row"><button class="play" data-play="fans">Play</button></div><div data-rate="fans"></div></div>
+    <div><h2>The click</h2>
+      <p>You said it sounded bad and fake. It was built from two pure notes, and struck steel doesn't do that. These are built from dozens of clashing notes that die at different speeds.</p>
+      <p class="dim">Crews described two small nuts dropped on the hull, a child's toy hammer, and a hard metallic click-bang up close. Source: <a href="https://ibiblio.org/hyperwar/NHC/WarDamageReports/SummWarDamageSub7DEC41-12AUG45Vol.II/SummWarDamageSub7DEC41-12AUG45Vol.II.html">Navy war damage summary</a>. The dry crack is my own idea.</p></div>
+    <div><div class="row" data-pick="click"></div>
+      <div id="gap" aria-hidden="true"></div>
+      <div><label for="close">How close</label><input id="close" type="range" min="0" max="100" step="5" value="25"><div class="ends" style="margin-top:0"><span>He's guessing</span><span>He has you</span></div></div>
+      <div class="row"><button class="play" data-play="charge">Drop it</button><button class="play" data-play="clicks">Three clicks, no boom</button></div>
+      <div data-rate="charges"></div></div>
   </section>
 
   <section>
     <div><h2>Pings</h2>
-      <p>More than 2 seconds apart, he's searching: "long scale". Quicker than that is "short scale", and he's probably closing.</p>
-      <p class="dim">"Dull thuds or sometimes shrill peeps", on a submarine's own listening gear. Source: <a href="https://legacy.maritime.org/doc/fleetsub/sonar/chap4.php">Sonar Operator's Manual</a>.</p></div>
+      <p>Two new peeps beside the one you heard. In the first, the sea throws the sound back after each ping. In the second, a shorter, harder ping strikes the plating.</p>
+      <p class="dim">The Navy's manual only says "shrill peeps", so the rest is my reading. Source: <a href="https://legacy.maritime.org/doc/fleetsub/sonar/chap4.php">Sonar Operator's Manual</a>.</p></div>
     <div><div class="row" data-pick="ping"></div><div class="row"><button class="play" data-play="long">Long scale</button><button class="play" data-play="short">Short scale</button></div><div data-rate="pings"></div></div>
-  </section>
-
-  <section>
-    <div><h2>His screws</h2>
-      <p>Louder, faster and less muffled as he comes. The manual says "rhythmic, swishing beats". Tambor's crew said a rumble that grew until it roared "like a steam locomotive crossing a trestle directly overhead".</p>
-      <p class="dim">Sources: <a href="https://legacy.maritime.org/doc/fleetsub/sonar/chap4.php">Sonar Operator's Manual</a>, <a href="https://www.usni.org/magazines/naval-history/2009/december/cornered-bottom-east-china-sea">Naval History</a>.</p></div>
-    <div><div class="row" data-pick="screws"></div><div class="row"><button class="play" data-play="run">He runs over you</button><button class="play" data-play="hold">Hold him here</button></div>
-      <div><label for="near">Where he is</label><input id="near" type="range" min="2" max="100" value="45"><div class="ends" style="margin-top:0"><span>Barely heard</span><span>Right overhead</span></div></div><div data-rate="screws"></div></div>
-  </section>
-
-  <section>
-    <div><h2>The click and the boom</h2>
-      <p>The gap tells you how close it was. Crews felt safe if they heard the click first. Far off, it was like two small nuts dropped on the hull, then the charge a second or two later. Close in, it was one hard click-bang.</p>
-      <p class="dim">Source: <a href="https://ibiblio.org/hyperwar/NHC/WarDamageReports/SummWarDamageSub7DEC41-12AUG45Vol.II/SummWarDamageSub7DEC41-12AUG45Vol.II.html">Navy war damage summary</a>. The gaps in between are my choice.</p></div>
-    <div><div id="gap" aria-hidden="true"></div>
-      <div><label for="close">How close</label><input id="close" type="range" min="0" max="100" step="5" value="50"><div class="ends" style="margin-top:0"><span>He's guessing</span><span>He has you</span></div></div>
-      <div class="row"><button class="play" data-play="charge">Drop it</button><button class="play" data-play="guess">Drop one without telling me</button></div>
-      <p id="reveal" class="dim" aria-live="polite">Test yourself: can you tell how close it was by ear?</p>
-      <div data-rate="charges"></div></div>
   </section>
 
   <section>
@@ -101,15 +84,13 @@ footer{padding-bottom:48px}
 {
   const N = SOUND_NUMBERS, $ = id => document.getElementById(id), all = q => [...document.querySelectorAll(q)];
   const PICKS = {
-    fans: { name: 'Fans', options: { down: 'Coast to a stop', cut: 'Cut off at once' } },
-    ping: { name: 'Pings', options: { thud: 'Dull thuds', peep: 'Shrill peeps' } },
-    screws: { name: 'Screws', options: { swish: 'Swishing beats', train: 'Locomotive' } },
-    sink: { name: 'Sinking', options: { short: '10 seconds', real: '32 seconds, close to real' } },
+    click: { name: 'Click', options: { nuts: 'Nuts on the hull', hammer: 'Hammer on steel', crack: 'Dry crack' } },
+    ping: { name: 'Pings', options: { sea: 'With the sea\'s echo', hull: 'Hard, on the hull', peep: 'Last round\'s peep' } },
   };
-  const RATED = { pass: 'The whole pass', fans: 'The fans', pings: 'The pings', screws: 'The screws', charges: 'The charges' };
-  const FEELS = ['Rattled me', 'A little', 'Left me cold'];
-  const KEY = 'hunter-sounds-1';
-  let state = { picks: { fans: 'down', ping: 'thud', screws: 'swish', sink: 'short' }, rate: {}, notes: {} };
+  const RATED = { pass: 'The whole pass', charges: 'The click', pings: 'The pings' };
+  const FEELS = ['Rattled me', 'A little', 'Left me cold'], REAL = ['Sounds real', 'Getting there', 'Still fake'];
+  const KEY = 'hunter-sounds-2';
+  let state = { picks: { click: 'nuts', ping: 'sea' }, rate: {}, notes: {} };
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) for (const k in state) Object.assign(state[k], s[k]); } catch { /* start fresh */ }
 
   // ---- sound ----
@@ -148,8 +129,8 @@ footer{padding-bottom:48px}
     button.disabled = true; button.textContent = 'Building sounds…';
     for (const k of made.keys()) if (k.startsWith('pass') && k !== key) made.delete(k); // these are big
     await new Promise(r => setTimeout(r, 30));
-    const real = p.sink === 'real', seconds = N.pass.splashes[0] + (real ? N.pass.sinkReal : N.pass.sinkShort) + N.pass.charges.at(-1)[0] + 5 + N.pass.quietAfter;
-    const built = await build(key, seconds, k => k.pass(0, { ...p, real }));
+    const seconds = N.pass.splashes[0] + N.pass.sinkShort + N.pass.charges.at(-1)[0] + 5 + N.pass.quietAfter;
+    const built = await build(key, seconds, k => k.pass(0, p));
     if (key !== passKey()) return;
     pass = built; passAt = 0; measure(); button.disabled = false; button.textContent = 'Play one pass'; drawWave();
   };
@@ -184,29 +165,25 @@ footer{padding-bottom:48px}
   wave.onkeydown = e => { const d = { ArrowLeft: -5, ArrowRight: 5 }[e.key]; if (d) { e.preventDefault(); seek(now() + d); } };
 
   // ---- single sounds ----
-  const near = () => $('near').value / 100;
   const SINGLES = {
-    fans: () => build('fans' + state.picks.fans, 15, k => { k.fans(0).stop(5, state.picks.fans); k.quietBoat(0).stop(14); }),
     long: () => build('long' + state.picks.ping, 14, k => [0, 1, 2, 3].forEach(i => k.ping(.1 + i * N.pings.longScale, .15 + i * .08, state.picks.ping))),
     short: () => build('short' + state.picks.ping, 11, k => { for (let i = 0; i < 8; i++) k.ping(.1 + i * N.pings.shortScale, .5 + i * .07, state.picks.ping); }),
-    run: () => build('run' + state.picks.screws, 31, k => { const s = k.screws(state.picks.screws, 0); for (let t = 0; t <= 30; t += .25) s.near(t < 20 ? t / 20 : 1 - (t - 20) / 10, t, .2); s.stop(30); }),
-    charge: v => build('charge' + v, 9.5, k => k.charge(.1, v)),
+    charge: v => build('charge' + state.picks.click + v, 9.5, k => k.charge(.1, v, state.picks.click)),
+    // the far charge with its boom trimmed off, three times
+    clicks: async () => {
+      const b = (await SINGLES.charge(0)).buffer, d = b.getChannelData(0), c = new AudioBuffer({ length: 3 * SR, sampleRate: SR }), o = c.getChannelData(0), n = SR;
+      for (let k = 0; k < 3; k++) for (let i = 0; i < n; i++) o[k * n + i] = d[i] * Math.min(1, (n - i) / 2000);
+      return { buffer: c };
+    },
   };
-  let secret;
   const drop = async (button, v) => { const b = await SINGLES.charge(v); if (button === pending) start(button, b.buffer); };
   let pending;
   all('[data-play]').forEach(b => b.onclick = async () => {
     const was = playing?.button === b; pending = b; halt(); drawWave(); if (was) return;
     await wake(); const what = b.dataset.play;
-    if (what === 'hold') { const k = makeSounds(ctx, N, out), s = k.screws(state.picks.screws); s.near(near()); begin(b, () => s.stop()).live = s; return; }
     if (what === 'charge') return drop(b, $('close').value / 100);
-    if (what === 'guess') {
-      secret = [0, .3, .6, 1][Math.random() * 4 | 0]; $('reveal').textContent = 'Listen for the gap…'; const mine = secret;
-      await drop(b, mine); setTimeout(() => { if (secret === mine && pending === b) $('reveal').textContent = { 0: 'That was far off. He\'s guessing.', .3: 'That was some way off.', .6: 'That was close.', 1: 'That was right on you.' }[mine]; }, 5000); return;
-    }
     const s = await SINGLES[what](); if (pending === b) start(b, s.buffer);
   });
-  $('near').oninput = () => playing?.live?.near(near());
   const drawGap = () => {
     const v = $('close').value / 100, C = N.charge, gap = C.gapFar + (C.gapNone - C.gapFar) * Math.min(1, v / C.gapGoneAt), at = 4 + gap / 2.2 * 100;
     $('gap').innerHTML = `<i style="left:4%;width:4px;height:${30 + 20 * v}%"></i><b style="left:calc(4% + 8px)">${gap > .3 ? 'Click' : 'Click-bang'}</b><i class="boom" style="left:calc(${at}% + 5px);width:${6 + 12 * v}%;height:${25 + 35 * v}%"></i>${gap > .3 ? `<b style="left:calc(${at}% + 5px)">Boom, ${gap.toFixed(1)} s later</b>` : ''}`;
@@ -215,7 +192,7 @@ footer{padding-bottom:48px}
 
   // ---- choices, ratings and the verdict ----
   const verdict = () => {
-    const lines = ['My verdict on the hunter\'s sounds'];
+    const lines = ['My verdict on the hunter\'s sounds, round two'];
     for (const k in PICKS) lines.push(`${PICKS[k].name}: ${PICKS[k].options[state.picks[k]]}`);
     for (const k in RATED) lines.push(`${RATED[k]}: ${state.rate[k] ?? 'not rated'}${state.notes[k] ? `. ${state.notes[k]}` : ''}`);
     return lines.join('\n');
@@ -228,8 +205,8 @@ footer{padding-bottom:48px}
   all('[data-pick]').forEach(box => { const k = box.dataset.pick; choices(box, Object.entries(PICKS[k].options), () => state.picks[k], v => { if (v === state.picks[k]) return; halt(); state.picks[k] = v; buildPass(); }); });
   for (const k in RATED) {
     const host = k === 'pass' ? $('ratePass') : document.querySelector(`[data-rate=${k}]`);
-    host.innerHTML = `<fieldset><legend>${k === 'pass' ? 'Did the pass rattle you?' : 'Did it rattle you?'}</legend><div class="row"></div></fieldset><input type="text" id="note-${k}" aria-label="What would you change about: ${RATED[k]}" placeholder="What sounds wrong, or what would you change?" style="margin-top:10px">`;
-    choices(host.querySelector('.row'), FEELS.map(f => [f, f]), () => state.rate[k], v => { state.rate[k] = v; });
+    host.innerHTML = `<fieldset><legend>${k === 'pass' ? 'Did the pass rattle you?' : 'Does it sound real?'}</legend><div class="row"></div></fieldset><input type="text" id="note-${k}" aria-label="What would you change about: ${RATED[k]}" placeholder="What sounds wrong, or what would you change?" style="margin-top:10px">`;
+    choices(host.querySelector('.row'), (k === 'pass' ? FEELS : REAL).map(f => [f, f]), () => state.rate[k], v => { state.rate[k] = v; });
     const note = $('note-' + k); note.value = state.notes[k] ?? ''; note.oninput = () => { state.notes[k] = note.value.trim(); save(); };
   }
   $('copy').onclick = async () => {
