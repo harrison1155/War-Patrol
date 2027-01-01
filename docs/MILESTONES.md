@@ -131,6 +131,7 @@ Why it's worded this way:
 
 Things that came up and are **not** in version 1 unless Harry moves them. Anything new that comes up goes here first.
 
+- **Hands-on controls (Harry, 1 Jan 2027).** Raising, lowering and turning the scope should feel like the real thing, and the button layout should improve. Needs ideas and mockups first.
 - Tokyo Rose radio channel (period music can carry the mood without it; it also needs careful handling of real propaganda).
 - More than three patrols, or a free-play mode.
 - A downloadable save file and cloud saves.
@@ -331,6 +332,7 @@ Losing the boat returns the player to the save before that attack, so a loss cos
 
 - **The good captain is above the target of about half.** Harry was told about 61% and chose it. Torpedo failures, which come later, will pull it down.
 - **His scope gives him away** in 23% of attacks, against 52% before. An attack takes about 32 game minutes, up from 26.
+- **Later the same day,** sonar lines were made to drift instead of jumping about. The good captain then hit 66% and sank him in 50%, possibly because false sonar warnings held him back less often. Not retuned yet.
 - **Snapshots at the escort** sink him 16% of the time (235 fired).
 - **Hits by torpedo run, single salvos:** under 1,000 yards 82%, 1,000s 85%, 2,000s 76%, 3,000s 51%, 4,000s 34%.
 
