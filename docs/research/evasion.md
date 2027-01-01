@@ -119,6 +119,10 @@ This replaces my earlier idea of several time jumps between attacks.
 
 So the hour you attack and the charge you carry become one decision. Firing at 10 in the morning on 25% is a gamble, and firing at 4 in the afternoon is not.
 
+**Harry's expectation (1 Jan 2027):** captains in the game will lean toward chasing and being aggressive.
+
+**What that changes (proposal):** chase or charge is then a weak choice, because most players will always chase. So chasing should be the normal, often right thing to do, in line with "don't polish the cannonball". It creates a debt, and the real decision comes at contact: attack now on a thin battery, or trail him and attack nearer dark. To check in testing: if over about 80% of players pick the same answer at contact, the tradeoff isn't working.
+
 **Size: small to medium** for the rule and the jump. The nightly charging choice belongs to the map (milestone 5). Until then, milestone 2 can start each attack with a set charge and hour.
 
 **The strongest case against:** the battery then bites after the exciting part, so a player may feel it as a bill, not a decision. The fix is to show it before firing, in the engineer's words: "Six hours to dark, Captain. We can make that at two knots, not at four."
