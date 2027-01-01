@@ -161,7 +161,7 @@ The change in pinging is real. Sonarmen reported "long scale" for more than 2 se
 
 The captain gives every order. Reports can be late or wrong, and in milestone 3 the man's skill and fatigue decide how often. The lines are examples, not quotes.
 
-**Damage-control decision for milestone 2 (proposal):** a leak aft. Pump now and be heard, or carry the weight and spend battery on speed to hold depth. It comes from Puffer's trim pump, and from Sculpin holding 280 ft at two-thirds speed with a steep up angle [4].
+**Damage-control decision for milestone 2 (proposal; [damage.md](damage.md) has the fuller version):** a leak aft. Pump now and be heard, or carry the weight and spend battery on speed to hold depth. It comes from Puffer's trim pump, and from Sculpin holding 280 ft at two-thirds speed with a steep up angle [4].
 
 ## Draft plan for milestone 2, in build order
 
