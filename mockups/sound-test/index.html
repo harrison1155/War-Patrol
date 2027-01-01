@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The hunter's sounds</title>
+<meta name="claude:search" content="A listening test for a WWII submarine game, round three. Play one escort attack as heard inside the boat, then compare three versions of the depth charge click and three sonar pings. Rate each and copy your verdict. Dark steel page with a pencil sound chart; a soundboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--paper:#e9ece8;--pencil:#23292b;--steel:#20282b;--steel2:#2c3639;--line:#5b696b;--ink:#e6e9e6;--dim:#b0bab8;--go:#d8b13c;--red:#c4432f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--steel);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+main,header{max-width:1080px;margin:auto;padding:0 max(16px,4vw)}
+h1,h2,button,legend,label,output{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+h1{font-size:clamp(34px,5vw,48px);line-height:1.05;margin:0 0 10px;padding-top:28px}
+h2{font-size:30px;line-height:1.1;margin:0}
+p{margin:0;max-width:66ch}a{color:inherit}.dim{color:var(--dim);font-size:16px}
+#chart{background:var(--paper);margin:20px 0 14px}
+#wave{display:block;width:100%;height:clamp(230px,34vh,320px);cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{min-height:46px;border:1px solid var(--line);background:var(--steel2);color:var(--ink);font-size:19px;font-weight:600;padding:0 16px;border-radius:2px;cursor:pointer}
+button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.play{background:var(--go);border-color:var(--go);color:#1b1a12}.play.on{background:var(--red);border-color:var(--red);color:#fff}
+button[aria-pressed=true]{background:var(--ink);color:var(--steel);border-color:var(--ink)}
+#playPass{font-size:23px;min-height:56px;padding:0 26px;min-width:210px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--go)}
+#volBox{display:flex;align-items:center;gap:10px;flex:1 1 220px;max-width:340px}
+section{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px 44px;padding:34px 0;border-top:1px solid var(--line)}
+section>div{display:flex;flex-direction:column;gap:12px}
+fieldset{border:0;margin:0;padding:0}legend,label{font-size:19px;font-weight:600;padding:0 0 6px}
+input[type=text]{width:100%;min-height:46px;font:16px Barlow,sans-serif;background:#171d1f;color:var(--ink);border:1px solid var(--line);border-radius:2px;padding:0 12px}
+input::placeholder{color:#93a09e}
+.ends{display:flex;justify-content:space-between;font-size:15px;color:var(--dim);margin-top:-8px}
+#gap{position:relative;height:58px;background:var(--paper);color:var(--pencil);font:600 16px "Barlow Condensed",sans-serif}
+#gap i{position:absolute;bottom:0;background:var(--pencil)}#gap b{position:absolute;top:4px;font-weight:600;white-space:nowrap}
+#gap .boom{background:var(--red)}
+#verdict{white-space:pre-wrap;background:#171d1f;padding:14px 16px;margin:0;font:16px/1.5 Barlow,sans-serif;max-width:none;overflow-wrap:anywhere}
+footer{padding-bottom:48px}
+@media(max-width:760px){section{grid-template-columns:minmax(0,1fr)}#playPass{width:100%}#volBox{max-width:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>The hunter's sounds</h1>
+  <p>Round three. The xylophone is out of the charges: no more musical notes in the click, the blast or the loose gear afterward. Everything else is as you last heard it. Start at a low volume, because the charges are loud.</p>
+</header>
+<main>
+  <div id="chart"><canvas id="wave" tabindex="0" role="slider" aria-label="Position in the pass, in seconds" aria-valuemin="0" aria-valuenow="0"></canvas></div>
+  <div class="row">
+    <button id="playPass" class="play" disabled>Building sounds…</button>
+    <div id="volBox"><label for="vol" style="padding:0">Volume</label><input id="vol" type="range" min="0" max="100" value="50"></div>
+  </div>
+  <p id="noSound" role="status" hidden>The browser isn't giving this page any sound. Check that speakers or headphones are connected, then press play again.</p>
+  <div id="ratePass" style="padding:18px 0 34px;display:grid;gap:12px;max-width:640px"></div>
+
+  <section>
+    <div><h2>The charges</h2>
+      <p>Every ringing and tinkling part is gone, from the click and from the blast. Real hull plating has the sea pressed against it, which deadens it, so you should hear knocks and thuds and no chimes.</p>
+      <p class="dim">Crews described two small nuts dropped on the hull, a child's toy hammer, and a hard metallic click-bang up close. Source: <a href="https://ibiblio.org/hyperwar/NHC/WarDamageReports/SummWarDamageSub7DEC41-12AUG45Vol.II/SummWarDamageSub7DEC41-12AUG45Vol.II.html">Navy war damage summary</a>. The dry crack is my own idea.</p></div>
+    <div><div class="row" data-pick="click"></div>
+      <div id="gap" aria-hidden="true"></div>
+      <div><label for="close">How close</label><input id="close" type="range" min="0" max="100" step="5" value="85"><div class="ends" style="margin-top:0"><span>He's guessing</span><span>He has you</span></div></div>
+      <div class="row"><button class="play" data-play="charge">Drop it</button><button class="play" data-play="clicks">Three clicks, no boom</button></div>
+      <div data-rate="charges"></div></div>
+  </section>
+
+  <section>
+    <div><h2>Pings</h2>
+      <p>Same three as last time. In the first, the sea throws the sound back after each ping. In the second, a shorter, harder ping strikes the plating.</p>
+      <p class="dim">The Navy's manual only says "shrill peeps", so the rest is my reading. Source: <a href="https://legacy.maritime.org/doc/fleetsub/sonar/chap4.php">Sonar Operator's Manual</a>.</p></div>
+    <div><div class="row" data-pick="ping"></div><div class="row"><button class="play" data-play="long">Long scale</button><button class="play" data-play="short">Short scale</button></div><div data-rate="pings"></div></div>
+  </section>
+
+  <section>
+    <div><h2>Your verdict</h2><p>This fills in as you choose. Copy it and paste it into our thread.</p></div>
+    <div><p id="verdict"></p><div class="row"><button id="copy" class="play">Copy my verdict</button></div></div>
+  </section>
+  <footer class="dim"><p>Every sound here is made from scratch in code, so nothing needs a license to release. No recordings are used.</p></footer>
+</main>
+<script src="sound-numbers.js"></script>
+<script src="sounds.js"></script>
+<script>
+{
+  const N = SOUND_NUMBERS, $ = id => document.getElementById(id), all = q => [...document.querySelectorAll(q)];
+  const PICKS = {
+    click: { name: 'Click', options: { nuts: 'Two light taps', hammer: 'Heavy knock', crack: 'Dry crack' } },
+    ping: { name: 'Pings', options: { sea: 'With the sea\'s echo', hull: 'Hard, on the hull', peep: 'Last round\'s peep' } },
+  };
+  const RATED = { pass: 'The whole pass', charges: 'The charges', pings: 'The pings' };
+  const FEELS = ['Rattled me', 'A little', 'Left me cold'], REAL = ['Sounds real', 'Getting there', 'Still fake'];
+  const KEY = 'hunter-sounds-3';
+  let state = { picks: { click: 'hammer', ping: 'sea' }, rate: {}, notes: {} };
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) for (const k in state) Object.assign(state[k], s[k]); } catch { /* start fresh */ }
+
+  // ---- sound ----
+  let ctx, out, playing; // playing = { stop, button }
+  const wake = () => {
+    if (!ctx) { ctx = new AudioContext(); out = ctx.createGain(); out.connect(ctx.destination); setVolume(); }
+    return Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 2000))]).then(() => {
+      $('noSound').hidden = ctx.state === 'running';
+    });
+  };
+  const setVolume = () => { if (out) out.gain.value = ($('vol').value / 100) ** 2 * 1.6; };
+  const halt = () => { const p = playing; playing = null; if (p) { p.button.classList.remove('on'); p.button.textContent = p.label; p.stop(); } };
+  const begin = (button, stop) => { playing = { button, label: button.textContent, stop }; button.classList.add('on'); button.textContent = 'Stop'; return playing; };
+  const SR = 44100, made = new Map();
+  // Build a sound ahead of playing it, so it can be stopped, replayed and drawn.
+  const build = (key, seconds, schedule) => {
+    if (!made.has(key)) made.set(key, (async () => {
+      const c = new OfflineAudioContext(1, Math.ceil(seconds * SR), SR), info = schedule(makeSounds(c, N, c.destination));
+      return { buffer: await c.startRendering(), info };
+    })());
+    return made.get(key);
+  };
+  const start = (button, buffer, from = 0) => {
+    const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buffer; s.connect(g).connect(out); s.start(0, from);
+    const p = begin(button, () => { g.gain.setTargetAtTime(0, ctx.currentTime, .02); s.stop(ctx.currentTime + .15); });
+    p.t0 = ctx.currentTime - from; s.onended = () => { if (playing === p) { if (p.pass) passAt = 0; halt(); drawWave(); } };
+    return p;
+  };
+
+  // ---- the pass and its chart ----
+  let pass, passAt = 0, bars = [];
+  const passKey = () => 'pass' + JSON.stringify(state.picks);
+  const buildPass = async () => {
+    const key = passKey(), p = state.picks, button = $('playPass');
+    if (playing?.pass) halt();
+    button.disabled = true; button.textContent = 'Building sounds…';
+    for (const k of made.keys()) if (k.startsWith('pass') && k !== key) made.delete(k); // these are big
+    await new Promise(r => setTimeout(r, 30));
+    const seconds = N.pass.splashes[0] + N.pass.sinkShort + N.pass.charges.at(-1)[0] + 5 + N.pass.quietAfter;
+    const built = await build(key, seconds, k => k.pass(0, p));
+    if (key !== passKey()) return;
+    pass = built; passAt = 0; measure(); button.disabled = false; button.textContent = 'Play one pass'; drawWave();
+  };
+  const COUNT = 420;
+  const measure = () => {
+    const d = pass.buffer.getChannelData(0), step = d.length / COUNT; bars = [];
+    for (let i = 0; i < COUNT; i++) { let q = 0; for (let j = i * step | 0; j < ((i + 1) * step | 0); j++) q += d[j] * d[j]; bars.push(Math.max(0, 1 + (10 * Math.log10(q / step + 1e-9)) / 58)); }
+  };
+  const wave = $('wave'), now = () => playing?.pass ? Math.min(pass.info.total, ctx.currentTime - playing.t0) : passAt;
+  const drawWave = () => {
+    const w = wave.clientWidth, h = wave.clientHeight, r = devicePixelRatio || 1;
+    if (wave.width !== Math.round(w * r)) wave.width = Math.round(w * r); if (wave.height !== Math.round(h * r)) wave.height = Math.round(h * r);
+    const g = wave.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
+    if (!pass) return;
+    const { total, moments } = pass.info, pad = 12, x = t => pad + t / total * (w - 2 * pad), base = h - 30, top = 66, mid = (base + top) / 2, t = now();
+    bars.forEach((v, i) => { const at = (i + .5) / COUNT * total, tall = Math.max(1, v ** 1.5 * (base - top) / 2); g.fillStyle = at <= t ? '#c4432f' : '#3c474a'; g.fillRect(x(at), mid - tall, Math.max(1, (w - 2 * pad) / COUNT - .7), tall * 2); });
+    g.font = '600 17px "Barlow Condensed","Arial Narrow",sans-serif'; g.textBaseline = 'top';
+    moments.forEach((m, i) => {
+      const y = i % 2 ? 34 : 10, wide = g.measureText(m.text).width, left = Math.min(x(m.at) + 5, w - wide - 6);
+      g.fillStyle = '#87928f'; g.fillRect(x(m.at), y, 1, base - y); g.fillStyle = '#e9ece8'; g.fillRect(left - 3, y - 2, wide + 6, 20); g.fillStyle = '#23292b'; g.fillText(m.text, left, y);
+    });
+    g.fillStyle = '#4b5659'; g.font = '500 14px Barlow,sans-serif';
+    for (let s = 0; s < total - 3; s += 20) g.fillText(s ? `${s} s` : '0', x(s), base + 9);
+    g.fillStyle = '#c4432f'; g.fillRect(x(t) - 1, 4, 2, base);
+    wave.setAttribute('aria-valuemax', Math.round(total)); wave.setAttribute('aria-valuenow', Math.round(t));
+  };
+  const tick = () => { if (playing?.pass) { drawWave(); requestAnimationFrame(tick); } };
+  const playPass = async from => { halt(); await wake(); start($('playPass'), pass.buffer, from).pass = true; tick(); };
+  const seek = t => { if (!pass) return; t = Math.min(pass.info.total - .5, Math.max(0, t)); if (playing?.pass) playPass(t); else { passAt = t; drawWave(); } };
+  $('playPass').onclick = () => { if (playing?.pass) { passAt = now(); halt(); drawWave(); } else playPass(passAt); };
+  wave.onclick = e => pass && seek((e.offsetX - 12) / (wave.clientWidth - 24) * pass.info.total);
+  wave.onkeydown = e => { const d = { ArrowLeft: -5, ArrowRight: 5 }[e.key]; if (d) { e.preventDefault(); seek(now() + d); } };
+
+  // ---- single sounds ----
+  const SINGLES = {
+    long: () => build('long' + state.picks.ping, 14, k => [0, 1, 2, 3].forEach(i => k.ping(.1 + i * N.pings.longScale, .15 + i * .08, state.picks.ping))),
+    short: () => build('short' + state.picks.ping, 11, k => { for (let i = 0; i < 8; i++) k.ping(.1 + i * N.pings.shortScale, .5 + i * .07, state.picks.ping); }),
+    charge: v => build('charge' + state.picks.click + v, 9.5, k => k.charge(.1, v, state.picks.click)),
+    // the far charge with its boom trimmed off, three times
+    clicks: async () => {
+      const b = (await SINGLES.charge(0)).buffer, d = b.getChannelData(0), c = new AudioBuffer({ length: 3 * SR, sampleRate: SR }), o = c.getChannelData(0), n = SR;
+      for (let k = 0; k < 3; k++) for (let i = 0; i < n; i++) o[k * n + i] = d[i] * Math.min(1, (n - i) / 2000);
+      return { buffer: c };
+    },
+  };
+  const drop = async (button, v) => { const b = await SINGLES.charge(v); if (button === pending) start(button, b.buffer); };
+  let pending;
+  all('[data-play]').forEach(b => b.onclick = async () => {
+    const was = playing?.button === b; pending = b; halt(); drawWave(); if (was) return;
+    await wake(); const what = b.dataset.play;
+    if (what === 'charge') return drop(b, $('close').value / 100);
+    const s = await SINGLES[what](); if (pending === b) start(b, s.buffer);
+  });
+  const drawGap = () => {
+    const v = $('close').value / 100, C = N.charge, gap = C.gapFar + (C.gapNone - C.gapFar) * Math.min(1, v / C.gapGoneAt), at = 4 + gap / 2.2 * 100;
+    $('gap').innerHTML = `<i style="left:4%;width:4px;height:${30 + 20 * v}%"></i><b style="left:calc(4% + 8px)">${gap > .3 ? 'Click' : 'Click-bang'}</b><i class="boom" style="left:calc(${at}% + 5px);width:${6 + 12 * v}%;height:${25 + 35 * v}%"></i>${gap > .3 ? `<b style="left:calc(${at}% + 5px)">Boom, ${gap.toFixed(1)} s later</b>` : ''}`;
+  };
+  $('close').oninput = drawGap; $('vol').oninput = setVolume;
+
+  // ---- choices, ratings and the verdict ----
+  const verdict = () => {
+    const lines = ['My verdict on the hunter\'s sounds, round three'];
+    for (const k in PICKS) lines.push(`${PICKS[k].name}: ${PICKS[k].options[state.picks[k]]}`);
+    for (const k in RATED) lines.push(`${RATED[k]}: ${state.rate[k] ?? 'not rated'}${state.notes[k] ? `. ${state.notes[k]}` : ''}`);
+    return lines.join('\n');
+  };
+  const save = () => { $('verdict').textContent = verdict(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* not saved */ } };
+  const choices = (box, options, get, set) => {
+    options.forEach(([value, text]) => { const b = document.createElement('button'); b.textContent = text; b.onclick = () => { set(value); show(); save(); }; b.dataset.v = value; box.append(b); });
+    const show = () => [...box.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === get())); show();
+  };
+  all('[data-pick]').forEach(box => { const k = box.dataset.pick; choices(box, Object.entries(PICKS[k].options), () => state.picks[k], v => { if (v === state.picks[k]) return; halt(); state.picks[k] = v; buildPass(); }); });
+  for (const k in RATED) {
+    const host = k === 'pass' ? $('ratePass') : document.querySelector(`[data-rate=${k}]`);
+    host.innerHTML = `<fieldset><legend>${k === 'pass' ? 'Did the pass rattle you?' : 'Does it sound real?'}</legend><div class="row"></div></fieldset><input type="text" id="note-${k}" aria-label="What would you change about: ${RATED[k]}" placeholder="What sounds wrong, or what would you change?" style="margin-top:10px">`;
+    choices(host.querySelector('.row'), (k === 'pass' ? FEELS : REAL).map(f => [f, f]), () => state.rate[k], v => { state.rate[k] = v; });
+    const note = $('note-' + k); note.value = state.notes[k] ?? ''; note.oninput = () => { state.notes[k] = note.value.trim(); save(); };
+  }
+  $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(verdict()); $('copy').textContent = 'Copied'; }
+    catch { const r = document.createRange(); r.selectNodeContents($('verdict')); getSelection().removeAllRanges(); getSelection().addRange(r); $('copy').textContent = 'Selected. Copy it yourself'; }
+    setTimeout(() => $('copy').textContent = 'Copy my verdict', 2500);
+  };
+  const resized = new ResizeObserver(drawWave); resized.observe(wave); document.fonts?.ready.then(drawWave);
+  save(); drawGap(); buildPass();
+}
+</script>
+</body>
+</html>
