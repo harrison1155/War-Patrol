@@ -112,7 +112,7 @@ function sprite(...k) { const id = k.join(); if (!cache.has(id)) { if (cache.siz
 
 // S: {ship, aob, side, range, high, light, brg, tgtBrg}
 function renderScope(D, S, t) {
-  const L = LIGHTS[S.light], fov = S.high ? 8 : 32, ppd = 2 * RAD / fov, hy = Math.round(C + 14 + 1.6 * Math.sin(t * .7) + 1.1 * Math.sin(t * 1.13 + 1));
+  const L = LIGHTS[S.light], fov = S.high ? 8 : 32, ppd = 2 * RAD / fov, hy = Math.round(C + (S.dip ?? 14) + 1.6 * Math.sin(t * .7) + 1.1 * Math.sin(t * 1.13 + 1));
   const put = (x, y, c) => { const i = (y * N + x) * 4; D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = 255; };
   const azScale = 1 / ppd, sunX = C + (31 + L.sunAz * (S.high ? .16 : .7) - S.brg) * ppd, wide = S.high ? 1 : .55;
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
