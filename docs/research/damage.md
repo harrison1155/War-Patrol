@@ -77,7 +77,7 @@ Keep it to **one problem with five answers**, not five kinds of damage.
 
 **Harry's call (1 Jan 2027):** making sure the player knows the tradeoffs is key. The diving officer gives a recommendation and the options.
 
-**Proposal: each man knows only his half.** The diving officer knows the boat. Sonar knows the escort. Only the captain hears both.
+**Each man knows only his half** (Harry said yes, 1 Jan 2027, to a question that offered two answers; read as agreeing to this split). The diving officer knows the boat. Sonar knows the escort. Only the captain hears both.
 
 > **Diving officer:** "Heavy aft, Captain, and sinking slowly. Recommend we pump."
 > **Sonar:** "He's slowed down, sir. I think he's listening."
