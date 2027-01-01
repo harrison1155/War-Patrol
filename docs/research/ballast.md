@@ -62,6 +62,23 @@ Harry (1 Jan 2027) asked for more on managing ballast and depth, and how to buil
 
 It fits a real case. Sculpin held about 20,000 extra pounds at two-thirds speed and 10 to 12 degrees up [13].
 
+### What makes her change depth
+
+**Harry's call (1 Jan 2027):** depth change comes from speed, and from pumping or sending air into the tanks, not from a box choice of Easy, Normal or Fast. The sources agree.
+
+| What you do | Up or down | How quick | Cost |
+| --- | --- | --- | --- |
+| **Speed, with the planes** | Both | At 10 degrees, from 300 feet to 60: about 7 minutes at 2 knots, 3.5 at 4, 2.5 at 6 | Noise and battery |
+| **Pump water out** | Up | Slow, and slower when deep [17] | Loud in 1942 and 1943 [13] |
+| **Let water in** | Down | Slow for the trim tanks. Quick for negative, a tank flooded to dive fast and blown about 15 feet early to level off [19] | Heavy until it's pumped or blown out again |
+| **Air into safety** | Up | Quick, up to about 20 tons of lift [14] | Noise, and a bubble if overblown [14]. It's hard to stop |
+
+Times are Claude's geometry, with no extra weight.
+
+**Air is what runs away with you.** It swells as she rises. By simple gas law, air that lifts 10,000 pounds at 300 feet could lift about 36,000 by 60 feet, until it spills from the tank. So she comes up faster and faster unless he lets some out. That is the honest way to overshoot, and it fits Tuna, which blew tanks and then broached [13].
+
+**So three things set her depth:** how fast she's going, how heavy she is, and how much air is in her. The captain orders a depth and a speed. The diving officer uses planes and water. Air is the emergency button.
+
 ### Checking the sketch's numbers
 
 | Number in the sketch | What the sources say | Suggestion |
@@ -79,6 +96,8 @@ The tank listing is an unsourced wiki for the Gato class, but its safety tank fi
 **The pump got quieter.** Puffer's was too noisy to use in October 1943 [13]. A redesigned one arrived in 1944 [17]. It also weakened with depth [17]. **So the pump could be a loud last resort in the 1942 patrol and a usable tool by 1944 and 1945,** a small way for the war to change how the boat plays.
 
 ### What the captain should see (proposal)
+
+Harry wants the boat drawn like the side view of the rooms, showing the key ballast areas instead, in water and not on paper, perhaps with depth charges on this screen (1 Jan 2027).
 
 1. **Depth,** with a mark at the depth ordered.
 2. **Her angle,** drawn by tilting the boat.
@@ -98,7 +117,7 @@ Tanks are drawn filling and emptying, to explain what he's doing. They aren't bu
 
 **One question at a time, answerable from any view.** The ballast view explains why he's asking. When nobody is hunting you, he fixes the boat himself and doesn't ask.
 
-**Leave out:** choosing tanks, valves and vents, fuel and stores weight, weight after firing (Harry's call), slow leaks, and the Easy, Normal and Fast buttons. Those buttons punish coming up fast, which the sources don't support, and the swell choice replaces them.
+**Leave out:** choosing tanks, valves and vents, fuel and stores weight, weight after firing (Harry's call), slow leaks, and the Easy, Normal and Fast buttons (Harry's call).
 
 **The strongest case against answering from any view:** players may never open the ballast view. If that happens in testing, ask the heavy-boat question only there.
 
@@ -148,5 +167,6 @@ Boats let water into some tanks so the deck sat at the waterline. Reports call i
 16. [War Damage Report 58, section 7: Salmon](http://www.ibiblio.org/hyperwar/USN/rep/WDR/WDR58/WDR58-7.html).
 17. [Balao class (Wikipedia)](https://en.wikipedia.org/wiki/Balao-class_submarine).
 18. ["Diving Officer Under Confusion"](https://www.ussvirginiabase.org/files/Diving-Officer-Under-Confusion.pdf), a submariner's story.
+19. [Diving procedures, fleetsubmarine.com](https://fleetsubmarine.com/diving.html).
 
 Read through a tool that quotes short passages and summarizes the rest. Check exact wording before using any of it in the game.
