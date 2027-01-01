@@ -174,7 +174,7 @@ function renderScope(D, S, t) {
 
   // ---- the lens, the water and the lever
   const HOIST = 4, BREAK = .58, CLEAR = .74, ZOOM = 1.5, PX = 2; // seconds to raise; how far up the lens meets the surface, and leaves it
-  const lens = document.createElement('canvas'); lens.width = lens.height = 300; const lc = lens.getContext('2d'), im = lc.createImageData(300, 300), src = new Uint8ClampedArray(360000); let c, k = 0, kv = 0, t = 0, wet = 9, grip = 0, scene = null, W = 600, H = 380;
+  const lens = document.createElement('canvas'); lens.width = lens.height = 300; const lc = lens.getContext('2d'), im = lc.createImageData(300, 300), src = new Uint8ClampedArray(360000); let spray = 0, c, k = 0, kv = 0, t = 0, wet = 9, grip = 0, scene = null, W = 600, H = 380;
   // ---- what the lens sees: dark water, the surface sweeping down the glass, then drops running off
   const DEEP = ['#04100f', '#071917', '#0b2422', '#12322e', '#1b433d', '#29574e', '#3d6e62', '#5b8a7b'].map(hex), FOAM = ['#a3b5ae', '#cfd6cb', '#e9ede4'].map(hex);
   function view() {
@@ -190,6 +190,7 @@ function renderScope(D, S, t) {
           if (m > 0) { const bend = Math.min(1, m * 5) * 9; j = (Math.max(6, Math.min(292, y - bend | 0)) * 300 + Math.max(8, Math.min(291, x + (vn(x * .2, y * .05 - t * 3) - .5) * bend * 1.6 | 0))) * 4; if (Math.hypot(j / 4 % 300 - 149.5, (j / 1200 | 0) - 149.5) > 128) j = i; shine = m < .035 ? 1 : 0; } }
         p = [src[j], src[j + 1], src[j + 2]];
         if (j !== i) p = p.map((v, n) => shine ? v * .6 + 84 : v * .9 + [10, 20, 19][n]);
+        if (spray > 0) { const w = spray * 1.5 - .25 + (y - 150) / 900 + (vn(x * .05 + 9, y * .05 - t * 1.2) - .5) * .9 + (vn(x * .2, y * .16 - t * 3) - .5) * .5; if (w > BAYER[(y & 3) * 4 + (x & 3)]) { const q = vn(x * .09, y * .07 - t * 2); p = q > .6 ? [214, 226, 222] : q > .38 ? [176, 198, 196] : [138, 166, 168]; } } // his shell has thrown the sea over the lens
         if (!clear && edge - y < 5 + vn(x * .2, t * 6) * 9) p = FOAM[Math.min(2, h2(x, y + (t * 14 | 0)) * 3 | 0)];
       } else {
         const lit = Math.min(1, kv / BREAK), b = BAYER[(y & 3) * 4 + (x & 3)];
@@ -238,7 +239,9 @@ function renderScope(D, S, t) {
 
   // What the captain would see from here, now.
   let rise = 0; // she has broken the surface, and the scope stands far too high
-  function look(S, ui) { rise += ((S.broach ? 34 : 0) - rise) * .06;
+  function look(S, ui) {
+    { const q = S.splash, age = q ? S.t - q.t - 1.2 : -1, lasts = q ? 1.5 + 3 * (1 - q.yards / HUNTER.guns.blots) : 0; spray = q && q.yards <= HUNTER.guns.blots && age > 0 && age < lasts ? Math.min(1, age * 5, (lasts - age) / 1.3) : 0; if (spray) wet = 0; }
+    rise += ((S.broach ? 34 : 0) - rise) * .06;
     const of = (o, ship) => { const a = Sim.aobOf(o, S.own); return { ship, aob: Math.abs(a), side: a < 0 ? -1 : 1, range: Math.max(40, Sim.dist(S.own, o)), tgtBrg: Sim.bearing(S.own, o), slow: o.speed < 1, sink: o.sinkAt ? 1.5 + (S.t - o.sinkAt) * .29 : o.hits ? 1.3 : 0 }; }, plumes = [];
     for (const q of S.torps) if (q.state === 'hit' && S.t - q.hitT < 12) { const o = q.struck === 'escort' ? S.esc : S.tgt, at = Sim.go(o, o.course, q.spot); plumes.push({ brg: Sim.bearing(S.own, at), yards: Sim.dist(S.own, at), age: S.t - q.hitT, high: 60, wide: 9, lasts: 12, flash: 1 }); }
     const p = S.splash; if (p && S.t - p.t < 8) { const b = Sim.bearing(S.own, S.esc); plumes.push({ brg: b, yards: Sim.dist(S.own, S.esc), age: S.t - p.t, high: 0, wide: 1, lasts: 1, flash: 1 }); if (S.t - p.t > 1) plumes.push({ brg: b + p.side / p.yards * 57.3, yards: p.yards, age: S.t - p.t - 1, high: 26, wide: 4, lasts: 5 }); if (p.yards < 400 && S.t - p.t > 1.3 && S.t - p.t < 1.5) wet = .6; }

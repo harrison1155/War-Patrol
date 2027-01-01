@@ -30,9 +30,10 @@ globalThis.HUNTER = {
   hurt: [[35, 48, 2], [80, 22, 1], [150, 8, 0]], again: .35, // later hits in the same run count this much, so one run can't sink a sound boat. GUESS
   // burst within feet: hull lost, leaks
   seam: .45,                             // chance a near burst opens a leak below 250 feet
+  // HARRY'S CALL: a hit is rare but possible, and the splashes blot out your view (any that land inside `blots` yards).
   // Yards short of you, and the chance of a hit, by salvo. SOURCE: ships often fired at scopes, and no raised scope was found hit
   // (research/guns-sonar-layers.md). So it is rare here: his splashes cost you the view, and he has you fixed.
-  guns: { range: 2000, every: 6.5, walk: [900, 560, 320, 190, 120, 85], hit: [0, 0, .01, .01, .02, .02] },
+  guns: { blots: 400, range: 2000, every: 6.5, walk: [900, 560, 320, 190, 120, 85], hit: [0, 0, .01, .01, .02, .02] },
   leak: .2, plug: [80, 150],             // weight a second at 200 feet, seconds to plug
   pump: 1, pumpHeard: [1300, 2.5],       // weight a second; heard at yards, plus this much per foot
   air: { lifts: 32, shots: 2, bubble: .55 }, men: 12,
