@@ -47,7 +47,7 @@
 
   const hunted = () => S.alarm != null && !S.esc.sinkAt;
   // Nothing that needs your eye right now, so the clock may run ahead.
-  const canSkip = () => !Sim.running(S).length && !S.scope.up && !S.clearing && !S.broach && !(S.hunt && (['run', 'blind'].includes(S.hunt.phase) || S.hunt.charges.some(c => !c.done)));
+  const canSkip = () => !Sim.running(S).length && !S.scope.up && !S.clearing && !S.broach && !(S.hunt && (S.hunt.phase === 'blind' || S.hunt.phase === 'run' && dist(S.own, S.esc) < 700 || S.hunt.charges.some(c => !c.done)));
   function sync(refit) {
     const o = S.own, live = Sim.running(S).length > 0, deep = Sim.isDeep(S), busy = ui.fast > 0 || S.clearing, B = N.boat;
     ui.count = clamp(ui.count, 1, Math.max(1, S.tubes)); ui.lastSync = clock;
@@ -158,9 +158,9 @@
     const dt = Math.min(.25, (now - last) / 1000 || 0); last = now; clock += dt;
     const on = !$('intro').open && !ui.paused && S.phase !== 'over'; if (on) ui.played += dt;
     const alarmed = S.alarm != null;
-    if (on && ui.fast > 0) { // runs ahead until something happens: 3 minutes in two seconds on the way in, six times real time while he hunts
-      let n = Math.min(ui.fast, (S.hunt ? 6 : 110) * dt); ui.fast -= n; const off = S.sonarOff, low = S.own.battery < 20, ph = S.hunt?.phase, leaks = S.boat.leaks.length, sink = S.boat.sinking;
-      while (n > 0 && S.phase !== 'over') { const d = Math.min(S.hunt ? .1 : 1, n); Sim.step(S, d); n -= d; if ((S.alarm != null) !== alarmed || S.hunt?.phase !== ph || (S.sonarOff && !off) || S.broach || (S.boat.sinking && !sink) || S.boat.leaks.length !== leaks || (S.own.battery < 20 && !low)) { ui.fast = 0; break; } }
+    if (on && ui.fast > 0) { // runs ahead until something happens: 3 minutes in two seconds on the way in, twenty times real time while he hunts, six on his run in
+      let n = Math.min(ui.fast, (S.hunt ? S.hunt.phase === 'run' ? 6 : 20 : 110) * dt); ui.fast -= n; const off = S.sonarOff, low = S.own.battery < 20, ph = S.hunt?.phase, leaks = S.boat.leaks.length, sink = S.boat.sinking;
+      while (n > 0 && S.phase !== 'over') { const d = Math.min(S.hunt ? .1 : 1, n); Sim.step(S, d); n -= d; if ((S.alarm != null) !== alarmed || S.hunt && !canSkip() || S.hunt?.phase !== ph || (S.sonarOff && !off) || S.broach || (S.boat.sinking && !sink) || S.boat.leaks.length !== leaks || (S.own.battery < 20 && !low)) { ui.fast = 0; break; } }
     } else if (on && S.clearing) {
       for (let n = N.clear.rate * dt; n > 0 && S.clearing && S.phase !== 'over'; n--) Sim.step(S, Math.min(1, n)); if (!S.clearing && S.phase !== 'over') beep(420, .5, .1, 'square');
     } else if (on) for (let n = dt; n > 0; n -= .1) Sim.step(S, Math.min(.1, n));

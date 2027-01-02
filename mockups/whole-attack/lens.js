@@ -129,8 +129,8 @@ function putShip({ D, L, ppd, hy, put, V, t }, S) {
     else if (sp.thin[i] > 0) put(X, Y, mix(get(X, Y), ramp[1], sp.thin[i] > .7 ? .95 : sp.thin[i] > .45 ? .7 : .42));
   }
   // The bow wave: a white wedge at his bow. It tells you which end is which, so it is always drawn.
-  if (S.slow) return; const sa = Math.sin(S.aob * Math.PI / 180), half = SHIPS[S.ship].len / 2 * sa * sp.pxm, mid = ox + sp.w / 2, bow = mid + half * S.side, white = mix([238, 243, 240], L.haze, hz * .6), away = S.aob > 90;
-  const tall = Math.max(1.6 * Q, 3 * sp.pxm), back = Math.max(3.5 * Q, 20 * sp.pxm * Math.max(.18, sa)), front = Math.max(Q, 2.5 * sp.pxm);
+  if (S.slow) return; const sa = Math.sin(S.aob * Math.PI / 180), half = SHIPS[S.ship].len / 2 * sa * sp.pxm, mid = ox + sp.w / 2, bow = mid + half * S.side, white = mix([218, 229, 226], L.haze, hz * .7), away = S.aob > 90;
+  const tall = Math.max(1.35 * Q, 2 * sp.pxm), back = Math.max(3 * Q, 14 * sp.pxm * Math.max(.18, sa)), front = Math.max(.7 * Q, 1.4 * sp.pxm);
   for (let i = -front; i <= back; i++) { const x = Math.round(bow - i * S.side), up = i < 0 ? tall * (1 + i / front) : tall * (1 - i / back) ** .8 * (.85 + .3 * vn(i / sp.pxm * .4, t * 4)); for (let y = 0; y < up; y++) if (inside(x, hy - y)) put(x, hy - y, white); if (inside(x, hy + 1)) put(x, hy + 1, white); }
   if (S.aob < 35) for (let i = 0; i < back; i++) { const x = Math.round(bow + i * S.side), up = tall * .8 * (1 - i / back); for (let y = 0; y < up; y++) if (inside(x, hy - y)) put(x, hy - y, white); } // nearly bow on, you see both sides of it
   const wash = hy + Math.max(1, Math.round(Q)); for (let x = Math.round(mid - half * 1.3); x <= mid + half * 1.3; x++) { const f = (x - mid) / Math.max(half, 1) * S.side; if (inside(x, wash) && f < .9 && (f < -.97 || vn(x / Q * .3, t * 2) > .62)) put(x, wash, L.sea[f < -.97 ? 7 : 6]); }
