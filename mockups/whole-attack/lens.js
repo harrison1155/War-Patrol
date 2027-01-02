@@ -4,7 +4,7 @@ globalThis.Lens = (() => {
 // Throwaway art test: the periscope view as pixel art. Not game code.
 // HARRY'S CALL: finer pixels, so range and angle can be read. One art pixel is DOT screen pixels, and the
 // picture is laid out on a 300 wide plan that Q scales up. Q follows the size of the lens on screen.
-const DOT = globalThis.LENS_DOT || 1; let Q = 1, N = 300, C = 150, RAD = 146;
+let DOT = 1, Q = 1, N = 300, C = 150, RAD = 146;
 const fitArt = wide => { Q = Math.max(.6, Math.round(wide / DOT) / 300); N = Math.round(300 * Q); C = N / 2; RAD = 146 * Q; };
 const YD = 0.9144;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
@@ -178,6 +178,15 @@ function renderScope(D, S, t) {
   const lens = document.createElement('canvas'); const lc = lens.getContext('2d'); let im, src, spray = 0, c, k = 0, kv = 0, t = 0, wet = 9, grip = 0, scene = null, W = 600, H = 380;
   // ---- what the lens sees: dark water, the surface sweeping down the glass, then drops running off
   const DEEP = ['#04100f', '#071917', '#0b2422', '#12322e', '#1b433d', '#29574e', '#3d6e62', '#5b8a7b'].map(hex), FOAM = ['#a3b5ae', '#cfd6cb', '#e9ede4'].map(hex);
+  let chip; // the graphics chip, if this browser lets us use it
+  const shades = { deep: DEEP.flat().map(v => v / 255), foam3: FOAM.flat().map(v => v / 255) };
+  function picture() {
+    if (chip === undefined) { chip = globalThis.LENS_SLOW ? null : LensGL(LIGHTS, SHIPS, YD); if (!chip) DOT = Math.max(DOT, 2); }
+    const fast = chip && chip.draw(N, Q, scene, t, { kv, wet, spray, brk: BREAK, clr: CLEAR, ...shades }); if (fast) return fast; if (chip) { chip = null; DOT = Math.max(DOT, 2); }
+    if (!im || im.width !== N) { lens.width = lens.height = N; im = lc.createImageData(N, N); src = new Uint8ClampedArray(N * N * 4); cache.clear(); } view(); return lens;
+  }
+  // If this computer still can't keep up, use bigger dots rather than let the picture stutter.
+  let slow = 0; const pace = dt => { const d = Math.min(dt, .1); slow = d > .03 ? slow + d : Math.max(0, slow - d * 2); if (slow > 1.5 && DOT < 3) { DOT++; slow = 0; } };
   function view() {
     const out = im.data, clear = kv > CLEAR, line = (kv - BREAK) / (CLEAR - BREAK) * 330 - 15;
     if (kv > BREAK) renderScope(src, scene, t);
@@ -220,10 +229,10 @@ function renderScope(D, S, t) {
   function drawScope(rig) {
     c = rig.getContext('2d'); const r = rig.getBoundingClientRect(); W = Math.round(r.width / PX); H = Math.round(r.height / PX); if (rig.width !== W * 2 || rig.height !== H * 2) { rig.width = W * 2; rig.height = H * 2; }
     const e = Math.min(1, k / .2), z = e * e * (3 - 2 * e), full = Math.min(ZOOM, Math.max(W * 1.0, 300) / 300), s = 1 + (full - 1) * z, cx = W / 2, cy = H / 2;
-    fitArt(300 * full * PX); if (lens.width !== N) { lens.width = lens.height = N; im = lc.createImageData(N, N); src = new Uint8ClampedArray(N * N * 4); cache.clear(); }
+    fitArt(300 * full * PX);
     c.imageSmoothingEnabled = false; c.setTransform(2, 0, 0, 2, 0, 0); box(0, 0, W, H, '#1c2426'); for (let x = cx % 130 - 130; x < W; x += 130) box(x, 0, 2, H, '#12181a');
     c.setTransform(2 * s, 0, 0, 2 * s, 2 * cx, 2 * cy); box(-164, -158, 328, 316, '#0a0e0f'); box(-162, -156, 324, 312, '#39474a'); box(-158, -152, 316, 304, '#263134');
-    c.fillStyle = `rgba(4,6,6,${z})`; c.fillRect(-W, -H, 2 * W, 2 * H); view(); c.drawImage(lens, -150, -150, 300, 300);
+    c.fillStyle = `rgba(4,6,6,${z})`; c.fillRect(-W, -H, 2 * W, 2 * H); c.drawImage(picture(), -150, -150, 300, 300);
     if (kv > CLEAR) { const hair = 1.2 / (PX * s); c.fillStyle = '#0b1010cc'; c.fillRect(-hair / 2, -146, hair, 292); c.fillRect(-146, -hair / 2, 292, hair); c.fillStyle = '#0b1010'; c.font = `600 ${15 / (PX * s)}px Barlow, sans-serif`; c.textBaseline = 'middle'; for (let i = -14; i <= 14; i++) { if (!i) continue; const l = i % 4 ? 2.3 : 4.8; c.fillRect(-l, i * 9.1 - hair / 2, l * 2, hair); if (i % 4 === 0) c.fillText(Math.abs(i), l + 1.5, i * 9.1); } }
     c.setTransform(1, 0, 0, 1, 0, 0); return s;
   }
@@ -249,11 +258,11 @@ function renderScope(D, S, t) {
     const of = (o, ship) => { const a = Sim.aobOf(o, S.own); return { ship, aob: Math.abs(a), side: a < 0 ? -1 : 1, range: Math.max(40, Sim.dist(S.own, o)), tgtBrg: Sim.bearing(S.own, o), slow: o.speed < 1, sink: o.sinkAt ? 1.5 + (S.t - o.sinkAt) * .29 : o.hits ? 1.3 : 0 }; }, plumes = [];
     for (const q of S.torps) if (q.state === 'hit' && S.t - q.hitT < 12) { const o = q.struck === 'escort' ? S.esc : S.tgt, at = Sim.go(o, o.course, q.spot); plumes.push({ brg: Sim.bearing(S.own, at), yards: Sim.dist(S.own, at), age: S.t - q.hitT, high: 60, wide: 9, lasts: 12, flash: 1 }); }
     const p = S.splash; if (p && S.t - p.t < 8) { const b = Sim.bearing(S.own, S.esc); plumes.push({ brg: b, yards: Sim.dist(S.own, S.esc), age: S.t - p.t, high: 0, wide: 1, lasts: 1, flash: 1 }); if (S.t - p.t > 1) plumes.push({ brg: b + p.side / p.yards * 57.3, yards: p.yards, age: S.t - p.t - 1, high: 26, wide: 4, lasts: 5 }); if (p.yards < 400 && S.t - p.t > 1.3 && S.t - p.t < 1.5) wet = .6; }
-    return { ships: [of(S.tgt, 'Freighter'), of(S.esc, 'Escort')].filter(o => o.sink < 30), plumes, brg: ui.brg, high: ui.high, light: 'Day', dip: Math.round(({ calm: .7, slight: 2.2, heavy: 8 }[S.sea] || 1) * (Math.sin(t * .83) * .7 + Math.sin(t * .47 + 1) * .45) + rise) };
+    return { ships: [of(S.tgt, 'Freighter'), of(S.esc, 'Escort')].filter(o => o.sink < 30), plumes, brg: ui.brg, high: ui.high, light: 'Day', dip: (({ calm: .7, slight: 2.2, heavy: 8 }[S.sea] || 1) * (Math.sin(t * .83) * .7 + Math.sin(t * .47 + 1) * .45) + rise) };
   }
   // Called every frame. Returns how the lens stands.
   function step(S, dt) {
-    const was = k, want = S.scope.up ? 1 : 0, moving = k !== want; t += dt; wet += dt;
+    const was = k, want = S.scope.up ? 1 : 0, moving = k !== want; t += dt; wet += dt; if (k === 1 && dt > 0) pace(dt);
     if (moving) { if (!hoist) hum(!!want); k = Math.max(0, Math.min(1, k + Math.sign(want - k) * dt / HOIST)); if (k === want) hush(); } else if (hoist) hush();
     if (was <= BREAK && k > BREAK) { splash(); wet = 0; } if (k > BREAK && k < CLEAR) wet = 0;
     const over = S.sea === 'heavy' && k === 1 && !S.broach ? Math.max(0, Math.sin(t * .47 + 4) * Math.sin(t * .31) - .86) * 3 : 0; if (kv > CLEAR && k - over <= CLEAR) wet = 0; kv = k - over; // now and then a swell closes over the lens
