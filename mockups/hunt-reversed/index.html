@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The attack in reverse</title>
+<meta name="claude:search" content="A playable sketch of a WWII submarine being hunted by an escort, seen on the captain's chart table. The player reads the bearing of the escort's screws, steers on the plot, and orders speed and depth to dodge depth charges. Lit by a hanging lamp that swings and goes out when charges burst close.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Courier+Prime:wght@400;700&family=Jost:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <section id="board">
+    <canvas id="plot" aria-label="Tactical plot. Drag the arrow from your boat to set course and speed."></canvas>
+    <canvas id="lamp" aria-hidden="true"></canvas>
+    <div id="voice" hidden aria-live="polite"></div>
+    <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="fit">Fit</button></div>
+    <div id="layers"></div>
+    <div id="callMenu" hidden><p id="callText"></p><button id="zigCall">He zigged here</button><button id="rub">Remove this call</button><button id="keep" class="quiet">Keep it</button></div>
+    <div id="fishBar" hidden><b id="fishTime">0:00</b><span id="fishText"></span></div>
+    <div id="paused" hidden><p>Paused. The plot is covered until you're back.</p><button id="resume" class="go">Resume</button></div>
+    <div id="banner" hidden><span id="bannerText" role="alert"></span><button id="deepNow">Take her deep</button></div>
+
+    <div id="scopeView" hidden>
+      <p id="call"></p>
+      <canvas id="scope" aria-label="Periscope. Drag or use the arrow keys to turn it."></canvas>
+      <div id="scopeKeys">
+        <button id="mark" class="go">Mark bearing <kbd>Space</kbd></button>
+        <button id="power">High power <kbd>Z</kbd></button>
+        <button id="down">Down scope <kbd>X</kbd></button>
+        <button id="duck" class="go">Take her deep</button>
+        <button id="snapScope">Snapshot at escort <kbd>E</kbd></button>
+      </div>
+    </div>
+  </section>
+
+  <aside id="panel">
+    <header><h1 id="phase">Approach</h1><p id="clock"></p><button id="pause">Pause</button></header>
+    <p id="pace"></p>
+    <dl id="boat"></dl>
+    <p id="solution"></p>
+    <div id="dials"><figure><canvas id="ears" role="img" aria-label="Where his screws are, from your bow"></canvas><figcaption>His screws</figcaption></figure><figure><canvas id="gauge" role="img" aria-label="Depth gauge"></canvas><figcaption>Depth</figcaption></figure></div>
+    <div id="now"><b id="head"></b><p id="hint"></p><i><u id="left"></u></i></div>
+    <p id="shape"><span id="hull"></span><span id="leaks"></span></p>
+
+    <section id="orders">
+      <label for="course">Course <output id="courseOut"></output></label>
+      <div class="nudge"><button data-c="-5">−5</button><input id="course" type="range" min="0" max="359"><button data-c="5">+5</button></div>
+      <label for="speed">Speed <output id="speedOut"></output></label>
+      <input id="speed" type="range" min="0" max="20" step="0.5">
+      <p id="speedHint" class="hint"></p>
+      <p id="helm" class="hint"></p>
+      <fieldset id="depth"><legend>Depth, in feet <output id="depthOut"></output></legend></fieldset>
+      <p id="depthHint" class="hint"></p>
+      <p id="layer" class="hint"></p>
+      <div id="trim" hidden><button id="pump">Pump</button><button id="air">Air in a tank</button><button id="men">Men forward</button><p class="hint">Loud, quick but may bubble, or quiet and small. Speed holds her up too.</p></div>
+      <div class="row two" id="scopeWork">
+        <button id="look" class="go">Up scope</button>
+        <button id="shoot">Set up shot</button>
+        <button id="callZig">Call a zig</button>
+        <button id="snap">Snapshot at escort</button>
+      </div>
+      <button id="next" class="wide">Speed through 3 minutes</button>
+      <button id="clear" class="wide quiet">Clear the area</button>
+    </section>
+
+    <section id="estimate" hidden>
+      <p id="marked"></p>
+      <fieldset id="who"><legend>This call is for</legend><button type="button" data-v="target">Target</button><button type="button" data-v="escort">Escort</button></fieldset>
+      <div class="lab"><span id="rangeName">Range</span><output id="rangeOut"></output></div>
+      <canvas id="range" tabindex="0" role="slider" aria-labelledby="rangeName" aria-valuemin="500" aria-valuemax="14000"></canvas>
+      <div id="nudges"><button type="button" data-r="-500">−500</button><button type="button" data-r="-50">−50</button><button type="button" data-r="50">+50</button><button type="button" data-r="500">+500</button></div>
+      <p id="card"></p>
+      <div id="aobBox">
+        <canvas id="aob" width="150" height="150" aria-label="Turn the ship to match what you see"></canvas>
+        <div>
+          <label for="angle">Angle on the bow <output id="angleOut"></output></label>
+          <input id="angle" type="range" min="-180" max="180">
+          <p class="hint">Point him the way he's heading. You're at the bottom.</p>
+        </div>
+      </div>
+      <button id="newLeg" type="button" class="wide" aria-pressed="false"></button>
+      <div class="row"><button id="plotIt" class="go">Plot this look</button><button id="discard" class="quiet">Throw it away</button></div>
+    </section>
+
+    <section id="firing" hidden>
+      <h2 id="shotHead">Set up the shot</h2>
+      <dl id="shotFacts"></dl>
+      <canvas id="spreadView" aria-label="The spread drawn against the length of the freighter"></canvas>
+      <p id="covers"></p>
+      <fieldset id="count"><legend>Torpedoes</legend></fieldset>
+      <fieldset id="spread"><legend id="spreadHead">Spread along his track</legend></fieldset>
+      <p id="fireWhy"></p>
+      <button id="fire" class="danger wide">Fire</button>
+      <button id="noFire" class="wide quiet">Not yet</button>
+    </section>
+
+    <section id="log" aria-live="polite"></section>
+  </aside>
+</main>
+
+<dialog id="intro">
+  <h2>Now he's the one with the plot.</h2>
+  <p>You've just crippled the freighter, and your scope is still up. The escort has seen it. He'll work out where you are the way you worked out the freighter: a clue, a guess at your course and speed, then a run he can't take back.</p>
+  <ul>
+    <li><b>When he stops to listen,</b> noise gives you away. The blue circle shows how far off he can hear you.</li>
+    <li><b>When he pings and runs in,</b> your side gives a strong echo, and your bow or stern a weak one.</li>
+    <li><b>When he crosses the red circle,</b> he loses you and can't correct his aim. That's the moment to move.</li>
+    <li><b>After his charges go off,</b> he's deaf for a while. Speed and the pump are free.</li>
+  </ul>
+  <p>There may be a layer of colder water below that hides you, or there may not. Under it you hear less of him too. The diving officer will give you odds, and can be wrong.</p>
+  <p>You only see where you believe he is. Afterward, you'll see where he thought you were.</p>
+  <p class="hint">Headphones help: you hear him on the side he's on. This is a sketch, so the balance is rough.</p>
+  <button id="begin" class="go wide">Look through the scope</button>
+</dialog>
+
+<dialog id="after">
+  <p class="hint">After-action report</p>
+  <h2 id="result"></h2>
+  <p id="why"></p>
+  <canvas id="replay" aria-label="Where he really was against where you thought he was"></canvas>
+  <div id="legend"><span class="boat">Your boat</span><span class="esc">Where the escort really went</span><span class="bet">Where he thought you were</span></div>
+  <div id="truth"></div>
+  <p id="tally"></p>
+  <div class="row"><button id="again" class="go">New attack</button></div>
+</dialog>
+
+<script src="numbers.js"></script>
+<script src="words.js"></script>
+<script src="sim.js"></script>
+<script src="plot.js"></script>
+<script src="scope.js"></script>
+<script src="tape.js"></script>
+<script src="hunter.js"></script>
+<script src="table.js"></script>
+<script src="start.js"></script>
+<script src="sound-numbers.js"></script>
+<script src="sounds.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

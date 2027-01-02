@@ -7,7 +7,7 @@ globalThis.autoplay = async seed => {
   const { bearing, dist, aobOf, project, shotPlan, go, diff } = Sim;
   const set = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('input')); };
   const over = () => Game.S.phase === 'over';
-  while (!over() && Game.S.deep == null) {
+  while (!over()) {
     $('look').click(); await wait(5); if (over() || !Game.ui.scopeOpen) break; $('power').click();
     for (let i = 0; i < 20 && Game.ui.scopeOpen; i++) { Game.ui.brg = bearing(Game.S.own, Game.S.tgt); await wait(.25); }
     if (!Game.ui.scopeOpen) break;
@@ -26,13 +26,15 @@ globalThis.autoplay = async seed => {
       if (!$('snapScope').disabled && Game.ui.scopeOpen) { $('snapScope').click(); await wait(.4); if (!$('fire').disabled) { $('fire').click(); notes.push('shot at escort'); } else if (!$('firing').hidden) $('noFire').click(); } else if (Game.ui.scopeOpen) { if (S.scope.up) $('down').click(); if (Game.ui.scopeOpen) $('discard').click(); }
       continue;
     }
-    if (S.shots.length && (S.tgt.sinkAt || !S.tubes || dist(S.own, S.esc) < 1200)) { $('deep').click(); break; }
-    if (S.shots.length || S.alarm != null) { if (!k.ok && S.alarm != null && !S.shots.length) { $('deep').click(); break; } set('course', Math.round(k.course)); await wait(15); continue; }
+    if (S.shots.length && (S.tgt.sinkAt || !S.tubes || dist(S.own, S.esc) < 1200)) { break; }
+    if (S.shots.length || S.alarm != null) { if (!k.ok && S.alarm != null && !S.shots.length) { break; } set('course', Math.round(k.course)); await wait(15); continue; }
     // Head for a spot 1,200 yards off his track, bow toward him when close.
     const near = k.run < 3300, him = project(S.sol, S.t + (near ? 0 : 900)), offTrack = go(him, S.sol.course + (aobOf({ ...him, course: S.sol.course }, S.own) > 0 ? 90 : -90), 1200);
     set('course', Math.round(near ? k.course : bearing(S.own, offTrack))); set('speed', near ? 2 : 5); notes.push(`${Math.round(dist(S.own, S.tgt))}yd`);
     $('next').click(); while (Game.ui.fast > 0) await wait(.1); await wait(.3);
   }
-  while (!over()) await wait(.5);
+  // Go deep, turn away from him, run while he's loud and creep while he listens.
+  if (!over()) { if (Game.ui.scopeOpen) $('discard').click(); $('depth').querySelector('[data-v="200"]').click(); notes.push('deep'); }
+  while (!over()) { const S = Game.S; set('course', Math.round(bearing(S.esc, S.own)) % 360); set('speed', S.searching != null || S.leaving != null ? 2 : Sim.inContact(S) ? 5 : 8); if (!S.clearing && !$('clear').disabled) $('clear').click(); await wait(1); }
   await wait(1); return { ...Sim.summary(Game.S), notes: notes.join(' | '), text: $('why').textContent, playMinutes: +(Game.ui.played / 60).toFixed(1) };
 };

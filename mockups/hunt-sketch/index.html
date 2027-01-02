@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Three ways to show the hunt</title>
+<meta name="claude:search" content="A playable sketch of a depth-charge attack on a WWII submarine, in pixel art. The player orders speed, depth and rudder through three passes by an escort, and can switch between a side view of the sea, the inside of the control room, and both together. A design test for a submarine captain game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#151c1e;--p:#222c2f;--line:#536164;--ink:#e8ece6;--dim:#aab5b2;--go:#d8b13c;--red:#c4432f}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:14px 16px 28px;display:grid;gap:10px}
+h1,h2,button,legend,.beat b{font-family:"Barlow Condensed","Arial Narrow",sans-serif}h1{font-size:32px;line-height:1.05;margin:0}h2{font-size:28px;margin:0}p{margin:0}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
+button{min-height:44px;background:var(--p);color:var(--ink);border:1px solid var(--line);border-radius:2px;font-size:18px;font-weight:600;padding:4px 12px;cursor:pointer}
+button:hover{filter:brightness(1.15)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}button[aria-pressed=true]{background:var(--ink);color:#151c1e;border-color:var(--ink)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}#stage{position:relative}#view{display:block;width:100%;aspect-ratio:5/3;image-rendering:pixelated;background:#0a1012}
+#say{position:absolute;left:0;right:0;top:0;padding:10px 14px;background:linear-gradient(#0a1113e6,#0a111300);font-size:19px;font-weight:500;min-height:64px;text-shadow:0 1px 3px #000;pointer-events:none}#say b{color:var(--go);font-weight:600}
+.beats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.beat{background:var(--p);padding:8px 10px;opacity:.5;font-size:15px;line-height:1.3}.beat b{display:block;font-size:20px}.beat.on{opacity:1;background:#3a4a4d}.beat.danger.on{background:var(--red)}.beat.free.on{background:#37694f}
+.orders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}fieldset{border:0;margin:0;padding:0;display:grid;gap:6px;align-content:start}legend{font-size:20px;font-weight:600;padding:0 0 4px}
+.orders button{text-align:left;display:grid;grid-template-columns:78px 1fr;gap:8px;align-items:center;line-height:1.2}.orders small{font:400 15px/1.25 Barlow,sans-serif}
+.state{display:flex;gap:8px 24px;flex-wrap:wrap}.bar{flex:1 1 220px;font-weight:500}.bar i{display:block;height:10px;background:#0c1214;margin-top:3px}.bar i i{margin:0;height:100%;background:var(--ink)}#water{background:#5fa4b5!important}
+#cover{position:absolute;inset:0;background:#0e1517e8;display:grid;place-content:center;padding:20px;overflow:auto}#cover div{max-width:640px;display:grid;gap:12px}#cover ul{margin:0;padding-left:20px;display:grid;gap:6px}.go{background:var(--go);border-color:var(--go);color:#1b1a12;font-size:22px;min-height:52px}
+.note{color:var(--dim);font-size:15px}
+@media(min-width:1000px){main{max-width:1500px;grid-template-columns:minmax(0,1fr) 340px;align-items:start}.top,.beats{grid-column:1/-1}.beats{order:1}.top{order:0}#stage{grid-column:1;grid-row:3}.orders{grid-column:2;grid-row:3/5;grid-template-columns:1fr;gap:10px}.orders fieldset{gap:4px}.state{grid-column:1;grid-row:4}#stage{width:min(100%,calc((100vh - 230px)*5/3));justify-self:center}.orders button{min-height:42px}}
+@media(max-width:760px){.orders{grid-template-columns:1fr}.orders fieldset{grid-template-columns:repeat(3,1fr)}.orders legend{grid-column:1/-1}.orders button{grid-template-columns:1fr;align-content:start}.beats{grid-template-columns:1fr 1fr}#stage{position:static}#say{position:static;background:none;min-height:80px;font-size:17px;padding:6px 0}#cover{position:fixed;z-index:3;background:#0e1517;place-content:start center}}
+</style></head><body><main>
+<div class="top"><div><h1>Three ways to show the hunt</h1><p class="note">A sketch, not the game. Switch the picture at any time.</p></div><div class="tabs" id="tabs"></div></div>
+<div id="stage"><canvas id="view" role="img" aria-label="The hunt"></canvas><div id="say" aria-live="polite"></div>
+<div id="cover"><div id="card"><h2>He's above you, and he's listening</h2><p>He makes three passes, in about four minutes. Each one goes the same way:</p><ul><li><b>He listens.</b> Any noise you make sharpens his aim.</li><li><b>He runs in.</b> Running fast still gives you away.</li><li><b>He loses you under his bow.</b> He can't hear you, and he's already committed. Get out of the way.</li><li><b>The water boils.</b> He stays deaf for a few seconds longer.</li></ul><p class="note">Turn the sound on. Depth, speed and rudder all matter.</p><button class="go" id="start">Start the hunt</button></div></div></div>
+<div class="beats" id="beats"></div>
+<div class="state"><div class="bar">Hull <span id="hullN"></span><i><i id="hull"></i></i></div><div class="bar">Water aboard <span id="waterN"></span><i><i id="water"></i></i></div></div>
+<div class="orders" id="orders"></div>
+</main>
+<script src="sound-numbers.js"></script><script src="sounds.js"></script><script src="hunt.js"></script><script src="draw.js"></script>
+<script>{
+const $=i=>document.getElementById(i);let S=Hunt.create(4),on=false,view='both',ctx,kit,scr,fans,quiet,last=0,said=0,shown='';
+const TABS=[['both','Boat cut open in the sea'],['sea','The sea from the side'],['conn','Inside the control room']];
+const BEATS=[['listen','He listens','He can hear you. Be quiet.',''],['run','He runs in','He hears you only if you run.',''],['blind','He has lost you','He is deaf and committed. Move.','danger'],['deaf','The water boils','Still deaf. Use it.','free']];
+const ORD=[['speed','Speed',[[2,'2 knots','Silent, but sluggish'],[4,'4 knots','Some noise'],[8,'8 knots','Loud, but gets you clear']]],
+['rudder','Rudder',[[-1,'Left','Turn off the course he expects'],[0,'Ahead','Hold this course'],[1,'Right','Turn off the course he expects']]],
+['depth','Depth',[[100,'100 ft','His shallow setting. Slow leaks'],[200,'200 ft','His deep setting. Faster leaks'],[300,'300 ft','Below both. Fastest leaks']]]];
+for(const[v,n]of TABS){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{view=v;sync()};b.dataset.v=v;$('tabs').append(b)}
+for(const[k,n,x,cl]of BEATS){const d=document.createElement('div'),b=document.createElement('b');d.className='beat '+cl;d.dataset.k=k;b.textContent=n;d.append(b,x);$('beats').append(d)}
+for(const[k,n,list]of ORD){const f=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=n;f.append(l);for(const[v,t,w]of list){const b=document.createElement('button'),s=document.createElement('small');s.textContent=w;b.append(t,s);b.dataset.k=k;b.dataset.v=v;b.onclick=()=>{S.order[k]=v;sync()};f.append(b)}$('orders').append(f)}
+const sync=()=>{for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v===view);for(const b of $('orders').querySelectorAll('button'))b.setAttribute('aria-pressed',S.order[b.dataset.k]===+b.dataset.v);for(const d of $('beats').children)d.classList.toggle('on',on&&d.dataset.k===S.phase);$('hull').style.width=Math.max(0,S.hull)+'%';$('water').style.width=S.water+'%';$('hullN').textContent=S.hull>=100?'sound':S.hull>60?'shaken':S.hull>30?'badly hurt':'failing';$('waterN').textContent=S.leaks?`${S.leaks} leak${S.leaks>1?'s':''}`:'dry'};
+function begin(){S=Hunt.create(Math.random()*2**31|0);said=0;on=true;$('say').replaceChildren();$('cover').hidden=true;
+ try{ctx??=new AudioContext();ctx.resume();kit??=makeSounds(ctx,SOUND_NUMBERS,ctx.destination);scr?.stop();fans?.silence(ctx.currentTime);fans=kit.fans();fans.stop(ctx.currentTime+1.5,'cut');quiet??=kit.quietBoat(ctx.currentTime);scr=kit.screws('swish');[.2,.4,.6,.8,1].forEach((n,i)=>setTimeout(()=>kit.prepare(n),400+i*700))}catch(e){kit=null}
+ sync()}
+function hear(e){if(!kit)return;if(e.kind==='splash')kit.splash(ctx.currentTime);if(e.kind==='burst')kit.charge(ctx.currentTime,Math.max(.2,Math.min(1,Math.ceil((1-(e.c.miss-20)/330)*5)/5)));if(e.kind==='over'){scr?.stop();scr=null}}
+function finish(){on=false;const c=$('card'),h=document.createElement('h2'),u=document.createElement('ul'),b=document.createElement('button'),p=document.createElement('p');h.textContent=S.over==='lost'?'The boat was lost':S.hull<100||S.leaks?'You got away, damaged':'You got away clean';
+ for(const l of S.log){const i=document.createElement('li');i.textContent=`Pass ${l.pass}: he ${l.heard>.5?'heard you well':'only half heard you'}. Charges set to ${l.set} feet, you were at ${l.depth}. Closest burst ${l.miss} feet${l.lost>0?', and it hurt her':''}. You ${l.moved?'ran':'stayed slow'}${l.turned?' and turned':' and held course'} while he was deaf.`;u.append(i)}
+ if(S.over==='lost'){const i=document.createElement('li');i.textContent=S.hull>0?'The leaks flooded her. Water comes in faster the deeper she is.':'The hull gave way.';u.append(i)}
+ p.className='note';p.textContent='Try the other pictures, or a different way out.';b.className='go';b.textContent='Again';b.onclick=begin;c.replaceChildren(h,u,p,b);$('cover').hidden=false;sync()}
+$('start').onclick=begin;
+function frame(ms){const now=ms/1000,dt=Math.min(.1,now-last);last=now;if(on){for(let n=dt;n>0;n-=.05)Hunt.step(S,Math.min(.05,n));for(const e of S.events.splice(0))hear(e);scr?.near(S.phase==='listen'&&S.since>3?.08:S.e.near);
+ if(said<S.says.length){said=S.says.length;const l=$('say');l.replaceChildren(...S.says.slice(-2).map(m=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=m.who+': ';p.append(b,m.text);return p}))}
+ const k=[S.phase,S.hull|0,S.water|0,S.leaks].join();if(k!==shown){shown=k;sync()}if(S.over)finish()}
+ HuntArt.draw($('view'),S,view,now);requestAnimationFrame(frame)}
+sync();requestAnimationFrame(frame);globalThis.Sketch={get S(){return S},set view(v){view=v;sync()}};
+}</script></body></html>

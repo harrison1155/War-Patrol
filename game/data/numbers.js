@@ -36,10 +36,15 @@ globalThis.NUMBERS = {
   boat: {
     surfaceMax: 20,          // knots (SOURCE: Gato class about 21)
     submergedMax: 9,         // knots (SOURCE)
-    turnRateSubmerged: 0.7,  // degrees a second. GUESS: ask Harry
-    turnRateSurface: 1.5,    // GUESS: ask Harry
-    speedChange: 0.08,       // knots gained or lost each second. GUESS: ask Harry
-    diveSeconds: 50, surfaceSeconds: 60,
+    // How fast she turns, in degrees a second, at each speed in knots, with a
+    // straight line between. Harry's call: about 20% quicker than a real boat.
+    // SOURCE for 2 to 8: docs/research/escorts-and-handling.md. 20 is a guess.
+    turnRate: [[0, 0], [2, 0.53], [4, 0.81], [6, 1.03], [8, 1.26], [20, 1.5]],
+    speedChange: 1,          // knots gained or lost each second. Harry's call: a ramp of a few seconds
+    // The depths the captain can order, in feet. 300 is a Gato's test depth (SOURCE: docs/research/evasion.md)
+    depths: [0, 64, 100, 200, 300], scopeDepth: 64, scopeSlack: 4, deepOrder: 200,
+    diveSeconds: 50, surfaceSeconds: 60, // between the surface and periscope depth
+    depthRate: 1.75,         // feet a second below periscope depth (SOURCE: 1.5 to 2, escorts-and-handling.md)
     // Battery use per hour = steady + 100 x (speed / 8.75) cubed.
     // SOURCE: 48 hours at 2 knots, about one hour flat out.
     batterySteady: 0.9, batteryFullSpeed: 8.75,
@@ -99,9 +104,14 @@ globalThis.NUMBERS = {
     searchSpeed: 10, searchStart: 250, searchGrow: 2.2, searchTurn: 1.6, // yards and degrees a second
     // He can only listen when he slows down. He hears you inside
     // hear + hearPerKnot x (your speed above 2 knots). GUESS: ask Harry
-    hear: 500, hearPerKnot: 350, hearChance: 0.02,
-    dropRange: 300,          // with contact and this close, he drops: attack over
-    graceSeconds: 20, contactFor: 40,
+    hear: 400, hearPerKnot: 350, hearChance: 0.01,
+    dropRange: 120,          // he runs in at where he last had you. Still this close when he gets there and he has caught you. Charges come in step 2
+    runIns: 4,               // after this many tries at a place he heard you, he gives up (step 2 replaces this)
+    searchFor: [420, 900],   // seconds he searches before giving up. TUNED
+    // As he runs in he's deaf to a quiet boat. Above this speed he can follow you,
+    // until he is this close and loses you under his bow.
+    loudAbove: 5.5, blindInside: 200,
+    graceSeconds: 20, contactFor: 60,
   },
 
   damage: { hitsToSink: 2, escortHitsToSink: 1, crippledSpeed: 3.5, breakUpAfter: 60 },
@@ -136,4 +146,14 @@ globalThis.NUMBERS = {
   },
 
   escape: { maxMinutes: 90, lostRange: 15000, passedAngle: 100, passedRange: 6500 },
+
+  // "Clear the area" runs the clock fast on your own course, speed and depth.
+  // It ends when you're away, and drops to real time if he hears you.
+  clear: {
+    rate: 40,                // game seconds in each real second
+    range: 4000,             // this far from a hunting escort, you're away
+    leftRange: 2000,         // enough once he has given up, or never knew and is going away
+    farRange: 6000,          // never spotted and this far off: away at once
+    quietFor: 75,            // and he hasn't had contact for this long
+  },
 };

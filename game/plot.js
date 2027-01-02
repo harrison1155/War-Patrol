@@ -22,7 +22,7 @@ globalThis.Plot = (() => {
     v.k = Math.min((v.w - pad * 2) / Math.max(x1 - x0, 1800), (v.h - pad * 2) / Math.max(y1 - y0, 1800));
   }
   function interesting(S) {
-    const pts = [S.own, go(S.own, S.orders.course, arrowYards(Math.max(S.orders.speed, 2)))];
+    const pts = [S.own, go(S.own, S.orders.course, arrowYards(Math.max(S.orders.speed, 2))), Sim.predict(S, S.orders.course, S.orders.speed, TURNS * N.turnSeconds, 15).pts.at(-1)];
     if (S.sol) { const p = project(S.sol, S.t); pts.push(p, project(S.sol, S.t + 540)); }
     else { const s = S.sonar.at(-1); if (s) pts.push(go(s, s.tgt, 9000)); }
     const e = escortNow(S); if (e && S.t - e.t < 400) pts.push(e);
@@ -104,13 +104,13 @@ globalThis.Plot = (() => {
     const P = p => toScreen(v, p), me = P(S.own), surfaced = S.own.down < 0.5;
     paper(c, w, h); grid(c, v); board(c, v, me);
     // Where the bow tubes can reach
-    if (!surfaced) {
+    if (Sim.atScope(S)) {
       const g = N.torpedo.maxGyro, r = N.torpedo.maxRun * v.k, a0 = (S.own.course - g - 90) * D, a1 = (S.own.course + g - 90) * D;
       c.fillStyle = '#2f5c8f14'; c.strokeStyle = '#2f5c8f55'; c.beginPath(); c.moveTo(me.x, me.y); c.arc(me.x, me.y, r, a0, a1); c.closePath(); c.fill(); c.stroke();
     }
     // Only the newest line, so the sheet stays clean. It was heard up to a minute
     // ago, so a small blue ring shows where your track had him at that moment.
-    if (ui.show.sonar && !(ui.fast > 0)) S.sonar.slice(-1).forEach(s => {
+    if (ui.show.sonar && !(ui.fast > 0) && !(S.clearing && S.alarm == null)) S.sonar.slice(-1).forEach(s => {
       const age = 0, al = 'cc', who = s.sight ? 'lookouts ' : 'sonar ', fits = Sim.sonarFit(S, s);
       const lines = [[s.tgt, BLUE, who + stamp(S, s.t) + (fits == null ? '' : Math.abs(fits) <= Sim.sonarSlack(S, s) ? ', fits your track' : `, ${Math.round(Math.abs(fits))}° ${fits > 0 ? 'right' : 'left'} of your track`), .44]];
       if (!age && !S.esc.sinkAt) lines.push([s.esc, GOLD, who + 'on escort', .3]);
@@ -151,9 +151,11 @@ globalThis.Plot = (() => {
     }
     // Us
     poly(c, S.trail.own.map(t => P({ x: t[1], y: t[2] })).concat(me), INK, 2);
-    if (S.deep == null && !ui.fan) {
+    if (!ui.fan) {
       const o = ui.drag || S.orders, tip = P(go(S.own, o.course, arrowYards(o.speed)));
-      line(c, me, tip, INK, 2.2); ticks(c, v, S.own, o.course, o.speed, INK);
+      line(c, me, tip, INK + '66', 1.3, [3, 5]); // the order; the solid curve is what she'll really do
+      const way = Sim.predict(S, o.course, o.speed, TURNS * N.turnSeconds).pts; poly(c, way.map(P), INK, 2.4);
+      if (o.speed * KT * N.turnSeconds * v.k > 5) for (let i = 1; i <= TURNS; i++) { const q = way[i * N.turnSeconds / 5], s = P(q), a = (q.course + 90) * D, dx = Math.sin(a) * 5, dy = -Math.cos(a) * 5; line(c, { x: s.x - dx, y: s.y - dy }, { x: s.x + dx, y: s.y + dy }, INK, 2); if (o.speed * KT * N.turnSeconds * v.k > 13) text(c, i, s.x + dx * 2.7, s.y + dy * 2.7, INK, '600 14px Barlow, sans-serif', 'center'); }
       c.fillStyle = '#d8b13c'; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.arc(tip.x, tip.y, 9, 0, 7); c.fill(); c.stroke();
       if (ui.drag) text(c, `${brg3(o.course)}  ${o.speed} knots`, tip.x + 16, tip.y - 16, INK, '500 19px Jost, Futura, Barlow, sans-serif');
     }

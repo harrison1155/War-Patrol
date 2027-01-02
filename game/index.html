@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>War Patrol: first attack</title>
-<meta name="claude:search" content="A submarine attack game set in the Pacific in 1942. The player plots an approach on a paper chart, takes short periscope looks, judges range and angle on the bow, and fires torpedoes at a zigzagging freighter guarded by one escort. Drawn in simple boxes and lines. An early playable test of a WWII submarine captain game.">
+<meta name="claude:search" content="A submarine attack game set in the Pacific in 1942. The player plots an approach on a paper chart, takes short periscope looks, judges range and angle on the bow, and fires torpedoes at a zigzagging freighter guarded by one escort, then orders course, speed and depth to slip away. Drawn in simple boxes and lines. An early playable test of a WWII submarine captain game.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Courier+Prime:wght@400;700&family=Jost:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -17,7 +17,7 @@
     <div id="callMenu" hidden><p id="callText"></p><button id="zigCall">He zigged here</button><button id="rub">Remove this call</button><button id="keep" class="quiet">Keep it</button></div>
     <div id="fishBar" hidden><b id="fishTime">0:00</b><span id="fishText"></span></div>
     <div id="paused" hidden><p>Paused. The plot is covered until you're back.</p><button id="resume" class="go">Resume</button></div>
-    <div id="banner" hidden><span id="bannerText" role="alert"></span><button id="deepNow">Go deep</button></div>
+    <div id="banner" hidden><span id="bannerText" role="alert"></span><button id="deepNow">Take her deep</button></div>
 
     <div id="scopeView" hidden>
       <p id="call"></p>
@@ -42,14 +42,16 @@
       <div class="nudge"><button data-c="-5">−5</button><input id="course" type="range" min="0" max="359"><button data-c="5">+5</button></div>
       <label for="speed">Speed <output id="speedOut"></output></label>
       <input id="speed" type="range" min="0" max="20" step="0.5">
-      <div class="row two">
+      <p id="helm" class="hint"></p>
+      <fieldset id="depth"><legend>Depth, in feet <output id="depthOut"></output></legend></fieldset>
+      <div class="row two" id="scopeWork">
         <button id="look" class="go">Up scope</button>
         <button id="shoot">Set up shot</button>
         <button id="callZig">Call a zig</button>
         <button id="snap">Snapshot at escort</button>
       </div>
       <button id="next" class="wide">Speed through 3 minutes</button>
-      <div class="row two"><button id="depth" class="quiet">Surface</button><button id="deep" class="quiet">Break off the attack</button></div>
+      <button id="clear" class="wide quiet">Clear the area</button>
     </section>
 
     <section id="estimate" hidden>
@@ -83,28 +85,23 @@
       <button id="noFire" class="wide quiet">Not yet</button>
     </section>
 
-    <section id="listening" hidden>
-      <h2>Going deep</h2>
-      <p>You can't see him from here. Listen for the torpedoes.</p>
-    </section>
-
     <section id="log" aria-live="polite"></section>
   </aside>
 </main>
 
 <dialog id="intro">
-  <h2>First attack</h2>
+  <h2>The attack, and getting clear</h2>
   <p>Off the coast of Japan, 1942. One freighter, one escort. The freighter is your target. Get a torpedo into it.</p>
   <ul>
     <li><b>The clock never stops.</b> Three minutes take three minutes, unless you press the speed-up button. It stops early if something happens.</li>
-    <li><b>Steer.</b> Drag the arrow from your boat: direction is course, length is speed. The numbered ticks show where you, and he, will be every 3 minutes.</li>
+    <li><b>Steer.</b> Drag the arrow from your boat: direction is course, length is speed. The dark curve is the path she will really take, with a tick every 3 minutes. More speed turns her faster, in a wider circle.</li>
     <li><b>Look.</b> Raise the scope, put the wire on him, mark the bearing, then call his range and angle on the bow. Slow down first, and keep it short.</li>
     <li><b>The plot is yours.</b> The red track comes only from your calls. Sonar is drawn in blue dots and never moves it. Right-click a call to change it. You can call the escort too.</li>
     <li><b>Zigs are your call.</b> Sonar and the XO may think he's turned, and they may be wrong. When you decide he has, call the zig and the plot starts a new leg.</li>
     <li><b>Shoot.</b> Your bow must be within 45° of the firing course. You have six torpedoes. One hit cripples him, two sink him, and every wake can give you away.</li>
-    <li><b>Then get clear.</b> The escort heads for where he last saw you, and shoots at the scope when he's close. Finish the job, take a snapshot at him, or go deep.</li>
+    <li><b>Then get away.</b> The escort heads for where he last saw you, and shoots at the scope when he's close. Finish the job, take a snapshot at him, or order her deep. You can come back up.</li>
   </ul>
-  <p class="hint">Depth charges come in milestone 2, so the attack ends when you go deep or the escort reaches you. Surfacing in daylight will almost certainly get you seen. Torpedoes always work in this version.</p>
+  <p class="hint">"Clear the area" runs the clock fast on the course, speed and depth you have set, until you're away or he hears you. He can't drop depth charges yet: if he runs in on top of you, the attack ends there. Surfacing in daylight will almost certainly get you seen. Torpedoes always work in this version.</p>
   <button id="begin" class="go wide">Take her in</button>
 </dialog>
 
