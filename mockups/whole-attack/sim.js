@@ -148,7 +148,7 @@ globalThis.Sim = (() => {
   }
   const atScope = S => Math.abs(S.own.depth - N.boat.scopeDepth) <= N.boat.scopeSlack;
   const isDeep = S => S.own.depth > N.boat.scopeDepth + N.boat.scopeSlack;
-  const deaf = S => S.own.down >= 0.5 && S.own.speed > N.sonar.maxOwnSpeed + 0.25;
+  const deaf = S => S.t < S.boat?.sonarOut || S.own.down >= 0.5 && S.own.speed > N.sonar.maxOwnSpeed + 0.25;
   // The screws are loud as soon as the speed is rung up, and until she has slowed.
   const noise = S => Math.max(S.own.speed, Math.min(S.orders.speed, S.own.down < 0.5 ? N.boat.surfaceMax : N.boat.submergedMax));
 

@@ -27,6 +27,8 @@
 - **Coming to scope depth in a heavy swell takes speed.** More speed leaves more wake and noise; too little, and she may break the surface. There is no penalty for simply coming up fast.
 - **The ballast view's art direction is approved.** The boat from the side in water, with only the tanks that matter (main ballast fore and aft, safety, negative). The surface shows only when it is really that near. Pump and blow orders are given from this view only. Depth comes from speed, pumping and air, and the diving officer works the tanks through the captain's orders.
 - **His guns rarely hit the scope, but they can,** and his splashes blot out the view.
+- **One repair party, and the captain sends it (2 Jan 2027).** Close charges can break several things at once: flooding, jammed stern planes, dead sound gear. Flooding keeps coming until men reach it. The crew call from the compartment that was hit, and it is all run from the ballast view.
+- **The hunt shouldn't get longer (1 Jan 2027).** Harry's playtest: it "goes on too long". Keep the button that moves time forward, and put the effort into feeling desperate once charges are dropping.
 - **Deeper lets you move faster without being heard.** No wartime figure was found for how much.
 - **A layer helps you slip away. It doesn't protect you once he is on top of you.** Nearly half of attacks have none, and there is no instrument to measure it on the first patrol.
 - **"Until dark" moves out of milestone 2** to make room for the layer.

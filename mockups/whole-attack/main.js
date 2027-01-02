@@ -73,10 +73,10 @@
     $('clear').disabled = live || ui.fast > 0 || hunted(); $('clear').textContent = S.clearing ? 'Back to real time' : hunted() ? 'Clear the area: shake him first' : S.shots.length || S.alarms ? 'Clear the area' : 'Break off and clear the area'; $('clear').className = 'both ' + (S.clearing || S.said.done && !hunted() ? 'go' : 'quiet');
     $('paused').hidden = !ui.paused; $('pause').textContent = ui.paused ? 'Resume' : 'Pause';
     for (const v of ['plot', 'ballast']) { $('tab-' + v).setAttribute('aria-pressed', ui.view === v); $(v + 'View').hidden = ui.view !== v || !$('scopeView').hidden; }
-    const tr = S.boat.trim, open = tr.leak > 0, bad = open ? `Flooding ${tr.leaks.aft && tr.leaks.fwd ? 'fore and aft' : tr.leaks.aft ? 'aft' : 'forward'}` : S.boat.sinking ? 'Too heavy to hold' : '', away = ui.view !== 'ballast' || !$('scopeView').hidden; $('tab-ballast').classList.toggle('wants', away && !!bad);
+    const tr = S.boat.trim, open = tr.leak > 0, hurt = Damage.open(S), bad = hurt.length ? hurt.map(q => WORDS.hurt[q.kind].button).slice(0, 2).join('. ') + (S.boat.party.job ? '' : '. Nobody sent') : S.boat.sinking ? 'Too heavy to hold' : '', away = ui.view !== 'ballast' || !$('scopeView').hidden; $('tab-ballast').classList.toggle('wants', away && !!bad);
     $('warn').hidden = !bad || !away; $('warn').textContent = `${bad}. ${$('scopeView').hidden ? 'Open' : 'Lower scope, see'} ballast`;
     $('game').classList.toggle('deep', o.depth > B.scopeDepth + 11 || !!S.blind); $('game').classList.toggle('ballast', ui.view === 'ballast'); $('gearNote').textContent = S.blind ? 'Wrecked' : S.scope.up ? 'Scope up' : o.depth > B.scopeDepth + B.scopeSlack ? 'Too deep' : 'Scope';
-    if (ui.look) syncLook(); if (ui.fan) syncShot(); syncTrim(open); syncFish(live); syncMenu();
+    if (ui.look) syncLook(); if (ui.fan) syncShot(); syncTrim(open); syncRepairs(); syncFish(live); syncMenu();
     for (; seen < S.msgs.length; seen++) { const m = S.msgs[seen], p = document.createElement('p'), b = document.createElement('b'); p.className = 'new'; b.textContent = `${Plot.stamp(S, m.t)} ${WORDS.who[m.who]}: `; p.append(b, m.text); $('log').prepend(p); ui.call = (ui.callT = clock, `${WORDS.who[m.who]}: ${m.text}`); }
     $('call').textContent = clock - (ui.callT ?? -99) < 8 ? ui.call : '';
     if (refit) ui.auto = true;
@@ -85,9 +85,16 @@
   function syncTrim(open) {
     const h = S.boat, b = h.trim, O = Hunter.orders(S), wants = Sim.needsSpeed(S) && S.own.speed < N.swell.asks - .3, lift = Ballast.airLift(b);
     $('trimSays').textContent = S.broach ? 'We have broken the surface! Driving her down.' : !h.sinking && wants ? WORDS.swell : Ballast.report(b, O);
-    $('boatState').textContent = `${h.hull >= 100 ? 'Hull sound' : h.hull > 60 ? 'Hull shaken' : h.hull > 30 ? 'Hull badly hurt' : 'Hull failing'}. ${open ? `Flooding${h.silent ? ', and repairs are slow while silent' : ''}.` : h.leaks.length ? 'Flooding stopped.' : 'No flooding.'}`;
+    $('boatState').textContent = `${h.hull >= 100 ? 'Hull sound' : h.hull > 60 ? 'Hull shaken' : h.hull > 30 ? 'Hull badly hurt' : 'Hull failing'}. ${open ? 'Flooding.' : h.leaks.length ? 'Flooding stopped.' : 'No flooding.'}`;
     for (const [id, on] of [['pump', b.pump], ['neg', b.negGo], ['vent', b.venting]]) $('t-' + id).setAttribute('aria-pressed', on);
     $('t-pump').textContent = b.pump ? 'Secure the pump' : 'Pump to sea'; $('t-pump').disabled = !b.pump && !b.leak && Ballast.trimWeight(b) < 300 && b.depth < Ballast.goal(O) + 12; $('t-air').disabled = lift > Ballast.B.safety - 1500 || b.depth < 30; $('t-vent').disabled = lift < 1; $('t-neg').disabled = !b.negGo && Ballast.goal(O) - b.depth < 25;
+  }
+  // One button for each thing that's broken. Press it to send the repair party there.
+  function syncRepairs() {
+    const Q = Damage.open(S), p = S.boat.party, box = $('jobs'); $('repairs').hidden = !Q.length; $('game').classList.toggle('hurt', !!Q.length); if (!Q.length) { box.replaceChildren(); return; }
+    const key = Q.map(q => q.kind).join(); if (box.dataset.for !== key || box.children.length !== Q.length) { box.dataset.for = key; box.replaceChildren(...Q.map(q => { const b = document.createElement('button'), s = document.createElement('small'); b.dataset.v = q.kind; b.append(WORDS.hurt[q.kind].button, s, document.createElement('i')); b.onclick = () => { Damage.send(S, q.kind); sync(); }; return b; })); }
+    Q.forEach((q, i) => { const b = box.children[i], on = p.job === q.kind; b.setAttribute('aria-pressed', on); b.children[0].textContent = on ? p.there ? 'Repair party working' : 'Repair party on the way' : WORDS.hurt[q.kind].cost; b.children[1].style.width = Math.min(100, q.work * 100) + '%'; });
+    $('partySays').textContent = p.job ? `One repair party.${S.boat.silent ? ' They work slower while rigged for silent running.' : ''} You can pull them off to another job.` : 'The repair party is standing by. Where do you want them, Captain?';
   }
   // The countdown sits over both the plot and the scope while anything is running.
   function syncFish(live) {
@@ -159,8 +166,8 @@
     const on = !$('intro').open && !ui.paused && S.phase !== 'over'; if (on) ui.played += dt;
     const alarmed = S.alarm != null;
     if (on && ui.fast > 0) { // runs ahead until something happens: 3 minutes in two seconds on the way in, twenty times real time while he hunts, six on his run in
-      let n = Math.min(ui.fast, (S.hunt ? S.hunt.phase === 'run' ? 6 : 20 : 110) * dt); ui.fast -= n; const off = S.sonarOff, low = S.own.battery < 20, ph = S.hunt?.phase, leaks = S.boat.leaks.length, sink = S.boat.sinking;
-      while (n > 0 && S.phase !== 'over') { const d = Math.min(S.hunt ? .1 : 1, n); Sim.step(S, d); n -= d; if ((S.alarm != null) !== alarmed || S.hunt && !canSkip() || S.hunt?.phase !== ph || (S.sonarOff && !off) || S.broach || (S.boat.sinking && !sink) || S.boat.leaks.length !== leaks || (S.own.battery < 20 && !low)) { ui.fast = 0; break; } }
+      let n = Math.min(ui.fast, (S.hunt ? S.hunt.phase === 'run' ? 6 : 20 : 110) * dt); ui.fast -= n; const off = S.sonarOff, low = S.own.battery < 20, ph = S.hunt?.phase, leaks = S.boat.broken.length, sink = S.boat.sinking;
+      while (n > 0 && S.phase !== 'over') { const d = Math.min(S.hunt ? .1 : 1, n); Sim.step(S, d); n -= d; if ((S.alarm != null) !== alarmed || S.hunt && !canSkip() || S.hunt?.phase !== ph || (S.sonarOff && !off) || S.broach || (S.boat.sinking && !sink) || S.boat.broken.length !== leaks || (S.own.battery < 20 && !low)) { ui.fast = 0; break; } }
     } else if (on && S.clearing) {
       for (let n = N.clear.rate * dt; n > 0 && S.clearing && S.phase !== 'over'; n--) Sim.step(S, Math.min(1, n)); if (!S.clearing && S.phase !== 'over') beep(420, .5, .1, 'square');
     } else if (on) for (let n = dt; n > 0; n -= .1) Sim.step(S, Math.min(.1, n));
@@ -177,7 +184,7 @@
     hear(!on); if (!gear) grip += (0 - grip) * Math.min(1, dt * 9); Lens.lever($('lever'), grip);
     if (lens.showing) { Lens.draw($('scope'), S, ui); $('sec').textContent = lens.broke ? Math.floor(S.scope.up ? Math.max(0, S.scope.seconds - 3) : 0) + 's' : S.scope.up ? 'Raising' : 'Lowering'; $('brg').textContent = lens.clear ? 'Bearing ' + brg3(ui.brg) : ''; if (S.boat.shake > .02) Table.shake($('board'), S); }
     else if (ui.view === 'ballast') {
-      const w = S.boat.water, s = S.sonar.at(-1), deaf = Hunter.deaf(S); const b = S.boat; BallastView.draw($('ballast'), b.trim, S.orders, { course: S.own.course, esc: deaf || S.esc.sinkAt ? null : s?.esc, none: S.esc.sinkAt ? 'Escort sunk' : deaf ? 'Sonar deaf' : 'No contact', scope: 0, run: b.run, shake: b.shake, layer: w.found && w.kind !== 'none' ? w : null, blasts: (S.hunt?.bursts || []).filter(q => S.t - q.done < 8).map(q => ({ ...q.at, age: S.t - q.done })) }, clock); Table.shake($('board'), S);
+      const w = S.boat.water, s = S.sonar.at(-1), deaf = Hunter.deaf(S); const b = S.boat; BallastView.draw($('ballast'), b.trim, S.orders, { course: S.own.course, esc: deaf || S.esc.sinkAt ? null : s?.esc, none: S.esc.sinkAt ? 'Escort sunk' : deaf ? 'Sonar deaf' : 'No contact', scope: 0, run: b.run, broken: Damage.open(S), party: b.party, voice: b.voice && S.t - b.voice.t < 6 ? b.voice : null, shake: b.shake, layer: w.found && w.kind !== 'none' ? w : null, blasts: (S.hunt?.bursts || []).filter(q => S.t - q.done < 8).map(q => ({ ...q.at, age: S.t - q.done })) }, clock); Table.shake($('board'), S);
     } else {
       const r = $('plot').getBoundingClientRect(); view.w = r.width; view.h = r.height;
       if (ui.auto && !ui.drag) { const v = { ...view }; Plot.fitTo(v, Plot.interesting(S), S.hunt ? 40 : 70); const e = ui.fast > 0 && !S.hunt ? .12 : 1 - Math.exp(-dt * 3); for (const k of ['x', 'y', 'k']) view[k] += (v[k] - view[k]) * e; }
@@ -201,7 +208,7 @@
     const T = [], b = S.boat, w = b.water, runs = hunts().flatMap(h => h.log);
     if (runs.length) T.push(table('His solution on you, run by run', ['', 'What he went on', 'He was wrong by', 'You then moved off his aim', 'Charges set to', 'You were at', 'Closest burst'], runs.map((l, i) => [`Run ${i + 1}, ${Plot.stamp(S, l.t)}`, { saw: 'Saw you', echo: 'An echo', heard: 'Heard you', bubble: 'Your air bubble', guess: 'A guess' }[l.source] || 'An old fix', exact(Math.round(l.off / 10) * 10) + ' yards', exact(Math.round(l.moved / 10) * 10) + ' yards', l.set + ' feet', l.depth + ' feet', l.miss + ' feet'])));
     const E = S.escLooks; if (E.length) T.push(table('Your calls on the escort', ['Time', 'Range you called', 'True range', 'Angle you called', 'True angle'], E.map(l => [Plot.stamp(S, l.t), exact(l.range), exact(Math.round(l.truth.range / 50) * 50), side(l.aob), side(l.truth.aob)])));
-    T.push(table('The boat', ['', ''], [...(S.alarms ? [['Hunted for', mmss((S.huntedFor || 0) + (S.alarm != null ? S.t - S.alarm : 0)) + ' on the clock']] : []), ['Hull', b.hull >= 100 ? 'Sound' : `${Math.max(0, Math.round(b.hull))}% left`], ['Flooding', b.leaks.length ? [...new Set(b.leaks.map(l => l.where))].join(', ') : 'None'], ['Broke the surface', S.broaches ? `${S.broaches} time${S.broaches > 1 ? 's' : ''}, in a heavy swell` : 'Never'], ['Layer', w.kind === 'none' ? 'There was none' : `${w.kind === 'sharp' ? 'A good one' : 'A weak one'} at ${Math.round(w.depth / 10) * 10} feet${w.found ? '' : '. You never found it'}`]]));
+    T.push(table('The boat', ['', ''], [...(S.alarms ? [['Hunted for', mmss((S.huntedFor || 0) + (S.alarm != null ? S.t - S.alarm : 0)) + ' on the clock']] : []), ['Hull', b.hull >= 100 ? 'Sound' : `${Math.max(0, Math.round(b.hull))}% left`], ['Flooding', b.leaks.length ? [...new Set(b.leaks.map(l => l.where))].join(', ') : 'None'], ['Broken by his charges', b.broken.length ? b.broken.map(q => `${WORDS.hurt[q.kind].name}, ${q.fixed ? 'mended in ' + mmss(q.fixed - q.t) : 'never mended'}`).join('. ') : 'Nothing'], ['Broke the surface', S.broaches ? `${S.broaches} time${S.broaches > 1 ? 's' : ''}, in a heavy swell` : 'Never'], ['Layer', w.kind === 'none' ? 'There was none' : `${w.kind === 'sharp' ? 'A good one' : 'A weak one'} at ${Math.round(w.depth / 10) * 10} feet${w.found ? '' : '. You never found it'}`]]));
     return T;
   }
   function finish() {

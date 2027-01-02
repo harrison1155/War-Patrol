@@ -20,6 +20,7 @@
     </div>
     <div id="ballastView" hidden>
       <canvas id="ballast" role="img" aria-label="The boat from the side, under water: her angle, depth, ballast tanks, flooding and nearby depth charges."></canvas>
+      <div id="repairs" hidden><p id="partySays"></p><div id="jobs"></div></div>
       <div id="acts">
         <div class="says"><p id="trimSays"></p><p id="boatState"></p></div>
         <div><button id="t-pump">Pump to sea</button><p>Slow and loud. Gets water out, and helps her up.</p></div>
@@ -95,6 +96,7 @@
     <li><b>Plot either ship.</b> Mark a bearing, then call his range and angle on the bow. "Call by sonar" does the same when the scope is down.</li>
     <li><b>The escort plots you.</b> The blue circle is how far off he can hear you. He listens, guesses your course, and runs in. Once he has passed over you he can't correct his aim, and his own charges deafen him.</li>
     <li><b>Depth is a trade.</b> Deeper is quieter and he loses you sooner, but leaks run faster. Water makes her heavy, and only speed, the pump or air will hold her up. Those orders are in the ballast view. There may be a layer of cold water to hide under. The diving officer gives you odds.</li>
+    <li><b>When his charges hit, things break,</b> and nothing mends itself. You have one repair party. Send them from the ballast view, and choose what gets saved first.</li>
     <li><b>In a heavy swell,</b> the boat wants four knots to stay down at scope depth. Slower is quieter, but she may break the surface.</li>
   </ul>
   <p class="hint">You only see where you believe he is. The report afterward shows the truth, and what he believed about you. This is a sketch: the balance is rough, and the sea is random. Headphones help.</p>
@@ -118,6 +120,7 @@
 <script src="words.js"></script>
 <script src="sim.js"></script>
 <script src="ballast.js"></script>
+<script src="damage.js"></script>
 <script src="hunter.js"></script>
 <script src="plot.js"></script>
 <script src="table.js"></script>

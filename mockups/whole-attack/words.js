@@ -1,6 +1,15 @@
 // EVERY LINE THE CREW SAYS. {curly} parts get filled in by the game.
 globalThis.WORDS = {
-  who: { xo: 'XO', plot: 'Plot', sonar: 'Sonar', dive: 'Diving officer', helm: 'Helm', tubes: 'Forward room' },
+  who: { xo: 'XO', plot: 'Plot', sonar: 'Sonar', dive: 'Diving officer', helm: 'Helm', tubes: 'Forward room', man: 'Maneuvering', fbat: 'Forward battery', after: 'After room', party: 'Repair party' },
+  // When charges hit. Placeholders: Harry decides what sounds right.
+  hurt: {
+    aft: { who: 'man', name: 'Maneuvering', button: 'Flooding, maneuvering', cost: 'She gets heavy aft and sinks', breaks: "We're taking water back here, and it's coming in fast!", worse: ['Water is over the deck plates!', "It's up to our knees back here, sir!", "We can't stay ahead of it, Captain!"], going: 'Repair party to maneuvering!', start: "We're at the leak. Shoring it now.", done: 'The leak in maneuvering is stopped.' },
+    fwd: { who: 'fbat', name: 'The forward battery', button: 'Flooding, forward battery', cost: 'She gets heavy forward and sinks', breaks: 'Water coming into the forward battery!', worse: ["Water's rising up here, and nobody's on it!", "It's getting close to the cells, sir!", "We can't stay ahead of it, Captain!"], going: 'Repair party to the forward battery!', start: "We're at the leak. Shoring it now.", done: 'The forward battery is tight again.' },
+    planes: { who: 'after', name: 'Stern planes', button: 'Stern planes jammed', cost: 'Her bow is forced down. Speed makes it worse', breaks: "Stern planes won't answer! They're jammed on dive!", worse: ['Still jammed on dive, sir!', "We can't shift them without more hands!"], going: 'Repair party to the stern planes!', start: 'Shifting to hand power.', done: 'Stern planes are answering, by hand.' },
+    sound: { who: 'sonar', name: 'Sound gear', button: 'Sound gear dead', cost: "You can't hear what he is doing", breaks: "The sound gear's dead, Captain. I've got nothing!", worse: ["Still deaf, Captain. I can't tell you where he is."], going: 'Repair party to the sound gear!', start: "We're on the sound gear now.", done: 'Sound gear is working again.' },
+    next: 'Where to next, Captain?',
+    shaken: [['after', 'Lights are out back here! Going to emergency lights.', 30], ['tubes', 'Cork and broken glass everywhere, sir. No water.', 285], ['man', 'Breakers jumped! We have them back in.', 71], ['fbat', 'Gauges are smashed up here. Hull is holding.', 222]],
+  },
   sighted: 'Smoke and masts bearing {brg}, Captain. One freighter, one escort out ahead. Sea {sea}, sky {sky}.',
   angle: {
     bowOn: "He's nearly bow on to us, Captain.",
